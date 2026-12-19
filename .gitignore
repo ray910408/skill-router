@@ -1,0 +1,23 @@
+# Private planning notes, local configs and evidence
+/doc/skill-router-plan.md
+/.local/
+/.skill-router/
+/reports/
+.env
+.env.*
+*.sqlite*
+*.db
+*.log
+*.onnx
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.coverage
+htmlcov/
+*.py[cod]
+.vscode/
+.idea/
