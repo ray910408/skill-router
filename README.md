@@ -15,6 +15,15 @@ python -m skill_router probe
 
 Cursor Desktop 只讀取版本與 CLI 說明，檢查隔離目錄下兩個同名技能的佈局。若 CLI 提供 MCP 註冊選項，先採按需 MCP。此檢查無法證明實際提交、技能載入或模型會聽從提示。
 
+Claude Code 檢查使用真實 CLI、暫存的使用者與專案設定、第三個 `--add-dir` 來源，以及只回傳固定訊息的本機 Messages 端點。以送到模型前的標記確認技能正文及 Hook，不測模型自行決策。可用 `python -m skill_router probe --agent claude` 單獨執行。
+
+### P0 實測紀錄
+
+| Windows 宿主 | 清單、提交與提示 | 手動指定與同名版本 | 還原 |
+| --- | --- | --- | --- |
+| Cursor Desktop 2.6.19 | CLI 提供 `--add-mcp`，對話未驗證 | 未驗證 | 暫存檔已清除 |
+| Claude Code 2.1.332 | 一般提交含個人與額外來源的描述、Hook 提示，不含正文 | `/sr-p0-twin` 載入個人版，`/extra:sr-p0-twin` 載入額外來源版，專案同名版未出現 | 暫存檔已清除 |
+
 ## 開發檢查
 
 ```console
