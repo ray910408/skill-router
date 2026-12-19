@@ -9,7 +9,7 @@ description = "Local skill discovery and routing for AI agents"
 readme = "README.md"
 requires-python = ">=3.13"
 license = "MIT"
-dependencies = []
+dependencies = ["PyYAML>=6,<7"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.4,<10", "ruff>=0.12,<1"]
@@ -21,6 +21,7 @@ skill-router = "skill_router.cli:main"
 include = ["skill_router*"]
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 markers = ["host: runs an installed agent with an isolated profile"]
