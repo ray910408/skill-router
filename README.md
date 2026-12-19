@@ -2,6 +2,17 @@
 
 跨 Agent 的本機 Skills 分類與路由。目標是在保留手動指定技能與來源限制的前提下，減少每個任務讀入的無關指令。
 
+## 開始使用
+
+```console
+python -m pip install -e .
+skill-router scan
+skill-router search benchmark
+skill-router review list --source codex --json
+```
+
+預設掃描使用者與目前工作目錄的技能，索引保存在本機。若只想試用虛構技能，請先看[隔離範例、來源與批次審核](doc/catalog.md)。執行掃描不會改寫任何技能，讀取問題會顯示在 `diagnostics`。
+
 ## 隔離檢查
 
 使用 Python 3.13 或更新版本，從專案根目錄執行。

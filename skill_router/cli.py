@@ -1,19 +1,149 @@
-"""The CLI writes machine-readable results to stdout."""
+"""JSON command line. Settings and classifications require a preview before application."""
 
 import argparse
 import json
+import os
+import sqlite3
+import sys
+from pathlib import Path
 
 from .probes import AGENTS, probe
 
 
-def main(argv: list[str] | None = None) -> int:
+def options(parser):
+    parser.add_argument(
+        "--db",
+        type=Path,
+        default=Path(os.getenv("SKILL_ROUTER_DB", "~/.skill-router/catalog.sqlite3")).expanduser(),
+    )
+    parser.add_argument("--project", type=Path, default=Path.cwd())
+    parser.add_argument("--agent", choices=AGENTS, default="codex")
+    parser.add_argument(
+        "--tool", action="append", default=[], help="available dependency (repeatable)"
+    )
+    parser.add_argument("--json", action="store_true", help="JSON is the default")
+
+
+def filters(parser):
+    parser.add_argument("--source", default="")
+    parser.add_argument("--category", default="")
+    parser.add_argument("--tag", default="")
+    parser.add_argument("--limit", type=int, default=50)
+    parser.add_argument("--offset", type=int, default=0)
+
+
+def arguments(argv):
     parser = argparse.ArgumentParser(prog="skill-router")
     commands = parser.add_subparsers(required=True, dest="command")
     diagnose = commands.add_parser("probe", help="check isolated host capabilities")
     diagnose.add_argument("--agent", choices=(*AGENTS, "all"), default="all")
-    args = parser.parse_args(argv)
-    reports = [probe(name) for name in AGENTS if args.agent in (name, "all")]
-    print(json.dumps(reports, indent=2))
-    return int(
-        any(report.get("error") or report["checks"]["cleanup"] is False for report in reports)
+    scan = commands.add_parser("scan", help="replace one project snapshot")
+    options(scan)
+    scan.add_argument(
+        "--native-codex", action="store_true", help="explicitly query live app-server inventory"
     )
+    scan.add_argument("--only-custom", action="store_true")
+    scan.add_argument("--rebuild", action="store_true")
+    scan.add_argument("--reevaluate", action="store_true")
+    search = commands.add_parser("search", help="browse and search the local catalog")
+    options(search)
+    filters(search)
+    search.add_argument("query", nargs="?", default="")
+    config = commands.add_parser("config", help="inspect effective settings or preview an override")
+    options(config)
+    config.add_argument("--name", default="")
+    config.add_argument("--scope", choices=("global", "project"), default="project")
+    config.add_argument(
+        "--set", metavar="JSON", help="JSON object or @file, null removes an override"
+    )
+    review = commands.add_parser("review", help="review suggestions and apply any approved preview")
+    options(review)
+    filters(review)
+    review.add_argument(
+        "action", choices=("list", "accept", "edit", "skip", "preview", "apply", "undo", "inspect")
+    )
+    review.add_argument("targets", nargs="*", help="skill IDs, operation ID or JSON array/@file")
+    review.add_argument("--set-category")
+    review.add_argument("--add", action="append", default=[])
+    review.add_argument("--remove", action="append", default=[])
+    return parser.parse_args(argv)
+
+
+def _json(value):
+    return json.loads(
+        Path(value[1:]).read_text(encoding="utf-8-sig") if value.startswith("@") else value
+    )
+
+
+def command(args):
+    from .service import Router
+
+    router = Router(args.db, args.project, args.agent, args.tool)
+    if args.command == "scan":
+        return router.scan(
+            native_codex=args.native_codex,
+            only_custom=args.only_custom,
+            rebuild=args.rebuild,
+            reevaluate=args.reevaluate,
+        )
+    if args.command == "config":
+        if args.set is None:
+            return router.config(args.name)
+        return router.preview(
+            [
+                {
+                    "action": "config",
+                    "scope": args.scope,
+                    "name": args.name,
+                    "values": _json(args.set),
+                }
+            ]
+        )
+    if args.command == "search" or args.action == "list":
+        return router.search(
+            getattr(args, "query", ""),
+            source=args.source,
+            category=args.category,
+            tag=args.tag,
+            limit=args.limit,
+            offset=args.offset,
+            pending=args.command == "review",
+        )
+    if args.action in ("apply", "inspect", "undo", "preview"):
+        if len(args.targets) != 1:
+            raise ValueError("one operation ID or JSON array required")
+        target = args.targets[0]
+        if args.action == "preview":
+            return router.preview(_json(target))
+        if args.action == "undo":
+            return router.preview([], undo=target)
+        if args.action == "inspect":
+            return router.inspect(target)
+        return router.apply(target)
+    changes = []
+    for key in args.targets:
+        change = {"action": args.action, "id": key}
+        if args.action == "edit":
+            change.update(add=args.add, remove=args.remove)
+            if args.set_category is not None:
+                change["category"] = args.set_category
+        changes.append(change)
+    return router.preview(changes)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = arguments(argv)
+    if args.command == "probe":
+        reports = [probe(name) for name in AGENTS if args.agent in (name, "all")]
+        print(json.dumps(reports, indent=2))
+        return int(any(r.get("error") or r["checks"]["cleanup"] is False for r in reports))
+    try:
+        result = command(args)
+    except (ValueError, RuntimeError, OSError, sqlite3.Error) as exc:
+        message = str(exc) if isinstance(exc, ValueError | RuntimeError) else type(exc).__name__
+        print(json.dumps({"error": message}), file=sys.stderr)
+        return 2
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0

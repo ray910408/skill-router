@@ -1,0 +1,276 @@
+"""Shared operations. No connection, model or external client is opened on import."""
+
+import json
+import re
+from dataclasses import replace
+from pathlib import Path
+
+from . import changes
+from .classify import normalize
+from .settings import AGENT_NAMES, effective, text
+from .sources import Source, check_policy, discover, from_codex, scan_source
+from .store import (
+    Conflict,
+    canonical,
+    connect,
+    fetch,
+    prepare,
+    publish,
+    read_checked,
+    revision,
+)
+
+
+def eligibility(item: dict, agent: str, tools, manual=False) -> list[str]:
+    reasons = []
+    if not item["enabled"]:
+        reasons.append("disabled")
+    if item["agent"] != agent and agent not in item["compatible"]:
+        reasons.append("incompatible")
+    if not item["manual" if manual else "automatic"]:
+        reasons.append("not_manual" if manual else "not_automatic")
+    if not set(item["requires"]).issubset(tools):
+        reasons.append("missing_tools")
+    return reasons
+
+
+def lexical(db, project, query: str, items: list[dict]) -> dict[str, float]:
+    """FTS operators are never supplied by the caller. Also match short CJK fragments."""
+    q = normalize(query)
+    tokens = list(dict.fromkeys(re.findall(r"[a-z0-9_]+|[\u3400-\u9fff]+", q)))[:64]
+    score = {}
+    if tokens:
+        terms = " OR ".join(f'"{token}"' for token in tokens)
+        rows = db.execute(
+            "SELECT r.id,bm25(words,8,1,5,2) FROM words JOIN records r ON r.rowid=words.rowid "
+            "WHERE words MATCH ? AND r.project=? ORDER BY 2,r.id",
+            (terms, canonical(project)),
+        )
+        score = {row[0]: 1 / (1 + i) for i, row in enumerate(rows)}
+    for item in items:
+        name = normalize(item["name"])
+        if q in (name, item["id"]):
+            score[item["id"]] = 10
+        elif q in item["aliases"]:
+            score[item["id"]] = 8
+        elif q in normalize(
+            " ".join([name, item["description"], *item["aliases"], item["category"], *item["tags"]])
+        ):
+            score[item["id"]] = 3 + score.get(item["id"], 0)
+    return score
+
+
+def _custom(config: dict, project: Path) -> list[Source]:
+    return [
+        Source(
+            key=s["key"],
+            root=Path(s["root"]),
+            project=project,
+            native=False,
+            compatible=tuple(s.get("compatible", [])),
+            enabled=s.get("enabled", True),
+        )
+        for s in config["sources"]
+    ]
+
+
+class Router:
+    def __init__(
+        self, database: Path, project: Path, agent: str = "codex", tools=(), *, allow_external=False
+    ):
+        if agent not in AGENT_NAMES:
+            raise ValueError("unknown agent")
+        self.database = database.resolve()
+        self.project = project.resolve()
+        self.agent = agent
+        self.tools = frozenset(tools)
+        self.allow_external = allow_external
+
+    def projects(self) -> list[str]:
+        with connect(self.database) as db:
+            paths = {r[0] for r in db.execute("SELECT DISTINCT project FROM records")}
+        return sorted(paths | {canonical(self.project)})
+
+    def for_context(self, project: str, agent: str):
+        if project not in self.projects() and project != str(self.project):
+            raise ValueError("unknown project")
+        # Dashboard contexts may simulate but cannot inherit external authorization.
+        return Router(
+            self.database, Path(project), agent, self.tools if agent == self.agent else ()
+        )
+
+    def config(self, name="") -> dict:
+        with connect(self.database) as db:
+            db.execute("BEGIN")
+            return {**effective(db, self.project, name), "revision": revision(db)}
+
+    def preview(self, changeset: list, *, undo=None, expected=None) -> dict:
+        with connect(self.database) as db:
+            return changes.preview(db, self.project, changeset, undo=undo, expected=expected)
+
+    def apply(self, operation: str) -> dict:
+        with connect(self.database) as db:
+            return changes.apply(db, self.project, operation)
+
+    def inspect(self, operation: str) -> dict:
+        with connect(self.database) as db:
+            return changes.inspect_operation(db, self.project, operation)
+
+    def scan(
+        self, *, native_codex=False, only_custom=False, rebuild=False, reevaluate=False
+    ) -> dict:
+        if native_codex and only_custom:
+            raise ValueError("cannot combine native Codex and only custom")
+        if not self.project.is_dir():
+            raise ValueError("project must be a directory")
+        cfg = self.config()
+        values = cfg["values"]
+        sources = [] if only_custom else discover(self.project)
+        sources.extend(_custom(values, self.project))
+        records, diagnostics = [], []
+        if native_codex:
+            from .probes.codex import list_skills
+
+            records, diagnostics = from_codex(list_skills(self.project), self.project)
+            sources = [s for s in sources if s.agent != "codex"]
+            # The inventory decides which shared entries are usable by Codex.
+            sources = [
+                replace(s, compatible=("cursor",)) if s.agent == "agents" else s for s in sources
+            ]
+        for source in sources:
+            found, errors = scan_source(source)
+            records.extend(found)
+            diagnostics.extend(errors)
+        policies = values["policies"]
+        records = [
+            replace(r, source=replace(r.source, policy=policies.get(r.source.key, r.source.policy)))
+            for r in records
+        ]
+        with connect(self.database) as db:
+            batch = prepare(db, self.project, records, reevaluate=reevaluate)
+            for item, _ in batch.values():
+                item["inventory"] = bool(native_codex and item["agent"] == "codex")
+            summary = publish(db, self.project, batch, cfg["revision"], rebuild=rebuild)
+        return {
+            **summary,
+            "diagnostics": diagnostics,
+            "native_codex": native_codex,
+            "sources": sorted({r.source.key for r in records}),
+        }
+
+    def _items(self, db, config: dict, *, manual=False) -> list[dict]:
+        custom = {s.key: s for s in _custom(config, self.project)}
+        items = fetch(db, self.project)
+        for item in items:
+            if item["agent"] == "custom":
+                src = custom.get(item["source"])
+                if not src or not src.enabled or str(src.root.resolve()) != item["root"]:
+                    item["enabled"] = False
+                else:
+                    item["compatible"] = sorted(set(item["compatible"]) & set(src.compatible))
+            item["aliases"] = sorted(
+                set(item["aliases"])
+                | {normalize(v) for v in config["aliases"].get(item["name"], [])}
+            )
+            item["unavailable"] = eligibility(item, self.agent, self.tools, manual)
+        return items
+
+    def search(
+        self, query="", *, source="", category="", tag="", limit=50, offset=0, pending=False
+    ) -> dict:
+        if not isinstance(query, str) or len(query) > 4096 or not 1 <= limit <= 500 or offset < 0:
+            raise ValueError("invalid search parameters")
+        with connect(self.database) as db:
+            db.execute("BEGIN")
+            items = self._items(db, effective(db, self.project)["values"])
+            options = {
+                "sources": sorted({i["source"] for i in items}),
+                "categories": sorted({i["category"] for i in items if i["category"]}),
+                "tags": sorted({t for i in items for t in i["tags"]}),
+            }
+            items = [
+                i
+                for i in items
+                if (not pending or i["pending"])
+                and (not source or i["source"] == source)
+                and (
+                    not category
+                    or i["category"] == category
+                    or i["category"].startswith(category + "/")
+                )
+                and (not tag or tag in i["tags"])
+            ]
+            scores = {}
+            if query.strip():
+                scores = lexical(db, self.project, query, items)
+                items = [i for i in items if i["id"] in scores]
+            items.sort(
+                key=lambda i: (
+                    -scores.get(i["id"], 0),
+                    bool(i["unavailable"]),
+                    i["name"],
+                    i["source"],
+                    i["id"],
+                )
+            )
+            return {
+                "items": items[offset : offset + limit],
+                "total": len(items),
+                "revision": revision(db),
+                **options,
+            }
+
+    def read_skill(self, id: str, fingerprint: str, *, manual=False) -> dict:
+        if not text(id) or not text(fingerprint):
+            raise ValueError("id and fingerprint required")
+        with connect(self.database) as db:
+            db.execute("BEGIN")
+            before = revision(db)
+            items = self._items(db, effective(db, self.project)["values"], manual=manual)
+            item = next((i for i in items if i["id"] == id), None)
+        if not item or fingerprint != item["fingerprint"] or item["unavailable"]:
+            raise Conflict("unknown, unavailable or changed skill")
+        source = Source(
+            item["source"],
+            Path(item["root"]),
+            item["agent"],
+            self.project,
+            compatible=tuple(item["compatible"]),
+        )
+        fresh = check_policy(source, Path(item["path"]))
+        if (
+            not fresh.enabled
+            or not (fresh.manual if manual else fresh.automatic)
+            or not set(fresh.requires) <= self.tools
+        ):
+            raise Conflict("skill policy changed")
+        if item.get("inventory"):
+            from .probes.codex import list_skills
+
+            available, _ = from_codex(list_skills(self.project), self.project)
+            if not any(
+                r.path == fresh.path
+                and r.source.key == source.key
+                and r.enabled
+                and (r.manual if manual else r.automatic)
+                and set(r.requires) <= self.tools
+                for r in available
+            ):
+                raise Conflict("native skill unavailable")
+        body = read_checked(item)
+        with connect(self.database) as db:
+            if revision(db) != before:
+                raise Conflict("catalog changed during read")
+        return {
+            "id": id,
+            "name": item["name"],
+            "source": item["source"],
+            "fingerprint": fingerprint,
+            "content": body,
+            "path": item["path"],
+            "revision": before,
+        }
+
+    def benchmark(self) -> dict:
+        report = self.database.with_suffix(".benchmark.json")
+        return json.loads(report.read_text(encoding="utf-8")) if report.is_file() else {}
