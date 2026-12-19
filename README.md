@@ -17,10 +17,13 @@ Cursor Desktop 只讀取版本與 CLI 說明，檢查隔離目錄下兩個同名
 
 Claude Code 檢查使用真實 CLI、暫存的使用者與專案設定、第三個 `--add-dir` 來源，以及只回傳固定訊息的本機 Messages 端點。以送到模型前的標記確認技能正文及 Hook，不測模型自行決策。可用 `python -m skill_router probe --agent claude` 單獨執行。
 
+Codex 檢查以 `app-server` 取得原生清單並送出四個獨立回合。只在暫存的 `CODEX_HOME` 信任精確比對過的測試 Hook，模型端點為本機 Responses 模擬器。執行 `python -m skill_router probe --agent codex` 可重現。
+
 ### P0 實測紀錄
 
 | Windows 宿主 | 清單、提交與提示 | 手動指定與同名版本 | 還原 |
 | --- | --- | --- | --- |
+| Codex CLI 0.177.3 | 同名兩版都在清單，四次提交均收到 Hook 提示 | `$唯一名稱` 載入正文，`$同名` 未載入任一版。結構化 skill 輸入加路徑可分別選到專案與個人版 | 暫存檔已清除 |
 | Cursor Desktop 2.6.19 | CLI 提供 `--add-mcp`，對話未驗證 | 未驗證 | 暫存檔已清除 |
 | Claude Code 2.1.332 | 一般提交含個人與額外來源的描述、Hook 提示，不含正文 | `/sr-p0-twin` 載入個人版，`/extra:sr-p0-twin` 載入額外來源版，專案同名版未出現 | 暫存檔已清除 |
 
@@ -32,5 +35,7 @@ python -m pytest -m "not host"
 ruff check .
 ruff format --check .
 ```
+
+設定環境變數 `SKILL_ROUTER_HOST_TESTS=1` 後執行 `python -m pytest -m host`，可額外驗證已安裝的宿主。沒有安裝的端會跳過。
 
 本機資料庫、個人規劃筆記、模型與原始報告不納入版本控制。請勿上傳個人技能內容或憑證。

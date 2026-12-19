@@ -2,7 +2,7 @@
 
 from importlib import import_module
 
-AGENTS = ("claude", "cursor")
+AGENTS = ("codex", "claude", "cursor")
 CHECKS = ("catalog", "submit", "additional_context", "manual", "selected_version", "cleanup")
 
 
