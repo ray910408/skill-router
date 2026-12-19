@@ -113,12 +113,28 @@ def scoped(db, key: str) -> dict:
     return json.loads(row[0]) if row else {}
 
 
-def effective(db, project: Path, name="") -> dict:
+def _resolve(rows, project: str, name: str) -> dict:
     values = DEFAULTS.copy()
     origins = dict.fromkeys(values, "default")
-    for path, label in [(None, "global"), (project, "project")]:
+    for path, label in [("", "global"), (project, "project")]:
         for skill in ["", name] if name else [""]:
-            overrides = scoped(db, scope(path, skill))
+            overrides = rows.get((path, skill), {})
             values.update(overrides)
             origins.update(dict.fromkeys(overrides, label + (":skill" if skill else "")))
     return {"values": values, "origins": origins}
+
+
+def effective_many(db, project: Path, names) -> dict:
+    project_key = canonical(project)
+    rows = {
+        tuple(json.loads(k)): json.loads(v)
+        for k, v in db.execute(
+            "SELECT scope,data FROM settings WHERE json_extract(scope,'$[0]') IN ('',?)",
+            (project_key,),
+        )
+    }
+    return {name: _resolve(rows, project_key, name) for name in names}
+
+
+def effective(db, project: Path, name="") -> dict:
+    return effective_many(db, project, [name])[name]

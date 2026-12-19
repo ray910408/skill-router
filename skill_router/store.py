@@ -29,6 +29,18 @@ CREATE TABLE IF NOT EXISTS operations(
 """
 
 
+ROUTING_SCHEMA = """
+CREATE TABLE IF NOT EXISTS plans(
+    id TEXT PRIMARY KEY, context TEXT NOT NULL, data TEXT NOT NULL, created INTEGER NOT NULL,
+    superseded INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS outcomes(
+    skill TEXT, fingerprint TEXT, agent TEXT, category TEXT, good INTEGER, total INTEGER,
+    PRIMARY KEY(skill,fingerprint,agent,category)
+);
+"""
+
+
 class Conflict(ValueError):
     """A revision or source changed after the caller read it."""
 
@@ -56,6 +68,10 @@ def connect(path: Path):
         db.execute("PRAGMA journal_mode=WAL")
         if not db.execute("PRAGMA user_version").fetchone()[0]:
             db.executescript("BEGIN IMMEDIATE;\n" + SCHEMA + "\nPRAGMA user_version=1;\nCOMMIT;")
+        if db.execute("PRAGMA user_version").fetchone()[0] == 1:
+            db.executescript(
+                "BEGIN IMMEDIATE;\n" + ROUTING_SCHEMA + "\nPRAGMA user_version=2;\nCOMMIT;"
+            )
         yield db
     finally:
         db.close()

@@ -220,12 +220,30 @@ class Router:
                 **options,
             }
 
-    def read_skill(self, id: str, fingerprint: str, *, manual=False) -> dict:
+    def route(self, query="", **options) -> dict:
+        from .decisions import route
+
+        return route(self, query, **options)
+
+    def feedback(self, id: str, fingerprint: str, success: bool) -> dict:
+        from .decisions import feedback
+
+        return feedback(self, id, fingerprint, success)
+
+    def read_skill(self, id: str, fingerprint: str, *, manual=False, plan_id=None) -> dict:
         if not text(id) or not text(fingerprint):
             raise ValueError("id and fingerprint required")
         with connect(self.database) as db:
             db.execute("BEGIN")
             before = revision(db)
+            if plan_id:
+                from .decisions import retained
+
+                plan = retained(db, self, plan_id)
+                if not any(
+                    s["id"] == id and s["fingerprint"] == fingerprint for s in plan["steps"]
+                ):
+                    raise Conflict("skill not in this plan")
             items = self._items(db, effective(db, self.project)["values"], manual=manual)
             item = next((i for i in items if i["id"] == id), None)
         if not item or fingerprint != item["fingerprint"] or item["unavailable"]:
@@ -237,7 +255,10 @@ class Router:
             self.project,
             compatible=tuple(item["compatible"]),
         )
-        fresh = check_policy(source, Path(item["path"]))
+        try:
+            fresh = check_policy(source, Path(item["path"]))
+        except ValueError as exc:
+            raise Conflict("cannot verify current policy, rescan") from exc
         if (
             not fresh.enabled
             or not (fresh.manual if manual else fresh.automatic)
@@ -261,6 +282,8 @@ class Router:
         with connect(self.database) as db:
             if revision(db) != before:
                 raise Conflict("catalog changed during read")
+            if plan_id:
+                retained(db, self, plan_id)
         return {
             "id": id,
             "name": item["name"],

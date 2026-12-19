@@ -49,6 +49,26 @@ def arguments(argv):
     options(search)
     filters(search)
     search.add_argument("query", nargs="?", default="")
+    route = commands.add_parser("route", help="plan skills without executing them")
+    options(route)
+    route.add_argument("query", nargs="?", default="")
+    route.add_argument("--model", choices=("off", "minilm", "e5", "onnx", "ollama"))
+    route.add_argument("--timeout", type=float)
+    route.add_argument("--explicit", metavar="ID")
+    route.add_argument("--plan-id")
+    route.add_argument("--previous")
+    route.add_argument("--simulate", action="store_true")
+    read = commands.add_parser("read", help="read one approved skill at the given fingerprint")
+    options(read)
+    read.add_argument("id")
+    read.add_argument("fingerprint")
+    read.add_argument("--manual", action="store_true")
+    read.add_argument("--plan-id")
+    feedback = commands.add_parser("feedback", help="record a verified task outcome")
+    options(feedback)
+    feedback.add_argument("id")
+    feedback.add_argument("fingerprint")
+    feedback.add_argument("outcome", choices=("success", "failure"))
     config = commands.add_parser("config", help="inspect effective settings or preview an override")
     options(config)
     config.add_argument("--name", default="")
@@ -79,6 +99,22 @@ def command(args):
     from .service import Router
 
     router = Router(args.db, args.project, args.agent, args.tool)
+    if args.command == "route":
+        return router.route(
+            args.query,
+            model=args.model,
+            timeout=args.timeout,
+            explicit=args.explicit,
+            plan_id=args.plan_id,
+            previous=args.previous,
+            simulate=args.simulate,
+        )
+    if args.command == "read":
+        return router.read_skill(
+            args.id, args.fingerprint, manual=args.manual, plan_id=args.plan_id
+        )
+    if args.command == "feedback":
+        return router.feedback(args.id, args.fingerprint, args.outcome == "success")
     if args.command == "scan":
         return router.scan(
             native_codex=args.native_codex,

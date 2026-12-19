@@ -8,10 +8,13 @@
 python -m pip install -e .
 skill-router scan
 skill-router search benchmark
+skill-router route "壓測" --simulate
 skill-router review list --source codex --json
 ```
 
 預設掃描使用者與目前工作目錄的技能，索引保存在本機。若只想試用虛構技能，請先看[隔離範例、來源與批次審核](doc/catalog.md)。執行掃描不會改寫任何技能，讀取問題會顯示在 `diagnostics`。
+
+一次決定不載入、直接載入或分階段載入。詳見[版本策略、按需讀取與補選](doc/routing.md)。
 
 ## 本機語意搜尋
 
