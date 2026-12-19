@@ -13,6 +13,10 @@ skill-router review list --source codex --json
 
 預設掃描使用者與目前工作目錄的技能，索引保存在本機。若只想試用虛構技能，請先看[隔離範例、來源與批次審核](doc/catalog.md)。執行掃描不會改寫任何技能，讀取問題會顯示在 `diagnostics`。
 
+## 本機語意搜尋
+
+安裝 `python -m pip install -e ".[semantic]"` 後，依[模型安裝與驗證](doc/models.md)準備本機權重。支援 multilingual MiniLM、E5-small、自訂 ONNX 與已確認關閉雲端的本機 Ollama。未安裝模型時仍可使用關鍵字與別名。
+
 ## 隔離檢查
 
 使用 Python 3.13 或更新版本，從專案根目錄執行。
