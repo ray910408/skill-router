@@ -37,6 +37,18 @@ def arguments(argv):
     commands = parser.add_subparsers(required=True, dest="command")
     diagnose = commands.add_parser("probe", help="check isolated host capabilities")
     diagnose.add_argument("--agent", choices=(*AGENTS, "all"), default="all")
+    setup = commands.add_parser(
+        "adapter", help="print scoped integration snippets without editing profiles"
+    )
+    options(setup)
+    setup.add_argument("--mcp-only", action="store_true")
+    setup.add_argument("--admin", action="store_true")
+    hook = commands.add_parser("hook", help="handle one UserPromptSubmit event on stdin")
+    options(hook)
+    hook.add_argument("--deadline", type=float, default=2.5)
+    mcp = commands.add_parser("mcp", help="serve stdio MCP tools")
+    options(mcp)
+    mcp.add_argument("--admin", action="store_true")
     scan = commands.add_parser("scan", help="replace one project snapshot")
     options(scan)
     scan.add_argument(
@@ -99,6 +111,16 @@ def command(args):
     from .service import Router
 
     router = Router(args.db, args.project, args.agent, args.tool)
+    if args.command == "adapter":
+        from .hooks import adapter
+
+        return adapter(router, mcp_only=args.mcp_only, admin=args.admin)
+    if args.command == "mcp":
+        try:
+            from .mcp_server import serve
+        except ImportError as exc:
+            raise RuntimeError("install skill-router[mcp]") from exc
+        return serve(router, admin=args.admin)
     if args.command == "route":
         return router.route(
             args.query,
@@ -169,12 +191,19 @@ def command(args):
 
 def main(argv: list[str] | None = None) -> int:
     args = arguments(argv)
+    if args.command == "hook":
+        from .hooks import run_hook
+
+        print(json.dumps(run_hook(args, sys.stdin.buffer.read(256 * 1024 + 1))))
+        return 0
     if args.command == "probe":
         reports = [probe(name) for name in AGENTS if args.agent in (name, "all")]
         print(json.dumps(reports, indent=2))
         return int(any(r.get("error") or r["checks"]["cleanup"] is False for r in reports))
     try:
         result = command(args)
+        if args.command == "mcp":
+            return 0
     except (ValueError, RuntimeError, OSError, sqlite3.Error) as exc:
         message = str(exc) if isinstance(exc, ValueError | RuntimeError) else type(exc).__name__
         print(json.dumps({"error": message}), file=sys.stderr)

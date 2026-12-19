@@ -20,6 +20,10 @@ skill-router review list --source codex --json
 
 安裝 `python -m pip install -e ".[semantic]"` 後，依[模型安裝與驗證](doc/models.md)準備本機權重。支援 multilingual MiniLM、E5-small、自訂 ONNX 與已確認關閉雲端的本機 Ollama。未安裝模型時仍可使用關鍵字與別名。
 
+## 接入 Agent
+
+安裝 `python -m pip install -e ".[mcp]"`。在已建立索引的專案執行 `skill-router adapter --agent codex`、`--agent claude` 或 `--agent cursor` 取得該專案的設定片段。只輸出建議，不修改你的設定。詳見 [Hook 與宿主設定](doc/hooks.md)、[MCP 操作與權限](doc/mcp.md)。
+
 ## 隔離檢查
 
 使用 Python 3.13 或更新版本，從專案根目錄執行。
