@@ -49,6 +49,9 @@ def arguments(argv):
     mcp = commands.add_parser("mcp", help="serve stdio MCP tools")
     options(mcp)
     mcp.add_argument("--admin", action="store_true")
+    dashboard = commands.add_parser("dashboard", help="serve the local web dashboard")
+    options(dashboard)
+    dashboard.add_argument("--port", type=int, default=8765, help="0 picks a free local port")
     scan = commands.add_parser("scan", help="replace one project snapshot")
     options(scan)
     scan.add_argument(
@@ -111,6 +114,14 @@ def command(args):
     from .service import Router
 
     router = Router(args.db, args.project, args.agent, args.tool)
+    if args.command == "dashboard":
+        if not 0 <= args.port <= 65535:
+            raise ValueError("invalid port")
+        try:
+            from .dashboard import serve
+        except ImportError as exc:
+            raise RuntimeError("install skill-router[dashboard]") from exc
+        return serve(router, args.port)
     if args.command == "adapter":
         from .hooks import adapter
 
@@ -202,7 +213,7 @@ def main(argv: list[str] | None = None) -> int:
         return int(any(r.get("error") or r["checks"]["cleanup"] is False for r in reports))
     try:
         result = command(args)
-        if args.command == "mcp":
+        if args.command in ("mcp", "dashboard"):
             return 0
     except (ValueError, RuntimeError, OSError, sqlite3.Error) as exc:
         message = str(exc) if isinstance(exc, ValueError | RuntimeError) else type(exc).__name__

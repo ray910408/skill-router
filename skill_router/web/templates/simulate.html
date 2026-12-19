@@ -1,0 +1,19 @@
+<div class="split simulator">
+  <form id="simulator" class="panel padded stack">
+    <h2>模擬任務</h2>
+    <label>本次指令
+      <textarea id="task" rows="6" maxlength="8192" required placeholder="輸入你平常會交給 Agent 的任務…" autocomplete="off"></textarea>
+    </label>
+    <div class="examples">
+      <span class="muted">試試看</span>
+      <button type="button" class="chip" data-sample="檢查網站，只回報問題，跑壓測並輸出 PDF">多步驟任務</button>
+      <button type="button" class="chip" data-sample="解釋壓測這個詞，不用執行">一般問答</button>
+    </div>
+    <label>路由模式<select id="mode"></select></label>
+    <label>隱私模式<select id="privacy"></select></label>
+    <label>語意模型<select id="model"></select></label>
+    <button class="primary" type="submit">{{ icon("play") }}模擬路由</button>
+    <p class="hint">即使選擇 Jev，本頁也不會傳送任務至外部服務。</p>
+  </form>
+  <section id="simulation" class="stack" aria-live="polite"></section>
+</div>

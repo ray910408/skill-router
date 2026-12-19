@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ pages[page][0] }} · Skill Router</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body data-page="{{ page }}">
+  {% include "symbols.html" %}
+  {% macro icon(name) -%}
+    <svg class="icon" aria-hidden="true"><use href="#i-{{ name }}"></use></svg>
+  {%- endmacro %}
+  <a class="skip" href="#main">跳至主要內容</a>
+  <aside class="rail">
+    <a href="/library" class="brand"><span class="mark">{{ icon("logo") }}</span>Skill Router</a>
+    <nav aria-label="主要選單">
+      {% for key, title in pages.items() %}
+        <a href="/{{ key }}"{% if key == page %} aria-current="page"{% endif %}>
+          {{ icon(key) }}{{ title[0] }}
+        </a>
+      {% endfor %}
+    </nav>
+    <div class="local"><span class="dot"></span>本機工作區<small>127.0.0.1</small></div>
+  </aside>
+  <div class="workspace">
+    <header class="toolbar">
+      <div class="context">
+        <label>{{ icon("folder") }}<span class="sr-only">專案</span><select id="project" class="project"></select></label>
+        <span class="divider"></span>
+        <label><span class="sr-only">目前 Agent</span><select id="agent"></select></label>
+      </div>
+      <div class="tools">
+        <button id="history" class="ghost" aria-label="異動紀錄" title="異動紀錄">{{ icon("history") }}<span>異動紀錄</span></button>
+        <button id="theme" class="ghost square" aria-label="切換明暗主題" title="切換明暗主題">{{ icon("theme") }}</button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <div class="page-head">
+        <div>
+          <h1>{{ pages[page][0] }}</h1>
+          <p>{{ pages[page][1] }}</p>
+        </div>
+        <button id="refresh" class="secondary">{{ icon("refresh") }}重新整理</button>
+      </div>
+      <div role="alert" id="alert" class="notice warn" hidden></div>
+      <div id="view">
+        {% if page in ["library","review"] %}
+          {% include "catalog.html" %}
+        {% elif page == "simulate" %}
+          {% include "simulate.html" %}
+        {% elif page == "settings" %}
+          {% include "settings.html" %}
+        {% elif page == "benchmark" %}
+          <section id="benchmark" class="stack" aria-label="基準測試結果"></section>
+        {% endif %}
+      </div>
+      <p id="revision" class="revision"></p>
+      <noscript>請啟用 JavaScript 以顯示本機資料。</noscript>
+    </main>
+    <div class="toast" id="status" role="status"></div>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <h2 id="dialog-title"></h2>
+      <button class="ghost square" aria-label="關閉" id="close">{{ icon("close") }}</button>
+    </div>
+    <div class="dialog-body stack">
+      <div id="dialog-main" class="stack"></div>
+      <div id="dialog-error" role="alert" class="notice warn" hidden></div>
+    </div>
+    <div id="dialog-actions" class="actions"></div>
+  </dialog>
+</body>
+</html>

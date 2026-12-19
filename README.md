@@ -16,6 +16,10 @@ skill-router review list --source codex --json
 
 一次決定不載入、直接載入或分階段載入。詳見[版本策略、按需讀取與補選](doc/routing.md)。
 
+## Local Web Dashboard
+
+安裝 `python -m pip install -e ".[dashboard]"` 後執行 `skill-router dashboard --port 0`。打開終端機印出的一次性本機網址。可搜尋技能、預覽與回復批次分類、模擬路由、管理設定和閱讀基準報告。詳見[操作說明](doc/dashboard.md)。
+
 ## 本機語意搜尋
 
 安裝 `python -m pip install -e ".[semantic]"` 後，依[模型安裝與驗證](doc/models.md)準備本機權重。支援 multilingual MiniLM、E5-small、自訂 ONNX 與已確認關閉雲端的本機 Ollama。未安裝模型時仍可使用關鍵字與別名。
@@ -52,7 +56,7 @@ Codex 檢查以 `app-server` 取得原生清單並送出四個獨立回合。只
 ## 開發檢查
 
 ```console
-python -m pip install -e ".[dev]"
+python -m pip install -e ".[dev,dashboard,mcp,semantic]"
 python -m pytest -m "not host"
 ruff check .
 ruff format --check .

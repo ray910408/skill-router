@@ -1,6 +1,7 @@
 # Private planning notes, local configs and evidence
 /doc/skill-router-plan.md
 /.local/
+/.playwright-mcp/
 /.skill-router/
 /reports/
 .env

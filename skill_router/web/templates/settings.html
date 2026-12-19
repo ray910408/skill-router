@@ -1,0 +1,27 @@
+<div class="stack" id="preferences">
+  <form id="config-scope" class="panel padded settings-scope">
+    <label>變更層級
+      <select id="scope">
+        <option value="project">目前專案</option>
+        <option value="global">全域</option>
+      </select>
+    </label>
+    <label>個別技能名稱
+      <input id="skill-name" placeholder="留空以設定預設值" maxlength="256" autocomplete="off">
+    </label>
+    <button class="secondary" type="submit">讀取設定</button>
+  </form>
+  <form id="config-form" class="stack">
+    <section class="panel padded stack">
+      <h2 id="config-title">生效中的設定</h2>
+      <p class="hint">專案設定優先於全域。同一層級中，個別技能優先於預設值。儲存模式不會授予對外推論權限。</p>
+      <div id="config-rows"></div>
+      <div class="actions"><button type="submit" class="primary">預覽變更</button></div>
+    </section>
+  </form>
+  <section class="panel padded stack" id="source-section">
+    <h2>技能來源</h2>
+    <p class="hint">使用 CLI 新增或重新啟用自訂來源。分類策略在下次掃描變動項目時生效。</p>
+    <div id="source-rows"></div>
+  </section>
+</div>

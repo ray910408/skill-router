@@ -1,0 +1,40 @@
+<form id="filters" class="panel filters" role="search">
+  <label class="searchbox">
+    {{ icon("search") }}
+    <span class="sr-only">搜尋技能</span>
+    <input id="query" type="search" maxlength="1024" placeholder="搜尋名稱、別名或用途…" autocomplete="off">
+  </label>
+  <label><span class="sr-only">來源</span><select id="source"></select></label>
+  <label><span class="sr-only">分類</span><select id="category"></select></label>
+  <label><span class="sr-only">標籤</span><select id="tag"></select></label>
+  <button type="submit" class="primary">搜尋</button>
+  <button type="reset" class="ghost">清除</button>
+</form>
+{% if page == "review" %}
+<div id="batch" class="panel batch">
+  <label class="check"><input type="checkbox" id="all">全選本頁</label>
+  <span id="selected" role="status"></span>
+  <div class="actions">
+    <button id="skip" class="secondary" disabled>略過</button>
+    <button id="accept" class="primary" disabled>預覽變更</button>
+  </div>
+</div>
+{% endif %}
+<div class="{{ 'split' if page == 'library' else 'stack' }}">
+  <section class="panel list-panel" aria-label="技能清單">
+    <div class="panel-head">
+      <h2>{{ '搜尋結果' if page == 'library' else '分類建議' }}</h2><span id="count" class="muted" role="status"></span>
+    </div>
+    <div id="results"></div>
+    <div id="pagination" class="pagination">
+      <span id="range" class="muted"></span>
+      <div class="actions">
+        <button id="prev" class="secondary" disabled>上一頁</button>
+        <button id="next" class="secondary" disabled>下一頁</button>
+      </div>
+    </div>
+  </section>
+  {% if page == "library" %}
+  <section class="panel details" id="detail" tabindex="-1" aria-label="版本與詳細資訊"></section>
+  {% endif %}
+</div>
