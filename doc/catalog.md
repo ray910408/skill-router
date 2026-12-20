@@ -72,4 +72,4 @@ Check the preview and run `skill-router review apply OP` with the operation ID i
 - **Custom sources.** Use a key that starts with `custom:` and an absolute path. Sources without declared compatible agents are searchable only. Rescan after a source change. Use `--agent`, `--project`, and repeatable `--tool` flags to describe the execution environment. A search hit can still be ineligible for routing.
 - **Settings.** `config --scope global` changes global defaults. The default scope is the current project. Add `--name` to set a version strategy for one skill. Use JSON `null` to clear an override. Lists and dictionaries replace the entire field, so inspect `values` and `origins` in `skill-router config` first. These settings affect only Skill Router.
 
-See the [dashboard guide](dashboard.md) to review a batch in the browser or the [hook guide](hooks.md) to connect an agent.
+See the [classification comparison](classification.md) for measured review volume and the effect of rebuilding a catalog. Use the [dashboard guide](dashboard.md) to review a batch in the browser or the [hook guide](hooks.md) to connect an agent.

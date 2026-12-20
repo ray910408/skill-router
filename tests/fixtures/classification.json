@@ -1,0 +1,202 @@
+[
+  {
+    "name": "qa-only",
+    "description": "Inspect a running website in a browser and report functional issues without editing the application. Use when the requester wants findings, reproduction steps or a read-only walkthrough and explicitly excludes repairs.",
+    "expected": "Development/Testing/QA"
+  },
+  {
+    "name": "qa",
+    "description": "Exercise user-facing website flows in a browser, fix reproducible functionality defects in the project and retest the affected pages. Choose this workflow when changes to the application are requested.",
+    "expected": "Development/Testing/QA"
+  },
+  {
+    "name": "benchmark",
+    "description": "Measure response times, throughput and resource usage for a controlled workload. Compare performance across builds or concurrency levels, run load tests and report percentiles, regressions and measurement limits.",
+    "expected": "Development/Testing/Performance"
+  },
+  {
+    "name": "pdf",
+    "description": "Create, combine, split, annotate or inspect PDF files. Use for fixed-layout pages, printable forms, page extraction, and PDF exports from prepared content where pagination or visual fidelity matters.",
+    "expected": "Documents/PDF"
+  },
+  {
+    "name": "spreadsheets",
+    "description": "Build or update spreadsheet workbooks with formulas, typed columns, charts, pivot tables and multiple sheets. Use for Excel deliverables and calculations that need to remain editable in cells.",
+    "expected": "Documents/Spreadsheet"
+  },
+  {
+    "name": "code-review",
+    "description": "Review a proposed source code diff or pull request for correctness, compatibility, edge cases and missing tests. Produce prioritized findings with file references, without applying source edits.",
+    "expected": "Development/Review"
+  },
+  {
+    "name": "presentations",
+    "description": "Design or edit slide decks, presentation outlines and PowerPoint files. Structure a talk for a specified audience, lay out individual slides and add speaker notes or supporting charts.",
+    "expected": "Documents/Presentation"
+  },
+  {
+    "name": "imagegen",
+    "description": "Generate original illustrations, product mockups and standalone images from text descriptions. Edit provided pictures, adjust composition or remove backgrounds when the requested deliverable is a visual asset.",
+    "expected": "Media/Images"
+  },
+  {
+    "name": "documents",
+    "description": "Create and revise editable Word documents, long-form reports, proposals and DOCX templates. Use when paragraph styles, numbered sections, tracked revisions or consistent document formatting are required.",
+    "expected": "Documents/Text"
+  },
+  {
+    "name": "api-design",
+    "description": "Design HTTP APIs, resource models and OpenAPI contracts before implementation. Specify request schemas, response fields, status codes, pagination, versioning and error formats for client and server teams.",
+    "expected": "Development/Design/API"
+  },
+  {
+    "name": "diagnosing-bugs",
+    "description": "Investigate a reproducible application defect using logs, traces, stack frames and minimal reproduction steps. Isolate the root cause of crashes or incorrect results and propose how to verify a fix.",
+    "expected": "Development/Debugging"
+  },
+  {
+    "name": "subtitle-translation",
+    "description": "Translate existing timed subtitle files such as SRT and WebVTT into another language. Keep cue numbering and timestamps intact while adapting line breaks and wording to readable caption lengths.",
+    "expected": "Media/Subtitles"
+  },
+  {
+    "name": "csv-cleanup",
+    "description": "Clean delimited text datasets and return normalized CSV or TSV files. Deduplicate rows, correct inconsistent date formats, standardize column names and preserve identifiers, quoted delimiters and leading zeros.",
+    "expected": "Data/Cleaning"
+  },
+  {
+    "name": "audio-transcription",
+    "description": "Transcribe spoken recordings into text with speaker labels and optional time markers. Use for a verbatim record of interviews, calls or talks when the source is audio rather than existing notes.",
+    "expected": "Media/Transcription"
+  },
+  {
+    "name": "release-notes",
+    "description": "Turn merged changes, issue summaries and version history into user-facing release notes or a changelog. Group new features, bug fixes, breaking changes and migration guidance by release.",
+    "expected": "Development/Release"
+  },
+  {
+    "name": "database-migrations",
+    "description": "Plan and write reversible SQL schema migrations for relational databases. Add tables, columns, indexes or constraints and define backfill, rollback and verification steps without applying changes to a live database.",
+    "expected": "Data/Migration"
+  },
+  {
+    "name": "unit-tests",
+    "description": "Write automated unit tests for functions, classes and pure modules. Cover boundary conditions, error handling and expected outputs with isolated fixtures and deterministic assertions in the existing test framework.",
+    "expected": "Development/Testing/Unit"
+  },
+  {
+    "name": "accessibility-audit",
+    "description": "Assess a website against WCAG accessibility criteria. Evaluate keyboard navigation, screen reader labels, focus order, contrast and semantic structure, and report barriers with concrete remediation guidance.",
+    "expected": "Development/Testing/Accessibility"
+  },
+  {
+    "name": "meeting-minutes",
+    "description": "Convert supplied meeting transcripts or written notes into structured minutes. Extract confirmed decisions, open questions, action items, owners and deadlines without inventing assignments or transcribing raw recordings.",
+    "expected": "Documents/Minutes"
+  },
+  {
+    "name": "mermaid-diagrams",
+    "description": "Create or update Mermaid source for flowcharts, sequence diagrams, state machines and entity relationships. Use when the deliverable must remain an editable text diagram instead of a rendered illustration.",
+    "expected": "Development/Diagrams"
+  },
+  {
+    "name": "browser-contract-check",
+    "description": "Validate a browser-based checkout and account journey, record reproducible defects, and repair confirmed functional failures before retesting.",
+    "expected": "Development/Testing/QA"
+  },
+  {
+    "name": "throughput-lab",
+    "description": "在隔離環境量測 API 在不同併發量下的延遲與吞吐量，對照基準並整理效能退化。",
+    "expected": "Development/Testing/Performance"
+  },
+  {
+    "name": "patch-inspector",
+    "description": "Examine a proposed code patch for compatibility, edge cases, correctness, and missing regression coverage; return prioritized findings.",
+    "expected": "Development/Review"
+  },
+  {
+    "name": "incident-tracer",
+    "description": "從錯誤日誌和最小重現案例追查服務異常的根因，逐一驗證假設並提出修正確認方式。",
+    "expected": "Development/Debugging"
+  },
+  {
+    "name": "service-contract-studio",
+    "description": "Define REST resources, request and response schemas, status codes, pagination, and versioning rules for client teams.",
+    "expected": "Development/Design/API"
+  },
+  {
+    "name": "accessible-storefront-review",
+    "description": "檢查網站鍵盤操作、焦點順序、讀屏標籤與 WCAG 對比要求，提供可重現的無障礙問題。",
+    "expected": "Development/Testing/Accessibility"
+  },
+  {
+    "name": "brief-to-slide-deck",
+    "description": "Turn an approved brief into a concise slide deck with audience-aware structure, visual hierarchy, and speaker notes.",
+    "expected": "Documents/Presentation"
+  },
+  {
+    "name": "ledger-workbook-builder",
+    "description": "建立可編輯的 Excel 預算工作簿，包含公式、分類欄位和月度摘要圖表。",
+    "expected": "Documents/Spreadsheet"
+  },
+  {
+    "name": "caption-localizer",
+    "description": "Translate timed SRT captions into Traditional Chinese while preserving cue IDs, timestamps, and readable line lengths.",
+    "expected": "Media/Subtitles"
+  },
+  {
+    "name": "meeting-decision-capture",
+    "description": "根據會議筆記整理已確認決策、待釐清問題、負責人與期限，不自行補上缺少的指派。",
+    "expected": "Documents/Minutes"
+  },
+  {
+    "name": "schema-rollforward-kit",
+    "description": "Prepare reversible SQL table and index changes with backfill notes, rollback scripts, and verification queries.",
+    "expected": "Data/Migration"
+  },
+  {
+    "name": "component-test-author",
+    "description": "為純函式與類別撰寫隔離的單元測試，涵蓋邊界輸入、錯誤結果與穩定 fixture。",
+    "expected": "Development/Testing/Unit"
+  },
+  {
+    "name": "vector-illustration-maker",
+    "description": "Create an original editorial illustration from a written art direction and deliver a standalone image asset.",
+    "expected": "Media/Images"
+  },
+  {
+    "name": "voice-note-transcriber",
+    "description": "將訪談錄音轉成逐字稿，標註說話者與不確定的聽辨片段，必要時附時間位置。",
+    "expected": "Media/Transcription"
+  },
+  {
+    "name": "trail-photo-journal",
+    "description": "幫登山者挑選步道照片、撰寫遊記標題與短篇路線心得，保留個人敘事口吻。",
+    "expected": ""
+  },
+  {
+    "name": "coffee-roast-notes",
+    "description": "Record tasting notes for home-roasted coffee beans and suggest brew ratios based on flavor preferences.",
+    "expected": ""
+  },
+  {
+    "name": "boardgame-night-host",
+    "description": "規劃桌遊聚會流程、玩家分組、休息時間與適合新手的遊戲選擇。",
+    "expected": ""
+  },
+  {
+    "name": "home-workout-coach",
+    "description": "Build a four-week bodyweight workout routine with rest days and beginner-friendly progression.",
+    "expected": ""
+  },
+  {
+    "name": "family-recipe-archivist",
+    "description": "整理家傳食譜的材料、步驟與故事背景，轉成方便列印的廚房備忘卡。",
+    "expected": ""
+  },
+  {
+    "name": "birdwatching-logbook",
+    "description": "Help identify common backyard birds from user observations and maintain a seasonal sighting journal.",
+    "expected": ""
+  }
+]

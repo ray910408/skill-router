@@ -1,5 +1,7 @@
 # Offline routing benchmark
 
+Separate experiments cover [classification and review](classification.md) and [CLI request sizes](host-measurements.md).
+
 ## Second evaluation
 
 At [revision 33d54b1](https://github.com/ray910408/skill-router/commit/33d54b18cf46347838fe17b25773d5934e8fe5ae), MiniLM selected the complete sequence in **46 of 60 new requests**. The two other backends each matched 44. All runs used the same 20 skills, no provider requests and no fallback. The [raw holdout results](results/holdout.json) include failure IDs and the environment. These are synthetic requests from a separate author using the same catalog. They cannot establish a production success rate.
