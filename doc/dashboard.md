@@ -26,6 +26,8 @@ The interface uses Traditional Chinese. The English descriptions below follow th
 
 The library fetches a skill's full text only when you request a manual preview. The router checks the identifier, fingerprint, and permissions. It displays the text literally and refuses a changed or restricted version.
 
+In Settings, choose rules alone or [local semantic suggestions](catalog.md#suggest-categories-for-unfamiliar-skills) for unmatched skills. Confirm the preview and run a CLI scan with your usual source flags. The library and review queue show the model, similarity and lead over the next category. Check the source policy before scanning. An `auto` source can apply these suggestions immediately.
+
 Use the CLI to add or re-enable sources, choose model paths, or change a local inference service address. Changing a routing or privacy setting in the browser grants no permission to contact an external service or incur charges.
 
 ## Navigate by keyboard

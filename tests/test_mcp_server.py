@@ -209,6 +209,52 @@ async def test_errors_never_echo_the_service_exception(router, monkeypatch):
         await call(session, "search_skills", query="private", error="unavailable")
 
 
+async def test_admin_can_inspect_semantic_evidence_without_model_configuration(router, monkeypatch):
+    def rank(queries, documents, config, cache):
+        rows = [(name, 0.96 if i == 0 else 0.1) for i, name in enumerate(documents)]
+        return [rows for _ in queries], {
+            "model": "minilm",
+            "space": "b" * 64,
+            "cache_hits": 0,
+            "fallback": None,
+        }
+
+    monkeypatch.setattr("skill_router.topic_review.semantic_search_many", rank)
+    configure(router, model="minilm", classification="semantic")
+    router.scan(only_custom=True)
+    async with connect(router, True) as session:
+        config = await call(session, "inspect_skills", view="settings")
+        assert config["values"]["classification"] == "semantic"
+        info = await call(session, "inspect_skills", view="pending", query="custom")
+        (item,) = info["items"]
+        assert not item["category"] and item["pending"]
+        assert item["proposal"] == {
+            "reason": "semantic",
+            "category": "Development/Testing/QA",
+            "tags": ["browser", "test"],
+            "model": "minilm",
+            "similarity": 0.96,
+            "margin": 0.86,
+        }
+        public = await call(session, "search_skills", query="custom")
+        assert "proposal" not in public["items"][0] and "private-store" not in str(info)
+        await call(
+            session,
+            "preview_changes",
+            revision=info["revision"],
+            changes=[{"action": "config", "values": {"classification": "rules"}}],
+            error="invalid_request",
+        )
+        op = await call(
+            session,
+            "preview_changes",
+            revision=info["revision"],
+            changes=[{"action": "accept", "id": item["id"]}],
+        )
+        await call(session, "apply_changes", operation=op["operation"], confirm=True)
+        assert router.search("custom")["items"][0]["category"] == item["proposal"]["category"]
+
+
 async def test_admin_review_and_undo_are_versioned_and_one_shot(router):
     async with connect(router, True) as session:
         assert {t.name for t in (await session.list_tools()).tools} == _PUBLIC | _ADMIN

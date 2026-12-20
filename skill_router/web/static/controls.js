@@ -1,8 +1,9 @@
-import { $, api, button, el, empty, fields, info, label, preview, rev, run, selectOptions } from "./ui.js";
+import { $, api, button, el, empty, fields, info, label, optionLabel, preview, rev, run, selectOptions } from "./ui.js";
 
 const choices = {
   mode: ["local", "hybrid", "jev"], privacy: ["minimal", "redacted", "full"],
   model: ["minilm", "e5", "onnx", "ollama", "off"], strategy: ["native", "quality", "order"],
+  classification: ["rules", "semantic"],
 };
 
 function steps(data) {
@@ -83,9 +84,9 @@ function configControl(data, key, scope) {
   const masked = precedence.indexOf(target) < precedence.indexOf(origin);
   const input = el(choices[key] ? "select" : "input");
   input.id = "option-" + key;
-  const show = Array.isArray(current) ? current.join(", ") : label(current);
+  const show = Array.isArray(current) ? current.join(", ") : optionLabel(key, current);
   if (choices[key]) {
-    selectOptions(input, choices[key], current, label);
+    selectOptions(input, choices[key], current, v => optionLabel(key, v));
   } else {
     input.value = Array.isArray(current) ? current.join(", ") : current;
     input.placeholder = key === "order" ? "依序輸入來源，以逗號分隔" : "輸入技能識別碼";
@@ -146,13 +147,14 @@ export function settings() {
     const scope = $("scope").value;
     const [data, catalog] = await Promise.all([api("config", { name }), api("search")]);
     rev(data.revision);
-    const keys = name ? ["strategy", "order", "pin"] : ["strategy", "order", "mode", "privacy", "model"];
+    const keys = name ? ["strategy", "order", "pin"] : ["strategy", "order", "mode", "privacy", "model", "classification"];
     $("config-title").textContent = label(scope) + "設定" + (name ? " · " + name : "");
     $("config-rows").replaceChildren();
     const controls = keys.map(key => [key, configControl(data, key, scope)]);
     if (!name) {
       const status = data.model_status || (data.values.model === "off" ? "已關閉" : "尚未驗證，請在路由模擬檢查實際使用的模型。");
       $("config-rows").append(el("p", "hint", "模型狀態 · " + status));
+      $("config-rows").append(el("p", "hint", "語意分類支援 MiniLM 和 E5。請在套用後執行 skill-router scan，完全自動的來源會直接採用建議。"));
     }
     $("config-form").hidden = false;
     $("config-form").onsubmit = e => {

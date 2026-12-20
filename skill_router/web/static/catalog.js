@@ -8,8 +8,12 @@ const tags = value => [...new Set(value.split(/[,，、]/).map(s => s.trim()).fi
 
 function classification(item, proposal = false) {
   const value = proposal ? item.proposal : item;
+  const score = proposal && value.reason === "semantic"
+    ? el("span", "hint", label(value.model) + " · 相似度 " + value.similarity.toFixed(3) +
+      " · 領先次名 " + value.margin.toFixed(3))
+    : null;
   return el("div", "stack compact", el("span", "muted", proposal ?
-    "建議 · " + label(value.reason) : "目前"), category(value.category), pills(value.tags));
+    "建議 · " + label(value.reason) : "目前"), category(value.category), pills(value.tags), score);
 }
 
 function editor(item, initial) {
@@ -106,6 +110,7 @@ function showDetail(item, focus = false) {
         ["主分類", category(item.category)], ["標籤", item.tags.length ? pills(item.tags) : "—"],
         ["判斷依據", item.unavailable.map(label).join("、") || "符合目前 Agent 條件"],
         ["必要工具", item.requires.join("、") || "未指定"], ["手動點名", item.manual ? "允許" : "不允許"]]),
+      item.proposal.reason === "semantic" ? classification(item, true) : null,
       el("div", "actions", button("比較同名版本", "secondary", () => showVersions(item)), read, change),
       el("details", null, el("summary", null, "位置與完整指紋"), info([
         ["原始位置", item.path], ["SHA-256", el("code", null, item.fingerprint)],

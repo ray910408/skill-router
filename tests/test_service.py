@@ -49,6 +49,141 @@ def test_bilingual_search_and_limits(router):
     assert router.search("對照表")["total"] == 1
 
 
+@pytest.fixture
+def semantic_scan(router, monkeypatch):
+    calls = []
+    answer = {
+        "category": "Documents/Minutes",
+        "tags": ["meeting", "writing"],
+        "aliases": ["meeting notes", "會議紀錄"],
+        "reason": "semantic",
+        "high": False,
+        "model": "minilm",
+        "space": "a" * 64,
+        "similarity": 0.72,
+        "margin": 0.16,
+    }
+    state = {"fallback": None}
+
+    def propose(items, config, cache):
+        calls.append(items)
+        assert set(config) == {"model", "model_dir", "timeout"}
+        assert cache == router.database.with_suffix(".vectors.sqlite")
+        suggestions = {
+            key: dict(answer) for key, value in items.items() if value.startswith("report: ")
+        }
+        if state["fallback"]:
+            return {}, {"model": config["model"], "evaluated": 0, "suggested": 0, **state}
+        return suggestions, {
+            "model": config["model"],
+            "evaluated": len(items),
+            "suggested": len(suggestions),
+            **state,
+        }
+
+    monkeypatch.setattr("skill_router.topic_review.propose", propose)
+    return calls, answer, state
+
+
+@pytest.mark.parametrize("policy", ["smart", "auto", "manual"])
+def test_scan_classifies_only_unknown_metadata_and_respects_policy(router, semantic_scan, policy):
+    calls, answer, _ = semantic_scan
+    assert "classification" not in router.scan(only_custom=True)
+    assert not calls
+    set_values(router, classification="semantic", policies={"custom:demo": policy}, mode="jev")
+    result = router.scan(only_custom=True, reevaluate=True)
+    assert result["classification"]["suggested"] == 1
+    assert len(calls) == 1
+    assert sorted(calls[0].values()) == ["other: Test odd phrases", "report: Manual reports"]
+    item = router.search("report")["items"][0]
+    assert item["proposal"] == answer
+    assert item["pending"] == (policy != "auto")
+    assert item["category"] == (answer["category"] if policy == "auto" else "")
+    assert ("會議紀錄" in item["aliases"]) == (policy == "auto")
+    assert item["unavailable"] == ["not_automatic"]
+    assert router.scan(only_custom=True)["changed"] == 0
+    assert router.search("benchmark")["items"][0]["proposal"]["reason"] == "name"
+
+
+def test_accepted_category_survives_model_switch_failure_and_conflicting_update(
+    router, semantic_scan
+):
+    _, answer, state = semantic_scan
+    set_values(router, classification="semantic")
+    router.scan(only_custom=True)
+    item = router.search("report")["items"][0]
+    router.apply(router.preview([{"action": "accept", "id": item["id"]}])["operation"])
+    assert router.search("會議紀錄")["total"] == 1
+    state["fallback"] = "timeout"
+    result = router.scan(only_custom=True)
+    assert result["classification"]["fallback"] == "timeout" and result["changed"] == 0
+    assert not router.search("report")["items"][0]["pending"]
+    set_values(router, policies={"custom:demo": "auto"}, model="e5")
+    state["fallback"] = None
+    answer.update(category="Documents/Text", model="e5", space="b" * 64)
+    router.scan(only_custom=True, rebuild=True, reevaluate=True)
+    updated = router.search("report")["items"][0]
+    assert updated["category"] == "Documents/Minutes" and updated["pending"]
+    assert updated["proposal"]["model"] == "e5"
+    assert updated["proposal"]["category"] == "Documents/Text"
+
+
+def test_skipped_semantic_proposal_and_revised_content(router, semantic_scan):
+    set_values(router, classification="semantic")
+    router.scan(only_custom=True)
+    item = router.search("report")["items"][0]
+    router.apply(router.preview([{"action": "skip", "id": item["id"]}])["operation"])
+    router.scan(only_custom=True, rebuild=True, reevaluate=True)
+    assert not router.search("report")["items"][0]["pending"]
+    skill(router.project / "技能 目錄", "report", "New purpose")
+    router.scan(only_custom=True)
+    assert router.search("report")["items"][0]["pending"]
+
+
+def test_auto_keeps_active_label_when_updated_content_has_no_match(router, semantic_scan):
+    _, _, state = semantic_scan
+    set_values(router, classification="semantic", policies={"custom:demo": "auto"})
+    router.scan(only_custom=True, reevaluate=True)
+    state["fallback"] = "model_missing"
+    skill(router.project / "技能 目錄", "report", "Revised purpose")
+    router.scan(only_custom=True)
+    item = router.search("report")["items"][0]
+    assert item["category"] == "Documents/Minutes" and item["pending"]
+    assert item["proposal"]["reason"] == "no_rule"
+
+
+@pytest.mark.parametrize("change", ["file", "settings"])
+def test_semantic_scan_never_publishes_over_newer_changes(router, monkeypatch, change):
+    set_values(router, classification="semantic")
+    before = router.search()
+
+    def concurrent_change(items, config, cache):
+        if change == "file":
+            skill(router.project / "技能 目錄", "benchmark", "Changed while ranking")
+        else:
+            set_values(router, classification="rules")
+        return {}, {"evaluated": len(items), "fallback": None}
+
+    monkeypatch.setattr("skill_router.topic_review.propose", concurrent_change)
+    with pytest.raises(Conflict):
+        router.scan(only_custom=True, rebuild=True)
+    assert router.search()["revision"]["catalog"] == before["revision"]["catalog"]
+    assert router.search()["items"] == before["items"]
+
+
+def test_no_semantic_inference_when_model_is_disabled(router, monkeypatch):
+    def unexpected(*args):
+        pytest.fail("model should be disabled")
+
+    monkeypatch.setattr("skill_router.topic_review.semantic_search_many", unexpected)
+    set_values(router, classification="semantic", model="off")
+    summary = router.scan(only_custom=True)["classification"]
+    assert summary["model"] == "off" and summary["evaluated"] == 0
+    assert not summary["fallback"] and not summary["suggested"]
+    with pytest.raises(ValueError):
+        set_values(router, classification="external")
+
+
 def test_context_and_policy_recheck(router):
     item = router.search("benchmark")["items"][0]
     args = item["id"], item["fingerprint"]

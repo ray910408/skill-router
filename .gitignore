@@ -2,6 +2,7 @@
 /doc/skill-router-plan.md
 /.local/
 /.playwright-mcp/
+/.serena/
 /.skill-router/
 /reports/
 .env

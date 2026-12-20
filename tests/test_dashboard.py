@@ -216,6 +216,21 @@ def test_restricted_source_disabling_and_config(router, post):
     assert all("disabled" in item["unavailable"] for item in router.search()["items"])
 
 
+def test_classification_selector_allows_local_suggestions_with_preview_and_undo(post):
+    initial = post("config").json()
+    assert initial["values"]["classification"] == "rules"
+    change = {"action": "config", "values": {"classification": "semantic"}}
+    preview = post("preview", changes=[change], revision=initial["revision"]).json()
+    assert post("config").json() == initial
+    assert post("apply", operation=preview["operation"]).status_code == 200
+    selected = post("config").json()
+    assert selected["values"]["classification"] == "semantic"
+    assert selected["values"]["model"] == "off"
+    undo = post("preview", undo=preview["operation"], revision=selected["revision"]).json()
+    assert post("apply", operation=undo["operation"]).status_code == 200
+    assert post("config").json()["values"]["classification"] == "rules"
+
+
 def test_simulation_and_benchmark_are_read_only(router, post, monkeypatch):
     original = Router.route
     calls = []

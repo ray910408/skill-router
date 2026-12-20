@@ -118,17 +118,20 @@ def entry(record: Record, project: Path) -> dict:
     }
 
 
-def classify(item: dict, previous: dict, *, reevaluate=False) -> dict:
-    proposed = suggest(item["name"], item["description"])
+def classify(item: dict, previous: dict, *, reevaluate=False, proposed=None) -> dict:
+    if proposed is None:
+        proposed = suggest(item["name"], item["description"])
     signature = digest([item["fingerprint"], proposed])
     if not reevaluate and previous.get("signature") == signature:
         return previous
     state = {**previous, "signature": signature, "proposal": proposed}
     apply_now = item["policy"] == "auto" or item["policy"] == "smart" and proposed["high"]
     changed_manual = "category" in previous and previous["category"] != proposed["category"]
+    # Losing a match (including an unavailable model) must not erase the active label.
+    lost_match = not proposed["category"] and previous.get("automatic", {}).get("category")
     if state.get("skipped") == signature:
         state["pending"] = False
-    elif apply_now and not changed_manual:
+    elif apply_now and not changed_manual and not lost_match:
         state["automatic"] = proposed
         state["pending"] = False
     else:
@@ -173,18 +176,46 @@ def fetch(db, project: Path) -> list[dict]:
     return [materialize(json.loads(row[0]), json.loads(row[1])) for row in rows]
 
 
-def prepare(db, project: Path, records: list[Record], *, reevaluate=False) -> dict:
+def prepare(db, project: Path, records: list[Record], *, reevaluate=False, supplement=None) -> dict:
     # Calculate outside the write lock. Even a concurrent settings edit invalidates the result.
     prior = {r[0]: json.loads(r[1]) for r in db.execute("SELECT id,data FROM decisions")}
-    batch = {}
+    items, proposals = {}, {}
     for record in records:
         item = entry(record, project)
         key = item["id"]
-        if key in batch:
-            if batch[key][0] != item:
+        if key in items:
+            if items[key] != item:
                 raise ValueError("inconsistent duplicate source")
             continue
-        batch[key] = (item, classify(item, prior.get(key, {}), reevaluate=reevaluate))
+        items[key] = item
+        proposals[key] = suggest(item["name"], item["description"])
+    fallback_model = None
+    if supplement is not None:
+        unknown = {
+            key: f"{item['name']}: {item['description']}"[:4096]
+            for key, item in items.items()
+            if proposals[key]["reason"] == "no_rule"
+        }
+        extra, status = supplement(unknown)
+        if status["fallback"]:
+            fallback_model = status["model"]
+        else:
+            proposals.update({key: extra[key] for key in unknown.keys() & extra.keys()})
+    batch = {}
+    for key, item in items.items():
+        old = prior.get(key, {})
+        last = old.get("proposal", {})
+        if (
+            fallback_model
+            and proposals[key]["reason"] == "no_rule"
+            and last.get("model") == fallback_model
+            and old["signature"] == digest([item["fingerprint"], last])
+        ):
+            # A failed inference cannot promote a prior suggestion under a new policy.
+            state = old
+        else:
+            state = classify(item, old, reevaluate=reevaluate, proposed=proposals[key])
+        batch[key] = (item, state)
     return batch
 
 

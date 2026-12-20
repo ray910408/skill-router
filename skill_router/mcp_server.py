@@ -186,6 +186,8 @@ def _search(router, arguments, *, pending=False, detail=False):
                 pending=entry["pending"],
                 proposal={**_labels(proposal), "reason": proposal["reason"]},
             )
+            if proposal["reason"] == "semantic":
+                item["proposal"].update({k: proposal[k] for k in ("model", "similarity", "margin")})
         items.append(item)
     return {"items": items, "total": result["total"], "revision": result["revision"]}
 
@@ -277,7 +279,7 @@ def _inspect(router, args):
         raise ValueError
     config = router.config()
     if view == "settings":
-        keys = ("strategy", "mode", "privacy", "model")
+        keys = ("strategy", "mode", "privacy", "model", "classification")
         return {key: {k: config[key][k] for k in keys} for key in ("values", "origins")} | {
             "revision": config["revision"]
         }

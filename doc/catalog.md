@@ -63,7 +63,36 @@ Each operation takes effect once. If you lose a response, check `python -m skill
 | Mix actions in a JSON array | `skill-router review preview '@batch.json'` |
 | Reverse an applied batch | `skill-router review undo OP` |
 
-Check the preview and run `skill-router review apply OP` with the operation ID it returns. Clearing a category leaves tags and aliases in place and survives a rebuild. A later suggestion may reopen the review. An undo preview has its own ID. A later edit to the same field can block an undo. If the catalog or another revision changes before you apply a preview, reload the current state and preview again.
+Check the preview and run `skill-router review apply OP` with the operation ID it returns. Accepting or editing a category records the reviewer's choice. Clearing a category leaves tags and aliases in place and survives a rebuild. A later conflicting suggestion reopens review while keeping the active category. An undo preview has its own ID. A later edit to the same field can block an undo. If the catalog or another revision changes before you apply a preview, reload the current state and preview again.
+
+## Suggest categories for unfamiliar skills
+
+The default `classification` setting is `rules`. To supplement unmatched names and descriptions with local similarity, install a [pinned model](models.md) and save this example as `classifier.json`.
+
+```json
+{"classification":"semantic","model":"minilm","timeout":20}
+```
+
+Preview the settings and replace `OP` with the ID of the approved change. Keep the source flags from your earlier scan, such as `--only-custom` for the test catalog.
+
+```console
+skill-router config --set "@classifier.json"
+skill-router review apply OP
+skill-router scan --reevaluate
+skill-router review list --json
+```
+
+The model and timeout also apply to routing. A scan sends only the name and description of skills without a rule match to the local embedding worker. It compares them with 22 built-in categories. It never asks Jev to classify skills. The vector cache stores category vectors for this operation. Each proposal includes the model, cosine similarity and the gap to the second category. Neither number represents a probability.
+
+| Source policy | Effect of a semantic suggestion |
+| --- | --- |
+| `smart` | Queue it for a reviewer. Keep automatic approval for unambiguous name rules. |
+| `manual` | Queue it along with the rule-based suggestions. |
+| `auto` | Apply a qualifying suggestion unless it conflicts with a reviewer's decision. |
+
+Check the scan's `classification` summary for counts and the fallback reason. MiniLM and E5 have separate [thresholds](classification.md). Setting `model` to `off` skips inference. Custom ONNX and Ollama models return `uncalibrated_model` for unmatched skills. If any batch fails or exceeds the shared timeout, the scan discards all new semantic suggestions. An unchanged skill can keep a prior review from the same model. A lost match cannot silently clear an active category.
+
+Set `classification` back to `rules` and rescan to stop making semantic suggestions. This does not switch off embedding search for tasks.
 
 ## Select sources and scope
 

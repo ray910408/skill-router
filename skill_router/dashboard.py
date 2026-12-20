@@ -34,7 +34,7 @@ _HEADERS = {
         "connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
     ),
 }
-_CONFIG = {"strategy", "mode", "privacy", "model", "order", "pin", "policies"}
+_CONFIG = {"strategy", "mode", "privacy", "model", "classification", "order", "pin", "policies"}
 _MAX_BODY = 512 * 1024
 
 

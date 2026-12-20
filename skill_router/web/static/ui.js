@@ -7,6 +7,7 @@ export const fields = {
   mode: "路由模式", privacy: "隱私模式", model: "語意模型", strategy: "同名選版",
   order: "來源順序", pin: "固定技能代號", policies: "分類策略", sources: "自訂來源",
   category: "主分類", tags: "標籤", pending: "待確認",
+  classification: "分類方式",
 };
 export const labels = {
   local: "本機", hybrid: "混合", jev: "Jev 主導", minimal: "最小化",
@@ -27,8 +28,11 @@ export const labels = {
   repair_not_requested: "未要求修復網站",
   context: "動作與對象相符",
   cancelled: "已取消任務",
+  rules: "只用規則",
 };
 export const label = v => Object.hasOwn(labels, v) ? labels[v] : String(v ?? "—");
+export const optionLabel = (key, value) => key === "classification" && value === "semantic"
+  ? "規則優先，缺少分類時用本機語意建議" : label(value);
 export const category = s => s ? s.split("/").join(" › ") : "未分類";
 export function el(tag, cls, ...children) {
   const x = document.createElement(tag);
@@ -147,7 +151,8 @@ function renderDiff(batch) {
       change.name ? el("small", "muted", title) : null);
     for (const key of Object.keys(change.after)) {
       const field = fields[key] || key;
-      const format = key === "category" ? category : summary;
+      const format = key === "category" ? category : value =>
+        key === "classification" && value != null ? optionLabel(key, value) : summary(value);
       const oldValue = format(change.before[key]), newValue = format(change.after[key]);
       node.append(el("div", "comparison", el("strong", null, field),
         el("div", "prior", oldValue), icon("forward"), el("div", "next", newValue)));

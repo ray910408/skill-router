@@ -12,6 +12,7 @@ DEFAULTS = {
     "mode": "local",
     "privacy": "minimal",
     "model": "minilm",
+    "classification": "rules",
     "model_dir": "",
     "timeout": 5.0,
     "ollama_model": "",
@@ -27,6 +28,7 @@ ENUMS = {
     "mode": {"local", "hybrid", "jev"},
     "privacy": {"minimal", "redacted", "full"},
     "model": {"minilm", "e5", "onnx", "ollama", "off"},
+    "classification": {"rules", "semantic"},
 }
 POLICIES = ("smart", "manual", "auto")
 AGENT_NAMES = ("codex", "claude", "cursor")

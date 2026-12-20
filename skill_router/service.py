@@ -156,11 +156,33 @@ class Router:
             replace(r, source=replace(r.source, policy=policies.get(r.source.key, r.source.policy)))
             for r in records
         ]
+        classification = {}
+
+        def supplement(unknown):
+            from .topic_review import propose
+
+            options = {key: values[key] for key in ("model", "model_dir", "timeout")}
+            proposals, status = propose(
+                unknown, options, self.database.with_suffix(".vectors.sqlite")
+            )
+            classification.update(status)
+            return proposals, status
+
         with connect(self.database) as db:
-            batch = prepare(db, self.project, records, reevaluate=reevaluate)
+            batch = prepare(
+                db,
+                self.project,
+                records,
+                reevaluate=reevaluate,
+                supplement=supplement if values["classification"] == "semantic" else None,
+            )
             for item, _ in batch.values():
                 item["inventory"] = bool(native_codex and item["agent"] == "codex")
+                if classification.get("evaluated") or classification.get("fallback"):
+                    read_checked(item)
             summary = publish(db, self.project, batch, cfg["revision"], rebuild=rebuild)
+        if classification:
+            summary["classification"] = classification
         return {
             **summary,
             "diagnostics": diagnostics,

@@ -36,7 +36,8 @@ def _edit(old: dict, change: dict) -> dict:
         result["skipped"] = old["signature"]
     elif action == "accept":
         result["automatic"] = old["proposal"]
-        result.pop("category", None)
+        # A reviewer accepted this category. A future conflict needs a new decision.
+        result["category"] = old["proposal"]["category"]
     elif action == "edit":
         if "clear_category" in change:
             if change["clear_category"] is not True or "category" in change:

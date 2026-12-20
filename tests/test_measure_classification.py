@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from skill_router import topic_review
+
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "measure_classification.py"
 compare = runpy.run_path(str(SCRIPT))["compare"]
 
@@ -61,6 +63,67 @@ def test_empty_fixture_leaves_all_rates_unavailable():
     for policy in report["policies"].values():
         assert all(value is None for key, value in policy.items() if key.endswith("_rate"))
         assert all(value == 0 for key, value in policy.items() if not key.endswith("_rate"))
+
+
+@pytest.mark.parametrize("model", ["minilm", "e5"])
+def test_semantic_proposals_stay_separate_from_automatic_assignments(monkeypatch, model):
+    expected_category = "Development/Testing/Performance"
+
+    def rank(queries, documents, config, cache):
+        assert config["model"] == model
+        assert 0 < config["timeout"] <= 20
+        ranking = [(expected_category, 0.96)] + [
+            (label, 0.75) for label in documents if label != expected_category
+        ]
+        return [ranking for _ in queries], {
+            "model": model,
+            "space": "a" * 64,
+            "fallback": None,
+            "cache_hits": 0,
+        }
+
+    monkeypatch.setattr(topic_review, "semantic_search_many", rank)
+    rows = [
+        {
+            "name": "times",
+            "description": "Measure elapsed intervals.",
+            "expected": expected_category,
+        },
+        {"name": "studio", "description": "Arrange layouts.", "expected": "Design/Web"},
+        {
+            "name": "benchmark",
+            "description": "Measure times.",
+            "expected": expected_category,
+        },
+    ]
+
+    report = compare(rows, model=model)
+
+    assert report["model"] == model
+    for policy, automatic, wrong, corrections in (
+        ("smart", 1, 0, 2),
+        ("auto", 3, 1, 1),
+        ("manual", 0, 0, 3),
+    ):
+        metrics = report["policies"][policy]
+        assert metrics["semantic_evaluated"] == 2
+        assert metrics["semantic_proposals"] == 2
+        assert metrics["correct_semantic_proposals"] == 1
+        assert metrics["wrong_semantic_proposals"] == 1
+        assert metrics["automatic"] == automatic
+        assert metrics["wrong_automatic"] == wrong
+        assert metrics["corrections_applied"] == metrics["corrections_persisted"] == corrections
+
+
+def test_semantic_fallback_fails_measurement(monkeypatch):
+    def model_unavailable(queries, documents, config, cache):
+        return [], {"fallback": "model_missing"}
+
+    monkeypatch.setattr(topic_review, "semantic_search_many", model_unavailable)
+    rows = [{"name": "times", "description": "Measure elapsed intervals.", "expected": ""}]
+
+    with pytest.raises(RuntimeError, match=r"Semantic classification \(minilm\).*model_missing"):
+        compare(rows, model="minilm")
 
 
 def test_script_emits_only_aggregate_json_from_any_working_directory(tmp_path):

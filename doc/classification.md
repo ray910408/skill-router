@@ -11,7 +11,7 @@ python scripts/measure_classification.py
 python -m pytest -q tests/test_measure_classification.py
 ```
 
-The script reads the checked-in synthetic labels and prints aggregate JSON. Each policy starts with a separate disposable project, skill directory and SQLite catalog. The benchmark uses only custom-source discovery and the local lexical classifier with semantic models disabled. The temporary directories are removed after each comparison. [Fixtures](../tests/fixtures/classification.json) · [Measurement script](../scripts/measure_classification.py)
+The script reads the checked-in synthetic labels and prints aggregate JSON. Each policy starts with a separate disposable project, skill directory and SQLite catalog. The default run uses only custom-source discovery and the local lexical classifier. The temporary directories are removed after each comparison. [Fixtures](../tests/fixtures/classification.json) · [Measurement script](../scripts/measure_classification.py)
 
 ## Results
 
@@ -22,6 +22,25 @@ Measured with Python 3.13.9 on Windows. Assignment and pending percentages use a
 | `smart` | 20 (50%) | 20 (50%) | 0 | 0/20 (0%) | 14 | 14 | 14 | 14 | 0 |
 | `auto` | 26 (65%) | 0 (0%) | 14 | 0/26 (0%) | 8 | 8 | 8 | 8 | 0 |
 | `manual` | 0 (0%) | 40 (100%) | 0 | 0/0 (unavailable) | 34 | 34 | 34 | 34 | 0 |
+
+## Optional semantic suggestions
+
+Install the [model artifacts](models.md) and use the same project environment for each run. The script fails if a requested model falls back during either scan.
+
+```powershell
+$env:SKILL_ROUTER_MODELS = (Resolve-Path '.local/models').Path
+python scripts/measure_classification.py --model minilm
+python scripts/measure_classification.py --model e5
+```
+
+The models see only skills that received no rule match. For each skill the input is `name: description`, limited to 4,096 characters. Each category has one reference text built from its path, tags and bilingual phrases. Both the top cosine similarity and its lead over the next score must reach the thresholds below. These cutoffs use the 40 examples above as calibration data. They are separate from routing thresholds.
+
+| Model | Minimum similarity | Minimum lead | Suggestions on 14 unmatched skills | Correct suggestions | Total assigned by `auto` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| MiniLM | 0.47 | 0.055 | 4 | 4 | 30/40 |
+| E5 | 0.84 | 0.015 | 4 | 4 | 30/40 |
+
+Each model recovered four of the eight unmatched skills that had a category. Both abstained on the six unmatched skills outside the taxonomy. With `auto`, four categories still needed correction. All four corrections survived a rebuild. With `smart` and `manual`, the suggestions appeared in the queue and the automatic counts stayed at 20 and zero respectively. These calibration results cannot predict accuracy on a new catalog. See the [configuration guide](catalog.md#suggest-categories-for-unfamiliar-skills) before changing a source policy.
 
 ## Method
 

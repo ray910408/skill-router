@@ -1,5 +1,6 @@
 """Compare classification policies using the checked-in synthetic fixtures."""
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -15,6 +16,7 @@ from skill_router.service import Router  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "classification.json"
 POLICIES = ("smart", "auto", "manual")
+MODELS = ("off", "minilm", "e5")
 SOURCE = "custom:classification"
 
 
@@ -30,14 +32,24 @@ def snapshot(router: Router, expected: dict[str, str]) -> dict[str, dict]:
     return items
 
 
-def scan(router: Router, expected: dict[str, str], *, rebuild=False) -> dict[str, dict]:
+def scan(
+    router: Router, expected: dict[str, str], *, model="off", rebuild=False
+) -> tuple[dict[str, dict], dict]:
     result = router.scan(only_custom=True, rebuild=rebuild)
     if result["diagnostics"] or result["count"] != len(expected):
         raise RuntimeError("Classification fixture scan did not complete")
-    return snapshot(router, expected)
+    classification = result.get("classification", {})
+    if model != "off":
+        if classification.get("fallback"):
+            raise RuntimeError(
+                f"Semantic classification ({model}) fell back: {classification['fallback']}"
+            )
+        if classification.get("model") != model:
+            raise RuntimeError(f"Semantic classification ({model}) did not run")
+    return snapshot(router, expected), classification
 
 
-def measure_policy(workspace: Path, rows: list[dict], policy: str) -> dict:
+def measure_policy(workspace: Path, rows: list[dict], policy: str, *, model="off") -> dict:
     source = workspace / "skills"
     source.mkdir(parents=True)
     files = []
@@ -53,23 +65,19 @@ def measure_policy(workspace: Path, rows: list[dict], policy: str) -> dict:
 
     database = workspace / "catalog.sqlite3"
     router = Router(database, workspace)
-    config = router.preview(
-        [
-            {
-                "action": "config",
-                "values": {
-                    "sources": [{"key": SOURCE, "root": str(source), "compatible": ["codex"]}],
-                    "policies": {SOURCE: policy},
-                    "model": "off",
-                    "mode": "local",
-                },
-            }
-        ]
-    )
+    settings = {
+        "sources": [{"key": SOURCE, "root": str(source), "compatible": ["codex"]}],
+        "policies": {SOURCE: policy},
+        "model": model,
+        "mode": "local",
+    }
+    if model != "off":
+        settings.update(classification="semantic", timeout=20)
+    config = router.preview([{"action": "config", "values": settings}])
     router.apply(config["operation"])
 
     expected = {row["name"]: row["expected"] for row in rows}
-    initial = scan(router, expected)
+    initial, classification = scan(router, expected, model=model)
     assigned = [name for name, item in initial.items() if item["category"]]
     pending = sum(item["pending"] for item in initial.values())
     unclassified = sum(not item["category"] and not item["pending"] for item in initial.values())
@@ -96,11 +104,11 @@ def measure_policy(workspace: Path, rows: list[dict], policy: str) -> dict:
         path.write_text(
             content + "Fixture body updated without changing its purpose.\n", encoding="utf-8"
         )
-    rebuilt = scan(Router(database, workspace), expected, rebuild=True)
+    rebuilt, _ = scan(Router(database, workspace), expected, model=model, rebuild=True)
     if any(rebuilt[name]["fingerprint"] == item["fingerprint"] for name, item in initial.items()):
         raise RuntimeError("Classification rebuild did not read the updated fixtures")
 
-    return {
+    metrics = {
         "automatic": len(assigned),
         "automatic_rate": rate(len(assigned), len(rows)),
         "pending": pending,
@@ -119,24 +127,47 @@ def measure_policy(workspace: Path, rows: list[dict], policy: str) -> dict:
             item["category"] != expected[name] for name, item in rebuilt.items()
         ),
     }
+    if model != "off":
+        proposals = {
+            name: item["proposal"]["category"]
+            for name, item in initial.items()
+            if item["proposal"]["reason"] == "semantic"
+        }
+        correct = sum(category == expected[name] for name, category in proposals.items())
+        metrics.update(
+            semantic_evaluated=classification["evaluated"],
+            semantic_proposals=len(proposals),
+            correct_semantic_proposals=correct,
+            wrong_semantic_proposals=len(proposals) - correct,
+        )
+    return metrics
 
 
-def compare(rows: list[dict]) -> dict:
+def compare(rows: list[dict], *, model="off") -> dict:
+    if model not in MODELS:
+        raise ValueError(f"Unknown classification model: {model}")
     if len({row["name"] for row in rows}) != len(rows):
         raise ValueError("Classification fixture names must be unique")
     with TemporaryDirectory(prefix="skill-router-classification-") as directory:
         root = Path(directory)
-        return {
+        report = {
             "cases": len(rows),
             "policies": {
-                policy: measure_policy(root / policy, rows, policy) for policy in POLICIES
+                policy: measure_policy(root / policy, rows, policy, model=model)
+                for policy in POLICIES
             },
         }
+        if model != "off":
+            report["model"] = model
+        return report
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", choices=MODELS, default="off")
+    args = parser.parse_args()
     rows = json.loads(FIXTURE.read_text(encoding="utf-8"))
-    report = compare(rows)
+    report = compare(rows, model=args.model)
     print(json.dumps(report, indent=2))
     return int(
         any(
