@@ -2,6 +2,7 @@
 
 import re
 
+from .action_cues import CONTEXT
 from .classify import READ_ONLY, TOPICS, normalize
 
 # These cues apply even to skills still waiting for classification. They never
@@ -118,49 +119,6 @@ for topic in TOPICS:
     head = topic.names[0]
     CUES[head] = (*CUES.get(head, ()), *topic.phrases)
 
-# Match an action with its object. Isolated words such as "word", "patch",
-# "minutes" and "trace" often have unrelated everyday meanings.
-_CONTEXT = {
-    "documents": re.compile(
-        r"(?<![a-z])word\s*(?:範本|範例|模板|報告|公文|文件|格式|合約|手冊|表單|文稿|檔案?|"
-        r"(?:forms?|reports?|handbooks?|templates?|contracts?|guides?|files?)\b)"
-    ),
-    "presentations": re.compile(
-        r"\b(?:speaker|presenter)\s+notes\b|\b(?:\d+|[a-z]+)[ -]slide (?:deck|briefing|talk)\b"
-    ),
-    "code-review": re.compile(
-        r"\b(?:review|inspect|look over|check)\b[^,.]{0,42}\b(?:pr|pull request|diff|patch)\b|"
-        r"(?:審|檢查|看一下|看看)(?:閱|查)?(?:這|那)?(?:一)?(?:個|份|次|支)?\s*(?:pr(?![a-z])|變更集)"
-    ),
-    "diagnosing-bugs": re.compile(
-        r"\b(?:trace|isolate|investigate|reproduce|debug)\b[^.]{0,85}\b(?:logs?|crash|failure|bug|cause)\b|"
-        r"\b(?:cause|failure|bug)\b[^.]{0,45}\b(?:trace|logs?|reproduction)\b|"
-        r"(?:錯誤|異常|失敗|崩潰|當機).{0,24}(?:原因|重現|追蹤)"
-    ),
-    "unit-tests": re.compile(
-        r"\b(?:write|add|create|extend|generate|cover)\b[^,.]{0,45}\b(?:pytest|jest|unittest|junit)\b|"
-        r"(?:寫|補|增加).{0,12}(?:pytest|jest|junit)\b"
-    ),
-    "api-design": re.compile(
-        r"(?:http|rest|api)\s*(?:介面|接口|契約|規格|規範|設計)|"
-        r"\b(?:design|specify|define|draft)\b[^.]{0,48}\b(?:endpoints?|apis?|request schema)\b"
-    ),
-    "database-migrations": re.compile(
-        r"\b(?:reversible|forward|rollback|database|schema|sql)\s+migrations?\b|"
-        r"(?:資料表|資料庫).{0,32}(?:新增|加上|刪除|更改|變更).{0,20}(?:欄位|索引|約束)|"
-        r"(?:升級|回復|回滾|還原).{0,20}sql\s*腳本"
-    ),
-    "imagegen": re.compile(
-        r"\b(?:draw|paint|illustrate) (?:an?|the|my|our)\b(?![^.;]{0,60}\b(?:diagram|flowchart|mermaid)\b)|"
-        r"畫一張(?![^,。;]{0,30}(?:流程圖|循序圖|關聯圖|mermaid))|"
-        r"(?:相片|照片|商品照|圖片|人像).{0,40}(?:去除|修掉|移除|修圖|調色|裁切|換背景)"
-    ),
-    "meeting-minutes": re.compile(
-        r"\b(?:draft|prepare|write|summarize)\s+(?:the |formal |meeting )?minutes\b|"
-        r"(?<!hours )(?<!seconds )\b(?:into|as) (?:formal )?minutes\b(?= (?:with|that|and|for))"
-    ),
-}
-
 NEGATIVE = re.compile(
     r"(?:不用|不必|無需|不要|不需要|(?<![特識區差個辨])別|免了|取消|略過|跳過|不做|不查|"
     r"不產生|不輸出|不做成|排除|不再|我(?:會|要|先)?自己(?:做|來|處理|負責)|"
@@ -180,7 +138,7 @@ _NEXT_TASK = re.compile(
     r"\b(?:and then|then|afterwards|after that|finally)\b|(?<=\.)\s*next\b)[,\s]*"
 )
 _REPAIR = re.compile(
-    r"修好|修復|順便修|順手修|修正|修掉|修理|"
+    r"(?:修好|修復|順便修|順手修|修正|修掉|修理|改好|修程式)(?!前後|之後的|前的|後的)|"
     r"(?<!a )(?<!the )\b(?:fix|repair|correct)\b|\bpatch (?:any|broken|the|all|it)\b"
 )
 _OTHER_TARGET = re.compile(
@@ -245,6 +203,8 @@ def _positions(query: str, key: str):
         return
     left = r"(?<![a-z0-9_-])" if key[0].isascii() and key[0].isalnum() else ""
     right = r"(?![a-z0-9_-])" if key[-1].isascii() and key[-1].isalnum() else ""
+    if key == "錄音":
+        right = r"(?!室)"
     for match in re.finditer(left + re.escape(key) + right, query):
         yield match.start()
 
@@ -306,10 +266,8 @@ def signals(query: str, items: list[dict], explicit=None) -> tuple[dict, dict, b
         if short == "qa-only":
             phrases.difference_update(READ_ONLY)
             phrases.update(CUES["qa"])
-        if short in ("qa", "qa-only") and walkthrough:
-            phrases.add(web[0])
         hits = []
-        pattern = _CONTEXT.get(short)
+        pattern = CONTEXT.get(short)
         if pattern and (match := pattern.search(query)):
             if _negative(query, match.start(), match[0]):
                 blocked[key] = "negated_or_read_only"
@@ -322,6 +280,13 @@ def signals(query: str, items: list[dict], explicit=None) -> tuple[dict, dict, b
                     break
                 is_name = phrase == short or phrase == name
                 hits.append((pos, -len(phrase), "name" if is_name else "alias"))
+        if not hits and short in ("qa", "qa-only") and walkthrough:
+            # A leading reference to a staging site can be background for a
+            # later browser step. Use the generic location only as a fallback.
+            if _negative(query, web.start(), web[0]):
+                blocked[key] = "negated_or_read_only"
+            else:
+                hits.append((web.start(), -len(web[0]), "context"))
         if hits and key not in blocked:
             evidence[key] = min(hits)
     return evidence, blocked, False

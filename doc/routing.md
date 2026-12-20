@@ -64,6 +64,8 @@ A per-skill setting can pin a version with `{"pin":"ID"}`. To record a verified 
 
 Names, bilingual phrases, user aliases and exclusion rules shape the candidate set. SQLite FTS5 and vector search each rank eligible versions. Reciprocal rank fusion combines the rankings. When several non-overlapping phrases match, their order in the request determines the order of steps.
 
+The router also checks the action associated with an object. For example, “Inspect billing.patch and add isolated regression tests” can select both review and testing. Renaming a patch file alone does not request a review. If a request starts with a description of a staging site and asks for a browser check later, the specific browser action determines that step's position.
+
 For a request with sequence markers such as “then” and “finally”, the router also checks each step that has no direct match. It sends the whole task and those unresolved steps together to the local embedding worker. It can fill a gap from the strongest semantic match or a unique description match with at least two overlapping terms. It skips negated and explanatory segments and keeps each selected skill once, in task order. Sequences longer than eight steps retain direct matching and whole-task retrieval. These checks share one decision and one timeout. They do not call Jev separately for each step.
 
 The router has rules for negation, conflicts, read-only work and explanatory questions. Check the proposed plan when instructions are complex. The built-in categories and phrases are finite. You can extend them with a setting such as `{"aliases":{"skill-name":["common phrase"]}}`.
