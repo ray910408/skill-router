@@ -37,6 +37,27 @@ def test_request_counts_without_retaining_content(agent):
     assert hosts.observe(json.dumps({field: ["auxiliary"]}).encode(), agent, "x") is None
 
 
+@pytest.mark.parametrize(
+    ("agent", "messages", "instructions"),
+    [("codex", "input", "instructions"), ("claude", "messages", "system")],
+)
+def test_fictional_markers_and_json_token_estimate(agent, messages, instructions):
+    payload = {
+        messages: ["SR_MEASUREMENT. sr-fictional-orchard-001 SR_FICTION_BODY_001"],
+        instructions: ["sr-fictional-orchard-001 sr-fictional-railway-002 SR_FICTION_BODY_001"],
+        "tools": ["sr-fictional-mosaic-009"],
+    }
+    raw = json.dumps(payload).encode()
+    estimator = Mock(return_value=7)
+    row = hosts.observe(raw, agent, "benchmark-body", estimator)
+    assert row["fictional_names"] == 2
+    assert row["fictional_bodies"] == 1
+    assert row["o200k_json_tokens_estimate"] == 7
+    assert "sr-fictional" not in str(row)
+    estimator.assert_called_once_with(raw.decode())
+    assert "o200k_json_tokens_estimate" not in hosts.observe(raw, agent, "benchmark-body")
+
+
 def test_hook_instructions_cannot_fake_tool_discovery():
     payload = {
         "input": [
@@ -59,6 +80,29 @@ def test_hook_instructions_cannot_fake_tool_discovery():
     assert hosts._verified(report)
     report["mcp_errors"] = 1
     assert not hosts._verified(report)
+
+
+@pytest.mark.parametrize(("agent", "duplicate", "qualified"), [("codex", 0, 2), ("claude", 1, 4)])
+def test_selection_is_verified_independently_of_hook_and_tools(agent, duplicate, qualified):
+    masks = {"duplicate": duplicate, "qualified": qualified}
+    cases = {
+        case: {
+            "benchmark_body": case == "manual",
+            "twin_mask": masks.get(case, 0),
+            "fictional_bodies": 0,
+        }
+        for case in hosts.CASES
+    }
+    report = {"agent": agent, "cases": cases}
+    assert hosts._selection_verified(report)
+    cases["manual"]["benchmark_body"] = False
+    assert not hosts._selection_verified(report)
+    cases["manual"]["benchmark_body"] = True
+    cases["qualified"]["twin_mask"] = qualified | 1 if agent == "codex" else qualified | 2
+    assert not hosts._selection_verified(report)
+    cases["qualified"]["twin_mask"] = qualified
+    cases["plain"]["fictional_bodies"] = 1
+    assert not hosts._selection_verified(report)
 
 
 def test_host_readiness_uses_the_actual_server_inventory(monkeypatch):
@@ -95,15 +139,30 @@ def test_local_fixture_responds_to_synthetic_requests(agent, endpoint, key):
 
 
 def test_fixture_uses_benchmark_description_and_isolated_index(tmp_path):
-    data = hosts.catalog()
+    data = hosts.catalog(260)
+    assert len(hosts.catalog()) == 20
+    assert data[:20] == hosts.catalog()
+    assert len({r["name"] for r in data}) == len(data) == 260
     assert {r["name"] for r in data} >= {"benchmark", "pdf", "mermaid-diagrams"}
     assert all(set(r) == {"name", "description", "body"} for r in data)
+    assert all(
+        hosts.FICTIONAL_NAME.fullmatch(row["name"])
+        and hosts.FICTIONAL_BODY.search(row["body"])
+        and 120 < len(row["description"]) < 250
+        for row in data[20:]
+    )
     cwd = tmp_path / "project"
     cwd.mkdir()
     fragment = hosts._setup(tmp_path, cwd, "claude", data)
     assert fragment["mode"] == "hook+mcp"
     assert (tmp_path / "catalog.sqlite3").is_file()
     assert len(list((tmp_path / "personal").rglob("SKILL.md"))) == len(data)
+
+
+@pytest.mark.parametrize("size", [19, 501])
+def test_fixture_catalog_size_is_bounded(size):
+    with pytest.raises(ValueError, match="catalog size"):
+        hosts.catalog(size)
 
 
 def test_process_failure_is_sanitized_and_cleaned(tmp_path, monkeypatch):

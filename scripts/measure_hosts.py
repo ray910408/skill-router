@@ -14,6 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 from pathlib import Path
 
+from skill_router.benchmark import _counter
 from skill_router.hooks import adapter
 from skill_router.probes import claude, codex
 from skill_router.service import Router
@@ -22,15 +23,44 @@ TASK = "Benchmark response latency, then export a PDF report. SR_MEASUREMENT."
 MODES = ("native", "mcp", "hook_mcp", "compact")
 TOOLS = ("route_task", "search_skills", "read_skill")
 CASES = ("plain", "manual", "duplicate", "qualified", "repeat")
+BASE_CATALOG_SIZE = 20
+MAX_CATALOG_SIZE = 500
+FICTIONAL_NAME = re.compile(r"\bsr-fictional-[a-z-]+-[0-9]{3}\b")
+FICTIONAL_BODY = re.compile(r"\bSR_FICTION_BODY_[0-9]{3}\b")
+FICTIONAL_SUBJECTS = (
+    ("orchard", "labeling imaginary orchard trees by fruit color and harvest season"),
+    ("railway", "arranging carriages in a pretend model railway collection"),
+    ("shells", "sorting invented seashell specimens by habitat and stripe pattern"),
+    ("festival", "assigning stalls and decorations for a fictional lantern festival"),
+    ("kites", "pairing fantasy kite designs with ribbon shapes and wind conditions"),
+    ("mosaic", "grouping tiles for an imaginary garden mosaic by glaze and shape"),
+)
 
 
-def catalog():
-    return json.loads(
+def catalog(size: int = BASE_CATALOG_SIZE):
+    if not BASE_CATALOG_SIZE <= size <= MAX_CATALOG_SIZE:
+        raise ValueError("catalog size must be between 20 and 500")
+    data = json.loads(
         files("skill_router").joinpath("data", "skills.json").read_text(encoding="utf-8")
     )
+    for index in range(size - BASE_CATALOG_SIZE):
+        subject, activity = FICTIONAL_SUBJECTS[index % len(FICTIONAL_SUBJECTS)]
+        number = f"{index + 1:03d}"
+        data.append(
+            {
+                "name": f"sr-fictional-{subject}-{number}",
+                "description": (
+                    f"Synthetic exercise {number} for {activity}. "
+                    "Use the supplied examples to assign categories, note exceptions, "
+                    "and check each choice against the fictional collection."
+                ),
+                "body": f"# Fictional sorting exercise\n\nSR_FICTION_BODY_{number}\n",
+            }
+        )
+    return data
 
 
-def observe(raw: bytes, agent: str, benchmark_marker: str) -> dict | None:
+def observe(raw: bytes, agent: str, benchmark_marker: str, count_tokens=None) -> dict | None:
     """Discard the payload after extracting counts and fixed synthetic markers."""
     body = json.loads(raw)
     messages = json.dumps(body["input" if agent == "codex" else "messages"], ensure_ascii=False)
@@ -42,7 +72,10 @@ def observe(raw: bytes, agent: str, benchmark_marker: str) -> dict | None:
         if agent == "codex"
         else [f"SR_BODY_{key}" for key in ("personal", "project", "extra")]
     )
-    return {
+    instructions = json.dumps(
+        body.get("instructions" if agent == "codex" else "system", ""), ensure_ascii=False
+    )
+    result = {
         "bytes": len(raw),
         "tools": sum(name in tools for name in TOOLS),
         "named_in_prompt": sum(f"skill_router__{name}" in messages for name in TOOLS),
@@ -50,9 +83,14 @@ def observe(raw: bytes, agent: str, benchmark_marker: str) -> dict | None:
         "catalog_markers": sum(
             name in messages for name in ("mermaid-diagrams", "subtitle-translation", "csv-cleanup")
         ),
+        "fictional_names": len(set(FICTIONAL_NAME.findall(messages + instructions))),
+        "fictional_bodies": len(set(FICTIONAL_BODY.findall(messages + instructions))),
         "benchmark_body": benchmark_marker in messages,
         "twin_mask": sum(1 << i for i, val in enumerate(twins) if val in messages),
     }
+    if count_tokens is not None:
+        result["o200k_json_tokens_estimate"] = count_tokens(raw.decode("utf-8"))
+    return result
 
 
 def _codex_stream():
@@ -71,7 +109,7 @@ def _codex_stream():
 
 
 @contextmanager
-def _endpoint(agent, marker):
+def _endpoint(agent, marker, count_tokens=None):
     rows = []
     endpoint, stream = (
         ("/v1/responses", _codex_stream())
@@ -88,7 +126,7 @@ def _endpoint(agent, marker):
                 size = int(self.headers.get("Content-Length", 0))
                 if self.path.partition("?")[0] != endpoint or not 0 < size <= 4_000_000:
                     raise ValueError
-                row = observe(self.rfile.read(size), agent, marker)
+                row = observe(self.rfile.read(size), agent, marker, count_tokens)
             except (KeyError, ValueError, TypeError):
                 self.send_error(400)
                 return
@@ -315,29 +353,44 @@ def _verified(report):
     return True
 
 
-def measure(agent: str, mode: str):
+def _selection_verified(report):
+    twins = {"duplicate": 0, "qualified": 2}
+    if report["agent"] == "claude":
+        twins = {"duplicate": 1, "qualified": 4}
+    return set(report["cases"]) == set(CASES) and all(
+        row["benchmark_body"] == (case == "manual")
+        and row["twin_mask"] == twins.get(case, 0)
+        and not row["fictional_bodies"]
+        for case, row in report["cases"].items()
+    )
+
+
+def measure(agent: str, mode: str, catalog_size: int = BASE_CATALOG_SIZE, count_tokens=None):
     if (
         agent not in ("codex", "claude")
         or mode not in MODES
         or (agent == "claude" and mode == "compact")
     ):
         raise ValueError("unsupported measurement")
+    data = catalog(catalog_size)
     exe = codex._executable() if agent == "codex" else shutil.which("claude")
-    report = {"agent": agent, "mode": mode, "cases": {}}
+    report = {"agent": agent, "mode": mode, "catalog_size": catalog_size, "cases": {}}
     if not exe:
         return {**report, "error": "not_installed"}
-    data = catalog()
     marker = next(row["body"].splitlines()[0] for row in data if row["name"] == "benchmark")
     scratch = Path.cwd() / ".local"
     scratch.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="sr-host-", dir=scratch) as temp:
         root = Path(temp).resolve()
-        with _endpoint(agent, marker) as (port, rows):
+        with _endpoint(agent, marker, count_tokens) as (port, rows):
             run = _codex if agent == "codex" else _claude
             try:
                 run(root, exe, mode, data, port, rows, report)
+                report["selection_verified"] = _selection_verified(report)
                 if not _verified(report):
                     report["error"] = "integration_not_observed"
+                elif not report["selection_verified"]:
+                    report["error"] = "selection_not_observed"
             except Exception as exc:
                 # Never log host errors, payloads, provider URLs, credentials or temporary paths.
                 report["error"] = type(exc).__name__
@@ -349,15 +402,29 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--agent", choices=["codex", "claude"])
     parser.add_argument("--mode", choices=MODES)
+    parser.add_argument("--catalog-size", type=int, default=BASE_CATALOG_SIZE)
+    parser.add_argument(
+        "--token-table",
+        type=Path,
+        help="verified local o200k_base table for optional serialized JSON token estimates",
+    )
     args = parser.parse_args()
     if args.agent == "claude" and args.mode == "compact":
         parser.error("compact is a Codex-only comparison")
+    if not BASE_CATALOG_SIZE <= args.catalog_size <= MAX_CATALOG_SIZE:
+        parser.error(f"--catalog-size must be between {BASE_CATALOG_SIZE} and {MAX_CATALOG_SIZE}")
+    try:
+        count_tokens = _counter(args.token_table)
+    except (OSError, ValueError, RuntimeError):
+        parser.error(
+            "--token-table requires the expected local o200k_base file and benchmark extra"
+        )
     for agent in [args.agent] if args.agent else ["codex", "claude"]:
         for mode in [args.mode] if args.mode else MODES:
             if agent == "claude" and mode == "compact":
                 continue
             try:
-                report = measure(agent, mode)
+                report = measure(agent, mode, args.catalog_size, count_tokens)
             except Exception as exc:
                 report = {"agent": agent, "mode": mode, "error": type(exc).__name__}
             print(json.dumps(report, sort_keys=True), flush=True)
