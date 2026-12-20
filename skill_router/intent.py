@@ -54,20 +54,9 @@ CUES = {
     "code-review": (
         "審查程式碼",
         "程式碼檢查",
-        "審查 pr",
-        "看一下 pr",
         "合併請求",
         "程式差異",
         "review the code",
-        "review the pr",
-        "review this pr",
-        "review this diff",
-        "review the diff",
-        "review the proposed patch",
-        "review the patch",
-        "review this patch",
-        "inspect the attached patch",
-        "review a pull request",
     ),
     "api-design": (
         "設計一個 api",
@@ -103,30 +92,16 @@ CUES = {
         "minimal reproduction",
     ),
     "presentations": ("幻燈片", "ppt", "powerpoint", "slide deck", "投影片", "簡報"),
-    "documents": (
-        "文書檔",
-        "word 檔",
-        "word檔",
-        "word文件",
-        "word 公文",
-        "word 文稿",
-        "word contract",
-        "word template",
-        "word file",
-        "word documents",
-        "docx",
-    ),
+    "documents": ("文書檔", "word documents", "docx"),
     "imagegen": (
         "做一張圖",
         "生圖",
         "生成圖",
-        "畫一張",
         "插畫",
         "橫幅圖",
         "去背",
         "移除背景",
         "generate an image",
-        "draw a",
         "illustration",
         "remove the background",
         "remove its background",
@@ -143,6 +118,49 @@ for topic in TOPICS:
     head = topic.names[0]
     CUES[head] = (*CUES.get(head, ()), *topic.phrases)
 
+# Match an action with its object. Isolated words such as "word", "patch",
+# "minutes" and "trace" often have unrelated everyday meanings.
+_CONTEXT = {
+    "documents": re.compile(
+        r"(?<![a-z])word\s*(?:範本|範例|模板|報告|公文|文件|格式|合約|手冊|表單|文稿|檔案?|"
+        r"(?:forms?|reports?|handbooks?|templates?|contracts?|guides?|files?)\b)"
+    ),
+    "presentations": re.compile(
+        r"\b(?:speaker|presenter)\s+notes\b|\b(?:\d+|[a-z]+)[ -]slide (?:deck|briefing|talk)\b"
+    ),
+    "code-review": re.compile(
+        r"\b(?:review|inspect|look over|check)\b[^,.]{0,42}\b(?:pr|pull request|diff|patch)\b|"
+        r"(?:審|檢查|看一下|看看)(?:閱|查)?(?:這|那)?(?:一)?(?:個|份|次|支)?\s*(?:pr(?![a-z])|變更集)"
+    ),
+    "diagnosing-bugs": re.compile(
+        r"\b(?:trace|isolate|investigate|reproduce|debug)\b[^.]{0,85}\b(?:logs?|crash|failure|bug|cause)\b|"
+        r"\b(?:cause|failure|bug)\b[^.]{0,45}\b(?:trace|logs?|reproduction)\b|"
+        r"(?:錯誤|異常|失敗|崩潰|當機).{0,24}(?:原因|重現|追蹤)"
+    ),
+    "unit-tests": re.compile(
+        r"\b(?:write|add|create|extend|generate|cover)\b[^,.]{0,45}\b(?:pytest|jest|unittest|junit)\b|"
+        r"(?:寫|補|增加).{0,12}(?:pytest|jest|junit)\b"
+    ),
+    "api-design": re.compile(
+        r"(?:http|rest|api)\s*(?:介面|接口|契約|規格|規範|設計)|"
+        r"\b(?:design|specify|define|draft)\b[^.]{0,48}\b(?:endpoints?|apis?|request schema)\b"
+    ),
+    "database-migrations": re.compile(
+        r"\b(?:reversible|forward|rollback|database|schema|sql)\s+migrations?\b|"
+        r"(?:資料表|資料庫).{0,32}(?:新增|加上|刪除|更改|變更).{0,20}(?:欄位|索引|約束)|"
+        r"(?:升級|回復|回滾|還原).{0,20}sql\s*腳本"
+    ),
+    "imagegen": re.compile(
+        r"\b(?:draw|paint|illustrate) (?:an?|the|my|our)\b(?![^.;]{0,60}\b(?:diagram|flowchart|mermaid)\b)|"
+        r"畫一張(?![^,。;]{0,30}(?:流程圖|循序圖|關聯圖|mermaid))|"
+        r"(?:相片|照片|商品照|圖片|人像).{0,40}(?:去除|修掉|移除|修圖|調色|裁切|換背景)"
+    ),
+    "meeting-minutes": re.compile(
+        r"\b(?:draft|prepare|write|summarize)\s+(?:the |formal |meeting )?minutes\b|"
+        r"(?<!hours )(?<!seconds )\b(?:into|as) (?:formal )?minutes\b(?= (?:with|that|and|for))"
+    ),
+}
+
 NEGATIVE = re.compile(
     r"(?:不用|不必|無需|不要|不需要|(?<![特識區差個辨])別|免了|取消|略過|跳過|不做|不查|"
     r"不產生|不輸出|不做成|排除|"
@@ -155,9 +173,12 @@ _EXPLAIN = re.compile(
     r"(?:^|[,。.;!?])\s*(?:(?:請|幫我|可以|簡單|我)?(?:解釋|說明.{0,32}(?:意思|是什麼|不同|差別)|"
     r"只想知道|什麼是|何謂)|(?:please )?(?:what (?:is|are|does)|explain|define)\b)|"
     r"是什麼意思|什麼叫|是什麼\??$|這個詞|的意思|不用執行|不使用技能|不要用技能|"
-    r"別呼叫|不要呼叫|no skills?\b"
+    r"別呼叫|不要呼叫|no skills?\b|(?:只把|只要把|只改).{0,55}(?:一句話|這句話|這個詞)"
 )
-_NEXT_TASK = re.compile(r"[,。.?!;]\s*(?:接著|然後|再來|接下來|最後|then\b|next\b|finally\b)")
+_NEXT_TASK = re.compile(
+    r"(?:[,。.?!;]\s*)?(?:接著|然後|再來|接下來|最後|再(?=[把做用請幫將替為針到產輸寫轉依製整查])|"
+    r"\b(?:and then|then|afterwards|after that|finally)\b|(?<=\.)\s*next\b)[,\s]*"
+)
 _REPAIR = re.compile(
     r"修好|修復|順便修|順手修|修正|修掉|修理|"
     r"(?<!a )(?<!the )\b(?:fix|repair|correct)\b|\bpatch (?:any|broken|the|all|it)\b"
@@ -176,6 +197,29 @@ _INPUT = re.compile(
     r"(?:保留(?:原有|原本|現有)?|已(?:有|經)?(?:清理|整理|處理)好的?|"
     r"\b(?:leave the existing|already cleaned|already processed))\s*$"
 )
+
+
+def unresolved_steps(query: str, positions: list[int]) -> list[tuple[int, str]]:
+    """Consider unfilled steps only at explicit sequencing markers."""
+    spans = []
+    start = 0
+    for boundary in _NEXT_TASK.finditer(query):
+        if boundary.start() > start:
+            spans.append((start, boundary.start()))
+        if len(spans) >= 8:
+            return []
+        start = boundary.end()
+    if not spans:
+        return []
+    spans.append((start, len(query)))
+    pending = []
+    for start, end in spans:
+        if any(start <= pos < end for pos in positions):
+            continue
+        part = query[start:end].strip(" ,.;。")
+        if len(part) >= 3 and not (NEGATIVE.search(part) or _EXPLAIN.search(part)):
+            pending.append((start, part))
+    return pending
 
 
 def _position(query: str, key: str) -> int | None:
@@ -205,7 +249,8 @@ def signals(query: str, items: list[dict], explicit=None) -> tuple[dict, dict, b
         parts = _NEXT_TASK.split(query, maxsplit=1)
         if len(parts) == 1 or not _EXPLAIN.search(parts[0]):
             return {}, {}, True
-        query = parts[1]
+        # Keep offsets relative to the entire task for staged matching.
+        query = parts[1].rjust(len(query))
     named = query == "qa" or any(
         not _negative(query, m.start(), m[0]) for m in _QA_COMMAND.finditer(query)
     )
@@ -239,6 +284,12 @@ def signals(query: str, items: list[dict], explicit=None) -> tuple[dict, dict, b
         if short in ("qa", "qa-only") and walkthrough:
             phrases.add(web[0])
         hits = []
+        pattern = _CONTEXT.get(short)
+        if pattern and (match := pattern.search(query)):
+            if _negative(query, match.start(), match[0]):
+                blocked[key] = "negated_or_read_only"
+            else:
+                hits.append((match.start(), -len(match[0]), "context"))
         for phrase in phrases:
             pos = _position(query, phrase)
             if pos is None:

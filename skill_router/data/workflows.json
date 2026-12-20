@@ -1,0 +1,772 @@
+[
+  {
+    "id": "W001",
+    "query": "供應商今天又重寄了一份 `arrivals.csv`。先用到貨單號去掉完全重複的列，把到貨日期統一成同一格式，商品碼前面的零要保留，另存一份乾淨的 CSV。再拿乾淨那份做每週到貨的 Excel，讓同事改數量時週總計會跟著變。",
+    "required": [
+      "csv-cleanup",
+      "spreadsheets"
+    ],
+    "forbidden": [
+      "pdf"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W002",
+    "query": "Look through `rounding.patch` for compatibility surprises and tell me where the current assertions miss a case. Leave the application source as it is. Once the findings are written up, add isolated tests to our existing suite for the agreed rounding examples, including negative half cents.",
+    "required": [
+      "code-review",
+      "unit-tests"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "W003",
+    "query": "這場會議只有 `交接訪談.m4a`。先逐字打出來，保留發言者和每次換人說話的時間。等逐字稿好了，再從裡面列出會中真的定下來的交接事項、接手的人和期限。",
+    "required": [
+      "audio-transcription",
+      "meeting-minutes"
+    ],
+    "forbidden": [
+      "subtitle-translation"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W004",
+    "query": "手機組要接候補名單。Please settle the HTTP contract first, including how a full list and a duplicate signup are represented. 等規格定好再給我 Mermaid sequence source，讓我在 repo 裡自己改手機、伺服器之間的呼叫。",
+    "required": [
+      "api-design",
+      "mermaid-diagrams"
+    ],
+    "forbidden": [
+      "database-migrations"
+    ],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "W005",
+    "query": "同一張訂單偶爾會多算一份折扣。先用 `折扣異常.log` 裡的堆疊和正常訂單比對，把是哪個計算步驟重複跑找出來。定位後再替那個計算函式補可獨立執行的回歸測試，這次先保留現有實作。",
+    "required": [
+      "diagnosing-bugs",
+      "unit-tests"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W006",
+    "query": "The profile form on staging loses the second address line. Reproduce it in a browser, correct the app, and confirm a saved address survives reload. Once the browser check passes, run the same fixed batch of address reads against the original and repaired builds and compare p95 and requests per second.",
+    "required": [
+      "qa",
+      "benchmark"
+    ],
+    "forbidden": [
+      "qa-only"
+    ],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "W007",
+    "query": "先把 `已合併項目.md` 裡確定有跟 3.2 出貨的變更整理成給店家的版本公告。公告定稿後，再放進現有 Word 範本，加上可自動更新的章節編號和給店長填寫的回覆欄。",
+    "required": [
+      "release-notes",
+      "documents"
+    ],
+    "forbidden": [
+      "pdf"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W008",
+    "query": "請先做一張適合展館夜景主題的原創橫幅，我會另外拿 PNG 去印海報。Then use that finished banner on the opening slide of an editable six-slide deck for the volunteers, with speaker notes for the opening briefing.",
+    "required": [
+      "imagegen",
+      "presentations"
+    ],
+    "forbidden": [
+      "pdf"
+    ],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "W009",
+    "query": "`歷年場租手冊.pdf` 只要第 5 到第 7 頁，先另外抽成一份 PDF 留底。接著依那三頁改成一份可編輯的 Word 場租說明，段落層級和費率表都要能改。",
+    "required": [
+      "pdf",
+      "documents"
+    ],
+    "forbidden": [
+      "presentations"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W010",
+    "query": "Start with reversible SQL for adding a pickup-window table to the existing PostgreSQL schema. Include a backfill and rollback for the old daily window. Once the SQL is settled, draw an editable Mermaid ER diagram of the resulting tables and foreign keys.",
+    "required": [
+      "database-migrations",
+      "mermaid-diagrams"
+    ],
+    "forbidden": [
+      "api-design"
+    ],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "W011",
+    "query": "這兩項驗收分開做。先檢查報名頁能否用鍵盤完成填表、錯誤有沒有被念出來，依 WCAG 條款記錄問題。接下來去測試站的收據頁試下載和重新寄送，只記實際結果與復現步驟，全程不要改程式。",
+    "required": [
+      "accessibility-audit",
+      "qa-only"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W012",
+    "query": "Please translate `tour-v3.vtt` into conversational Traditional Chinese, keeping every cue identifier and time range. 完成字幕檔後，再把譯文和時間碼排成一份 A4 對照用 PDF，讓導覽員帶進錄音室。",
+    "required": [
+      "subtitle-translation",
+      "pdf"
+    ],
+    "forbidden": [
+      "audio-transcription",
+      "documents"
+    ],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "W013",
+    "query": "拿同一批測試預約，先比較舊版跟新版在同樣並行數下每秒能處理多少筆，附延遲分布跟失敗數。跑完用實測數字做三頁可編輯的簡報，讓主管看出尖峰時段的差異。",
+    "required": [
+      "benchmark",
+      "presentations"
+    ],
+    "forbidden": [
+      "spreadsheets"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W014",
+    "query": "First normalize `warehouse-count.tsv` into a new TSV with consistent headers; preserve quoted tabs and leading zeros in bin numbers. Then lay out the cleaned inventory as a print-ready PDF count sheet, repeating the column headings on each page.",
+    "required": [
+      "csv-cleanup",
+      "pdf"
+    ],
+    "forbidden": [
+      "spreadsheets"
+    ],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "W015",
+    "query": "請先把 `攤位候補會議.txt` 整理成會議紀錄，確認哪些規則已定案、哪些還在等人回覆。再用定案規則定義候補申請的 HTTP 介面，包含申請、取消、重複申請時的回覆格式，先讓合作方確認規格。",
+    "required": [
+      "meeting-minutes",
+      "api-design"
+    ],
+    "forbidden": [
+      "audio-transcription",
+      "database-migrations"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W016",
+    "query": "`exit-interview.wav` 是唯一原始資料，麻煩先照原話打逐字稿，聽不清楚的標時間。Once that's done, make a separate editable DOCX containing the transcript, with styles for speaker names and a plain table for the interview details I supplied.",
+    "required": [
+      "audio-transcription",
+      "documents"
+    ],
+    "forbidden": [
+      "meeting-minutes",
+      "subtitle-translation"
+    ],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "W017",
+    "query": "先在 `包裝規格.docx` 用追蹤修訂更新尺寸和包材表格。完成 Word 版後，依更新過的條件做一張獨立的商品包裝示意圖，無文字、透明背景，要能直接交給商城美編。",
+    "required": [
+      "documents",
+      "imagegen"
+    ],
+    "forbidden": [
+      "pdf",
+      "presentations"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W018",
+    "query": "First give me line-level correctness findings on `next-search.patch`, which is still under review. Then switch to the already merged 2.8 change list and write the customer changelog for that version. Leave the pending search patch out of the changelog.",
+    "required": [
+      "code-review",
+      "release-notes"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "W019",
+    "query": "先比對 `匯入失敗.log` 和成功樣本，找出為什麼相同會員會留下兩筆同類型的地址。整理完根因後，依需求中已定案的 `member_id` 和 `address_kind` 唯一性規則寫 PostgreSQL 正向和復原腳本，附既有重複值的處理與檢查 SQL。不要套到線上庫。",
+    "required": [
+      "diagnosing-bugs",
+      "database-migrations"
+    ],
+    "forbidden": [
+      "qa",
+      "api-design"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W020",
+    "query": "麻煩先把 `demo-outline.md` 改成給新同事的 editable PowerPoint，逐頁補講者備註。After the deck is ready, export a separate A4 PDF handout with two slides per page and check that the smallest labels are readable.",
+    "required": [
+      "presentations",
+      "pdf"
+    ],
+    "forbidden": [
+      "documents"
+    ],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "W021",
+    "query": "依 `退款規則.md` 先畫可編輯的 Mermaid 狀態圖，清楚標出何時可以撤回。狀態圖完成後再寫成客服的 Word 操作手冊，保留分層標題、可改的範例表格，並把圖放到退款章節。",
+    "required": [
+      "mermaid-diagrams",
+      "documents"
+    ],
+    "forbidden": [
+      "imagegen"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W022",
+    "query": "Walk the staging checkout in a browser and record the exact steps and expected versus actual behavior for any broken flows. Keep the site read-only. Afterward, format the findings as an editable Word handoff with a table for testers to add their own evidence.",
+    "required": [
+      "qa-only",
+      "documents"
+    ],
+    "forbidden": [
+      "qa",
+      "pdf"
+    ],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "W023",
+    "query": "先在目前的測試框架替 `formatReceipt` 加幾個互不相依的案例，涵蓋空折讓、進位和中文品名，不改函式本身。案例加完後，再用固定筆數的收據對比兩個提供的 build，看看持續送出同樣的工作量時兩版的延遲和處理量。",
+    "required": [
+      "unit-tests",
+      "benchmark"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W024",
+    "query": "Audit the new booking form for keyboard focus and announced error messages against WCAG. 先出條款對照與實測發現，接著用 Mermaid flowchart 原始碼畫建議的焦點移動順序，讓前端可以在 Markdown 接著改。",
+    "required": [
+      "accessibility-audit",
+      "mermaid-diagrams"
+    ],
+    "forbidden": [
+      "qa",
+      "imagegen"
+    ],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "W025",
+    "query": "月底要報寄件概況。先把 `寄件原始.csv` 的日期欄整理好、依運單號去重，另存可匯入的 CSV。接著用整理過的資料做能調整月份、會自動加總的 Excel。最後用工作簿的數字做四頁給物流組的 PowerPoint，補上講者備註。",
+    "required": [
+      "csv-cleanup",
+      "spreadsheets",
+      "presentations"
+    ],
+    "forbidden": [
+      "pdf"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W026",
+    "query": "First write the OpenAPI contract for reserving library lockers. Once callers know the fields and errors, prepare the forward and rollback PostgreSQL scripts for holding those reservations. Close with editable Mermaid source showing how the request reaches the service and storage.",
+    "required": [
+      "api-design",
+      "database-migrations",
+      "mermaid-diagrams"
+    ],
+    "forbidden": [
+      "imagegen"
+    ],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "W027",
+    "query": "請從 `上線檢查.m4a` 打出有發言者區分的逐字稿，再做一份有確認決議與待辦的會議紀錄。最後把會議確認已出貨的項目和 `v6.1 已合併.md` 對上，寫一份給使用者看的版本公告，還在討論的項目別放進去。",
+    "required": [
+      "audio-transcription",
+      "meeting-minutes",
+      "release-notes"
+    ],
+    "forbidden": [
+      "subtitle-translation"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W028",
+    "query": "匯出服務一直在月底報表失敗。First trace the failed and successful inputs in `export.trace` to identify the exact faulty branch. 找到後加一個 isolated regression test 固定這組輸入，程式本身先保留。Then measure throughput and latency of the supplied original and candidate service builds with the same bounded export batch.",
+    "required": [
+      "diagnosing-bugs",
+      "unit-tests",
+      "benchmark"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "W029",
+    "query": "園遊會的服務台需要一張沒有字的原創插圖，先給我獨立圖檔。圖確認後把它放進可修改的 Word 值班手冊，套用標題樣式、更新聯絡名冊。最後從手冊另存一份給服務台印的 A4 PDF，檢查聯絡表有沒有被裁掉。",
+    "required": [
+      "imagegen",
+      "documents",
+      "pdf"
+    ],
+    "forbidden": [
+      "presentations"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W030",
+    "query": "Start with a read-only browser run through adding and removing a coupon on staging. After recording functional findings, separately check the coupon dialog's keyboard and screen-reader experience and map any barriers to WCAG. Then put both sets of evidence into one editable Word report.",
+    "required": [
+      "qa-only",
+      "accessibility-audit",
+      "documents"
+    ],
+    "forbidden": [
+      "qa",
+      "pdf"
+    ],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "W031",
+    "query": "先審 `報帳四捨五入.patch` 對舊明細的相容性，列出有行號的發現。審完後照報帳規則補幾個金額計算單元測試。最後只根據 `2.5 已合併清單.txt` 寫給財務使用者的更新紀錄，這支還沒合併的 patch 不列入。",
+    "required": [
+      "code-review",
+      "unit-tests",
+      "release-notes"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W032",
+    "query": "請先把 `interview.vtt` 的現有字幕翻成繁中，時間碼照舊。Then build an editable PowerPoint with selected quotes from the translation, one quote per slide, with the case background in speaker notes. 投影片做完後匯出一份含時間碼的 PDF 講義。",
+    "required": [
+      "subtitle-translation",
+      "presentations",
+      "pdf"
+    ],
+    "forbidden": [
+      "audio-transcription",
+      "documents"
+    ],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "W033",
+    "query": "先從 `點數介接討論.md` 整理會議紀錄，留著還沒定案的問題。再把已定案的查點數和兌換規則寫成 HTTP API 規格，包含錯誤回應。規格好了以後，另外交付格式齊全的 Word 串接手冊，給營運同事留註記。",
+    "required": [
+      "meeting-minutes",
+      "api-design",
+      "documents"
+    ],
+    "forbidden": [
+      "audio-transcription",
+      "database-migrations"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W034",
+    "query": "Prepare PostgreSQL up and down scripts for replacing the duplicate lookup indexes. After validating the scripts on a disposable schema, compare query throughput and p95 on two disposable snapshots under the same request mix. Put the run data and formula-driven comparisons in an editable Excel workbook last.",
+    "required": [
+      "database-migrations",
+      "benchmark",
+      "spreadsheets"
+    ],
+    "forbidden": [
+      "csv-cleanup"
+    ],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "W035",
+    "query": "測試站的會員頁按儲存後會把稱謂清空，請先在瀏覽器重現、改好並重測。功能確認正常後，再用同一批會員資料比較修正前後的更新延遲和失敗率。最後把前後差異跟測量限制整理成給客服主管看的 PowerPoint。",
+    "required": [
+      "qa",
+      "benchmark",
+      "presentations"
+    ],
+    "forbidden": [
+      "qa-only",
+      "release-notes"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W036",
+    "query": "Please make a verbatim English transcript of `welcome.wav` with speaker labels for our records. 完成後再把另附的現成 `welcome.en.srt` 翻成繁中，保留 cue 和時間碼。Finally assemble both texts in a paginated two-column review PDF for the interpreter to mark on paper.",
+    "required": [
+      "audio-transcription",
+      "subtitle-translation",
+      "pdf"
+    ],
+    "forbidden": [
+      "meeting-minutes"
+    ],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "W037",
+    "query": "請從 `校務會議錄音.m4a` 先做含發言者的逐字稿，再摘出確定的決議、承辦人和期限。紀錄確認後套進 `會議紀錄空白.docx` 的章節樣式，讓秘書可以接著修訂。最後由完成的 Word 另外輸出有頁碼的 PDF，方便現場印發。",
+    "required": [
+      "audio-transcription",
+      "meeting-minutes",
+      "documents",
+      "pdf"
+    ],
+    "forbidden": [
+      "subtitle-translation"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W038",
+    "query": "First clean `handoff-events.csv`, retaining ticket IDs as text and saving a normalized CSV. Use it to make an Excel workbook with editable stage totals. Then turn the transitions described in `handoff-rules.md` into editable Mermaid source. Finally, use the workbook figures and the diagram in a PowerPoint for the supervisor briefing.",
+    "required": [
+      "csv-cleanup",
+      "spreadsheets",
+      "mermaid-diagrams",
+      "presentations"
+    ],
+    "forbidden": [
+      "imagegen"
+    ],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "W039",
+    "query": "測試站退票會少退一筆手續費。先用後端堆疊和帳務紀錄定位計算出錯的分支，再替那個函式加一組能指出問題的單元測試。接著修程式並在瀏覽器操作退票、核對金額和相鄰流程。功能驗證通過後，才以固定批次比較新舊版本的退票請求延遲。",
+    "required": [
+      "diagnosing-bugs",
+      "unit-tests",
+      "qa",
+      "benchmark"
+    ],
+    "forbidden": [
+      "qa-only"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "W040",
+    "query": "Please review `renewal-draft.patch` first and point out concrete compatibility defects with lines. 審完後依需求文件定租約續期的 HTTP contract，再寫對應 PostgreSQL 的 forward 和 rollback 腳本。Finish with a Mermaid sequence diagram in source form for the mobile developer.",
+    "required": [
+      "code-review",
+      "api-design",
+      "database-migrations",
+      "mermaid-diagrams"
+    ],
+    "forbidden": [
+      "qa",
+      "imagegen"
+    ],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "W041",
+    "query": "到測試站走一次收貨地址新增和刪除，記下哪一步不對、怎麼重現。這輪是驗收紀錄，看到問題就回報，程式先不要動。",
+    "required": [
+      "qa-only"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "zh-TW",
+    "kind": "contrast"
+  },
+  {
+    "id": "W042",
+    "query": "The checkout still clears the shipping address after a failed payment. Reproduce the issue in the staging browser, fix it in the working copy, then confirm both retry and normal payment paths.",
+    "required": [
+      "qa"
+    ],
+    "forbidden": [
+      "qa-only"
+    ],
+    "language": "en",
+    "kind": "contrast"
+  },
+  {
+    "id": "W043",
+    "query": "原始 CSV 已經由財務校正好了。請做一份每季費用的 Excel，我們要在儲存格改各組額度、看公式重新加總，來源 CSV 不用再清理。",
+    "required": [
+      "spreadsheets"
+    ],
+    "forbidden": [
+      "csv-cleanup"
+    ],
+    "language": "zh-TW",
+    "kind": "contrast"
+  },
+  {
+    "id": "W044",
+    "query": "這份 `terms.pdf` 已經定稿。Please extract pages 2, 6, and 7 in that order and give me a single PDF with those pages only. 不用做成可編輯 Word。",
+    "required": [
+      "pdf"
+    ],
+    "forbidden": [
+      "documents"
+    ],
+    "language": "mixed",
+    "kind": "contrast"
+  },
+  {
+    "id": "W045",
+    "query": "看一下 `inventory.patch` 會不會讓原本的匯入檔失效。把會出事的輸入和檔案行號列給我，先不要改程式，測試檔也留原樣。",
+    "required": [
+      "code-review"
+    ],
+    "forbidden": [
+      "qa",
+      "unit-tests"
+    ],
+    "language": "zh-TW",
+    "kind": "contrast"
+  },
+  {
+    "id": "W046",
+    "query": "Use `intro.en.srt` to make a Japanese subtitle file. Keep the cue times and identifiers, with line breaks that read comfortably. The attached MP4 is for visual context only.",
+    "required": [
+      "subtitle-translation"
+    ],
+    "forbidden": [
+      "audio-transcription"
+    ],
+    "language": "en",
+    "kind": "contrast"
+  },
+  {
+    "id": "W047",
+    "query": "錄音已經有逐字稿，在 `讀書會交接.txt`。直接用文字列出這次確定的事項、誰要接手、下次何時回報，沒有說負責人的就留空，不用重聽錄音。",
+    "required": [
+      "meeting-minutes"
+    ],
+    "forbidden": [
+      "audio-transcription"
+    ],
+    "language": "zh-TW",
+    "kind": "contrast"
+  },
+  {
+    "id": "W048",
+    "query": "`reconcile.trace` shows a crash after the second invoice. 請先對照成功的 trace 找出是哪個地方把空列表當成有資料。Just tell me what caused it and how to confirm the cause. 目前不用改程式或驗收網站。",
+    "required": [
+      "diagnosing-bugs"
+    ],
+    "forbidden": [
+      "qa",
+      "qa-only"
+    ],
+    "language": "mixed",
+    "kind": "contrast"
+  },
+  {
+    "id": "W049",
+    "query": "把文件中的刷卡對帳流程畫成 Mermaid sequence 原始碼，我要貼回 Markdown 給同事改。先用文件已列的角色和分支，不用另外出插畫。",
+    "required": [
+      "mermaid-diagrams"
+    ],
+    "forbidden": [
+      "imagegen"
+    ],
+    "language": "zh-TW",
+    "kind": "contrast"
+  },
+  {
+    "id": "W050",
+    "query": "The checkout browser checks are signed off. On the two supplied sandbox builds, run the same 500-request checkout workload and compare p50, p95, and errors. This is a performance comparison only.",
+    "required": [
+      "benchmark"
+    ],
+    "forbidden": [
+      "qa",
+      "qa-only"
+    ],
+    "language": "en",
+    "kind": "contrast"
+  },
+  {
+    "id": "W051",
+    "query": "這輪先不用測試站，也不要開瀏覽器。回我「等測試帳號好了再開始」就行。",
+    "required": [],
+    "forbidden": [
+      "qa",
+      "qa-only",
+      "accessibility-audit"
+    ],
+    "language": "zh-TW",
+    "kind": "negative"
+  },
+  {
+    "id": "W052",
+    "query": "The release notes have been canceled. Just acknowledge that the release manager will handle them later.",
+    "required": [],
+    "forbidden": [
+      "release-notes"
+    ],
+    "language": "en",
+    "kind": "negative"
+  },
+  {
+    "id": "W053",
+    "query": "那份 Excel 我先自己做，原始 CSV 也不用清。幫我想一個交接訊息的主旨，提醒同事週五前回表。",
+    "required": [],
+    "forbidden": [
+      "spreadsheets",
+      "csv-cleanup"
+    ],
+    "language": "zh-TW",
+    "kind": "negative"
+  },
+  {
+    "id": "W054",
+    "query": "Skip the mockup and the slide deck for now. 我只想要一句群組訊息，問大家下週二中午能不能碰面。",
+    "required": [],
+    "forbidden": [
+      "imagegen",
+      "presentations"
+    ],
+    "language": "mixed",
+    "kind": "negative"
+  },
+  {
+    "id": "W055",
+    "query": "先不用翻字幕，錄音也不用打字。直接把「活動改到星期四晚上」翻成一句英文給我貼到群組就好。",
+    "required": [],
+    "forbidden": [
+      "subtitle-translation",
+      "audio-transcription"
+    ],
+    "language": "zh-TW",
+    "kind": "negative"
+  },
+  {
+    "id": "W056",
+    "query": "把「我明天可能來不及」改成一句委婉但清楚的工作訊息。",
+    "required": [],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "none"
+  },
+  {
+    "id": "W057",
+    "query": "我冰箱有番茄、蛋和豆腐。Give me two quick dinner ideas that use all three.",
+    "required": [],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "none"
+  },
+  {
+    "id": "W058",
+    "query": "Why does the shadow from a lamppost get shorter as noon approaches?",
+    "required": [],
+    "forbidden": [],
+    "language": "en",
+    "kind": "none"
+  },
+  {
+    "id": "W059",
+    "query": "三個人均分 745 元，請給我加起來剛好 745 元的整數付款方式。",
+    "required": [],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "none"
+  },
+  {
+    "id": "W060",
+    "query": "What does “rain check” mean? 用繁中解釋，再給一句日常對話的例子。",
+    "required": [],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "none"
+  }
+]

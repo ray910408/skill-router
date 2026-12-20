@@ -62,10 +62,14 @@ A per-skill setting can pin a version with `{"pin":"ID"}`. To record a verified 
 
 Names, bilingual phrases, user aliases and exclusion rules shape the candidate set. SQLite FTS5 and vector search each rank eligible versions. Reciprocal rank fusion combines the rankings. When several non-overlapping phrases match, their order in the request determines the order of steps.
 
+For a request with sequence markers such as “then” and “finally”, the router also checks each step that has no direct match. It sends the whole task and those unresolved steps together to the local embedding worker. It can fill a gap from the strongest semantic match or a unique description match with at least two overlapping terms. It skips negated and explanatory segments and keeps each selected skill once, in task order. Sequences longer than eight steps retain direct matching and whole-task retrieval. These checks share one decision and one timeout. They do not call Jev separately for each step.
+
 The router has rules for negation, conflicts, read-only work and explanatory questions. Check the proposed plan when instructions are complex. The built-in categories and phrases are finite. You can extend them with a setting such as `{"aliases":{"skill-name":["common phrase"]}}`.
 
 For the built-in website workflows, inspection defaults to `qa-only`. The editing workflow `qa` requires a repair request or an explicit selection. A read-only instruction takes priority over a repair request. These exclusions apply before vector ranking and before building Jev requests. Adding a separate output to an existing plan preserves a previously requested repair. A new read-only instruction removes it. The rules recognize common wording in English and Traditional Chinese. They cannot enforce the behavior of third-party skills or grant permission to edit a project.
 
 If the [semantic model](models.md) is missing or times out, the router falls back to lexical search and reports the reason in `semantic.fallback`. By default, custom ONNX and Ollama models can influence ranking. To allow similarity alone to select a skill, set an explicit threshold such as `{"thresholds":{"onnx":0.65}}`. This value illustrates the syntax. Calibrate it on your own data. Built-in model thresholds are conservative starting points and do not represent accuracy.
+
+The default MiniLM cutoff is 0.55. Scores from 0.50 also qualify when the best match leads the runner-up by at least 0.10. E5 uses 0.87, or 0.82 with a lead of at least 0.035. A project threshold replaces both rules for that model. These heuristics were selected using synthetic development cases. Scores across models are on different scales.
 
 See [Jev routing and privacy](jev.md) for optional external decisions and the authorization required to send a request.

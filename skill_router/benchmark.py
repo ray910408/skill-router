@@ -215,7 +215,7 @@ def evaluate(
     ollama_model=None,
 ):
     if (
-        dataset not in ("tuning", "evaluation", "holdout")
+        dataset not in ("tuning", "evaluation", "holdout", "workflows")
         or not models
         or len(models) != len(set(models))
     ):

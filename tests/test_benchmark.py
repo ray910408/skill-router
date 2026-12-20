@@ -12,7 +12,7 @@ def test_labels_and_disjoint_prompts():
     allowed = {i["name"] for i in _load("skills")}
     assert len(allowed) == 20
     prompts, ids = set(), set()
-    for which, size in (("tuning", 30), ("evaluation", 100), ("holdout", 60)):
+    for which, size in (("tuning", 30), ("evaluation", 100), ("holdout", 60), ("workflows", 60)):
         cases = _load(which)
         assert len(cases) == size
         assert {skill for case in cases for skill in case["required"]} == allowed

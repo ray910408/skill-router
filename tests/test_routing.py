@@ -2,10 +2,47 @@ import json
 
 import pytest
 
+from skill_router.classify import normalize
+from skill_router.intent import signals, unresolved_steps
 from skill_router.service import Router
 from skill_router.store import Conflict
 
 from .test_service import custom, set_values, skill
+
+
+@pytest.mark.parametrize(
+    ("phrase", "wanted"),
+    [
+        ("Check this patch for mistakes, then add pytest coverage", ["code-review", "unit-tests"]),
+        ("先定義 HTTP 介面，接著排成 Word 手冊", ["api-design", "documents"]),
+        ("Draw a Mermaid sequence diagram", ["mermaid-diagrams"]),
+        ("畫一張流程圖", ["mermaid-diagrams"]),
+        ("交一張照片，請移除角落的日期", ["imagegen"]),
+        ("Convert two hours into minutes and seconds", []),
+        ("Count how many times this word appears", []),
+        ("只把會議記錄裡的這句話改成口語", []),
+    ],
+)
+def test_context_cues_require_a_matching_object(phrase, wanted):
+    catalog = [
+        {"name": name, "id": name, "aliases": []}
+        for name in (
+            "code-review",
+            "unit-tests",
+            "api-design",
+            "documents",
+            "meeting-minutes",
+            "mermaid-diagrams",
+            "imagegen",
+        )
+    ]
+    matches, _, _ = signals(normalize(phrase), catalog)
+    assert sorted(matches, key=matches.get) == wanted
+
+
+def test_overlong_sequences_use_direct_evidence_only():
+    assert unresolved_steps(" then ".join(["action"] * 9), []) == []
+    assert len(unresolved_steps(" then ".join(["action"] * 8), [])) == 8
 
 
 @pytest.fixture
@@ -68,6 +105,14 @@ def r(tmp_path):
         ("What is PDF?", []),
         ("不用 PDF，改用壓測", ["benchmark"]),
         ("draft handwritten messages", ["letter"]),
+        ("Draft handwritten messages, then export a PDF", ["letter", "pdf"]),
+        (
+            "Benchmark then draft handwritten messages, finally export a PDF",
+            ["benchmark", "letter", "pdf"],
+        ),
+        ("Run a benchmark, then skip the handwritten messages", ["benchmark"]),
+        ("Skip the benchmark, then draft handwritten messages", ["letter"]),
+        ("Write a PDF, then add more pages to that PDF", ["pdf"]),
         ("special", []),
         ("tool-required", []),
         ("never", []),
@@ -121,6 +166,49 @@ def test_unrelated_addition_retains_repair_but_revocation_removes_it(r):
     assert [s["name"] for s in amended["steps"]] == ["qa", "pdf"]
     revoked = r.route("No changes, report only", previous=amended["plan_id"])
     assert revoked["removed"] == [initial["steps"][0]["id"]]
+
+
+def test_missing_actions_are_ranked_together_without_repeating_steps(r, monkeypatch):
+    calls = []
+
+    def batch(queries, docs, config, cache):
+        calls.append(queries)
+        lookup = {doc.split()[0]: key for key, doc in docs.items()}
+        assert "qa" not in lookup and "never" not in lookup
+        return [
+            [(lookup["pdf"], 0.99)],
+            [(lookup["letter"], 0.52), (lookup["pdf"], 0.2)],
+            [(lookup["letter"], 0.75)],
+        ], {"model": "minilm", "fallback": None, "cache_hits": 4}
+
+    monkeypatch.setattr("skill_router.routing.semantic_search_many", batch)
+    query = "Send a personal note, then create a PDF. Next, send it again."
+    result = r.route(query, model="minilm")
+    assert calls == [[query, "send a personal note", "send it again"]]
+    assert [s["name"] for s in result["steps"]] == ["letter", "pdf"]
+    assert result["steps"][0]["reason"] == "semantic"
+    assert result["semantic"]["cache_hits"] == 4
+
+
+def test_step_timeout_preserves_lexical_results(r, monkeypatch):
+    def timeout(queries, docs, config, cache):
+        return [], {"model": "minilm", "fallback": "timeout", "cache_hits": 0}
+
+    monkeypatch.setattr("skill_router.routing.semantic_search_many", timeout)
+    result = r.route("Benchmark, then draft handwritten messages", model="minilm")
+    assert result["fallback"] == "timeout"
+    assert [s["name"] for s in result["steps"]] == ["benchmark", "letter"]
+
+
+def test_ambiguous_step_and_non_actions_do_not_force_selection(r, monkeypatch):
+    def batch(queries, docs, config, cache):
+        assert queries[1:] == ["write something"]
+        keys = list(docs)
+        return [[], [(keys[0], 0.52), (keys[1], 0.51)]], {"model": "minilm", "fallback": None}
+
+    monkeypatch.setattr("skill_router.routing.semantic_search_many", batch)
+    result = r.route("Make a PDF, then write something, finally skip the benchmark", model="minilm")
+    assert [s["name"] for s in result["steps"]] == ["pdf"]
 
 
 def test_quality_native_and_order_with_scope(tmp_path, monkeypatch):
