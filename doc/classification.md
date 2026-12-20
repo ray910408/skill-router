@@ -42,6 +42,28 @@ The models see only skills that received no rule match. For each skill the input
 
 Each model recovered four of the eight unmatched skills that had a category. Both abstained on the six unmatched skills outside the taxonomy. With `auto`, four categories still needed correction. All four corrections survived a rebuild. With `smart` and `manual`, the suggestions appeared in the queue and the automatic counts stayed at 20 and zero respectively. These calibration results cannot predict accuracy on a new catalog. See the [configuration guide](catalog.md#suggest-categories-for-unfamiliar-skills) before changing a source policy.
 
+## First evaluation on unfamiliar names
+
+At [9ab6684](https://github.com/ray910408/skill-router/commit/9ab66840a0f3e7c07c6d99045ee4ddbcc50001cb) an independent fixture author supplied [56 additional skills](../tests/fixtures/classification_holdout.json) from the category list without seeing the classifier or the calibration examples. Each category had one English and one Traditional Chinese description. Twelve additional skills were outside the taxonomy. We standardized the label paths before scoring and left the names and descriptions as written. See the [original results](results/classification-holdout.json).
+
+| Classifier under `auto` | Assigned | Correct | Wrong | Empty | Corrections needed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rules | 29 | 24 | 5 | 27 | 22 |
+| Rules with MiniLM | 33 | 27 | 6 | 23 | 19 |
+| Rules with E5 | 35 | 27 | 8 | 21 | 20 |
+
+Of the 27 entries without a rule match, MiniLM made three correct suggestions and one incorrect suggestion. E5 made three correct suggestions and three incorrect suggestions. Four of the five wrong rule matches came from descriptions that assigned work elsewhere or explicitly ruled it out. The fifth confused physical access to a meeting room with digital accessibility. Every manual correction persisted across a rebuild.
+
+None of these names matched a curated skill name. Both `smart` and `manual` therefore queued all 56 for review, even when a proposal was available. Keep `smart` as the default and check the purpose of unfamiliar skills before accepting a batch. The limited sample does not establish that switching models improves precision.
+
+To reproduce the original results, run the following commands with the classifier at the linked revision and the measurement script and holdout fixture from this report. Later runs measure regression on known examples.
+
+```powershell
+python scripts/measure_classification.py --dataset holdout
+python scripts/measure_classification.py --dataset holdout --model minilm
+python scripts/measure_classification.py --dataset holdout --model e5
+```
+
 ## Method
 
 - Automatic counts the nonempty primary categories immediately after the initial scan. Pending counts the items queued at that point. Unclassified counts empty categories outside that queue.

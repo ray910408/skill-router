@@ -14,7 +14,10 @@ if __name__ == "__main__":
 
 from skill_router.service import Router  # noqa: E402
 
-FIXTURE = ROOT / "tests" / "fixtures" / "classification.json"
+FIXTURES = {
+    "calibration": ROOT / "tests" / "fixtures" / "classification.json",
+    "holdout": ROOT / "tests" / "fixtures" / "classification_holdout.json",
+}
 POLICIES = ("smart", "auto", "manual")
 MODELS = ("off", "minilm", "e5")
 SOURCE = "custom:classification"
@@ -165,9 +168,12 @@ def compare(rows: list[dict], *, model="off") -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=MODELS, default="off")
+    parser.add_argument("--dataset", choices=FIXTURES, default="calibration")
     args = parser.parse_args()
-    rows = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    rows = json.loads(FIXTURES[args.dataset].read_text(encoding="utf-8"))
     report = compare(rows, model=args.model)
+    if args.dataset != "calibration":
+        report["dataset"] = args.dataset
     print(json.dumps(report, indent=2))
     return int(
         any(

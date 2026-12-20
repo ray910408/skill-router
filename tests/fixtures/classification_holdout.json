@@ -1,0 +1,282 @@
+[
+  {
+    "name": "browser-flow-sentinel",
+    "description": "Check a web app's key user journeys in a real browser, including navigation, form submission, and visible success states. Save a concise run report with screenshots for failed steps.",
+    "expected": "Development/Testing/QA"
+  },
+  {
+    "name": "browser-journey-auditor",
+    "description": "針對登入後的搜尋與結帳流程進行瀏覽器功能驗收，確認互動結果和頁面狀態符合預期。遇到失敗時附上截圖與重現步驟。",
+    "expected": "Development/Testing/QA"
+  },
+  {
+    "name": "latency-profile-cart",
+    "description": "Measure response-time distributions for a shopping API under a defined concurrent workload, then identify the slowest endpoints. Deliver a reproducible benchmark summary with p50 and p95 figures.",
+    "expected": "Development/Testing/Performance"
+  },
+  {
+    "name": "throughput-scenario-lab",
+    "description": "以固定請求速率和逐步增加的虛擬使用者測量服務吞吐量，找出延遲惡化的負載區間。輸出可重跑的設定與結果表。",
+    "expected": "Development/Testing/Performance"
+  },
+  {
+    "name": "patch-review-compass",
+    "description": "Review a proposed source-code diff for correctness, regressions, and maintainability. Return only actionable findings with file locations and a brief explanation of impact.",
+    "expected": "Development/Review"
+  },
+  {
+    "name": "merge-request-skeptic",
+    "description": "檢視合併請求中的程式變更，優先追查邊界條件、錯誤處理和呼叫端相容性。以嚴重度排序問題，並指出可定位的程式位置。",
+    "expected": "Development/Review"
+  },
+  {
+    "name": "stacktrace-triager",
+    "description": "Trace an observed exception from its stack trace into the relevant code path, form a root-cause hypothesis, and propose the smallest corrective change. Include a reliable reproduction if the available evidence supports one.",
+    "expected": "Development/Debugging"
+  },
+  {
+    "name": "flaky-test-investigator",
+    "description": "反覆比對偶發失敗測試的輸入、時間和共享狀態，找出可驗證的故障原因。交付重現方式、根因說明及修正建議，不做效能基準測試。",
+    "expected": "Development/Debugging"
+  },
+  {
+    "name": "rest-contract-workbench",
+    "description": "Shape a REST interface from resource and client requirements, including request schemas, error responses, and versioning rules. Produce an OpenAPI draft and a short compatibility rationale.",
+    "expected": "Development/Design/API"
+  },
+  {
+    "name": "webhook-contract-studio",
+    "description": "根據事件消費者需求設計 webhook API，明確定義簽章欄位、重送語意與錯誤回應。產出可供實作者討論的介面規格，不負責部署服務。",
+    "expected": "Development/Design/API"
+  },
+  {
+    "name": "responsive-layout-crafter",
+    "description": "Turn a product brief into a responsive web-page layout with accessible navigation, clear content hierarchy, and component-level styling guidance. Deliver a visual implementation or reviewable mockup.",
+    "expected": "Design/Web"
+  },
+  {
+    "name": "landing-page-art-director",
+    "description": "為活動網站規劃桌面與手機版的版面、字級階層和視覺重點，並提供可直接套用的 HTML/CSS 草稿。重點是網頁呈現，不處理簡報版面。",
+    "expected": "Design/Web"
+  },
+  {
+    "name": "pdf-table-extractor",
+    "description": "Extract tabular values from a supplied PDF into a structured workbook while preserving page references for uncertain cells. Include a brief extraction log so reviewers can spot-check the source.",
+    "expected": "Documents/PDF"
+  },
+  {
+    "name": "pdf-form-inspector",
+    "description": "檢查 PDF 表單的欄位、標籤與可填寫狀態，整理成逐頁清單並標出缺漏。來源只限 PDF 檔案，交付可核對的檢查摘要。",
+    "expected": "Documents/PDF"
+  },
+  {
+    "name": "ledger-sheet-builder",
+    "description": "Create a spreadsheet for monthly operating expenses with typed columns, formulas, and a readable summary tab. Explain the assumptions behind totals and leave source entries easy to audit.",
+    "expected": "Documents/Spreadsheet"
+  },
+  {
+    "name": "cohort-matrix-planner",
+    "description": "把各批次的註冊與留存數據整理成試算表矩陣，加入一致的日期欄位、計算公式及條件格式。交付可編輯的工作簿與欄位說明。",
+    "expected": "Documents/Spreadsheet"
+  },
+  {
+    "name": "research-deck-architect",
+    "description": "Build a presentation outline from a research brief, with one evidence-backed point per slide and a clear narrative arc. Provide slide titles, speaker notes, and suggested visuals.",
+    "expected": "Documents/Presentation"
+  },
+  {
+    "name": "quarterly-review-slides",
+    "description": "將季度營運數字編排成適合主管報告的投影片，為每頁撰寫結論式標題並標示圖表來源。交付簡報草稿和口頭報告備註。",
+    "expected": "Documents/Presentation"
+  },
+  {
+    "name": "policy-memo-editor",
+    "description": "Draft and edit a formal Word-style policy memo from supplied facts, preserving defined terms and using consistent heading levels. Return a polished document plus a short list of unresolved placeholders.",
+    "expected": "Documents/Text"
+  },
+  {
+    "name": "grant-narrative-shaper",
+    "description": "把研究計畫素材整理成正式的 Word 申請書敘述，統一標題層級、段落語氣與術語。保留尚待補充的數據欄位並列出待辦。",
+    "expected": "Documents/Text"
+  },
+  {
+    "name": "product-cutout-director",
+    "description": "Prepare a supplied product photo for a catalog by removing the background, retaining realistic edges, and exporting a transparent PNG. Note any source-image defects that limit the result.",
+    "expected": "Media/Images"
+  },
+  {
+    "name": "diagram-image-restorer",
+    "description": "修復掃描插圖中的污點與褪色，同時保留原有線條和文字位置。輸出高解析度影像，並簡述處理過的區域。",
+    "expected": "Media/Images"
+  },
+  {
+    "name": "demo-reel-editor",
+    "description": "Edit supplied clips into a short product demo with clean cuts, readable callouts, and balanced audio. Deliver the rendered video and a timecoded edit outline for revisions.",
+    "expected": "Media/Video"
+  },
+  {
+    "name": "lecture-clip-finisher",
+    "description": "將課堂錄影剪成精簡的章節片段，移除空白停頓並統一畫面比例。提供成品影片與章節時間標記，字幕製作另行處理。",
+    "expected": "Media/Video"
+  },
+  {
+    "name": "milestone-map-maker",
+    "description": "Convert a project brief into a phased implementation plan with dependencies, owners as roles, and review checkpoints. Produce a dated milestone table and call out assumptions that could shift the schedule.",
+    "expected": "Planning"
+  },
+  {
+    "name": "migration-rollout-planner",
+    "description": "根據功能需求安排分階段實作與上線前檢查點，標明先後依賴和可交付成果。輸出專案時程草案，不直接撰寫資料庫遷移 SQL。",
+    "expected": "Planning"
+  },
+  {
+    "name": "caption-timing-refiner",
+    "description": "Align an existing subtitle file to the spoken video, correcting cue boundaries and reading speed without rewriting the dialogue. Export a validated SRT and a list of timing adjustments.",
+    "expected": "Media/Subtitles"
+  },
+  {
+    "name": "subtitle-style-normalizer",
+    "description": "統一影片字幕檔的 cue 時間格式、行長與標點呈現，保留原有台詞內容。交付修正後的 WebVTT 與格式檢查摘要。",
+    "expected": "Media/Subtitles"
+  },
+  {
+    "name": "csv-duplicate-sweeper",
+    "description": "Clean a supplied CSV export by identifying duplicate rows, normalizing whitespace, and flagging malformed records without guessing missing values. Return the cleaned file and a change log.",
+    "expected": "Data/Cleaning"
+  },
+  {
+    "name": "survey-export-tidier",
+    "description": "整理問卷匯出的 CSV 欄名與日期格式，將無效列隔離供人工檢查，並保留原始列識別碼。交付清理檔和每項修改的統計。",
+    "expected": "Data/Cleaning"
+  },
+  {
+    "name": "interview-audio-transcriber",
+    "description": "Transcribe a supplied interview recording into a speaker-labeled document, marking uncertain words and approximate timestamps. Keep the wording faithful and provide a brief note on audio quality.",
+    "expected": "Media/Transcription"
+  },
+  {
+    "name": "voice-note-transcript-maker",
+    "description": "將語音備忘錄轉成逐字稿，依說話者分段並標記聽不清楚的片段。附上時間點方便回聽，不另外剪輯或混音音檔。",
+    "expected": "Media/Transcription"
+  },
+  {
+    "name": "version-highlights-writer",
+    "description": "Turn merged changes and issue titles into user-facing release notes grouped by feature, fix, and known limitation. Avoid exposing internal ticket jargon and flag claims that lack supporting change details.",
+    "expected": "Development/Release"
+  },
+  {
+    "name": "ship-note-compiler",
+    "description": "根據已合併的變更摘要撰寫版本公告，區分新功能、修正與升級注意事項，並指出資訊不足的項目。交付可供發布審閱的文字草稿。",
+    "expected": "Development/Release"
+  },
+  {
+    "name": "schema-change-author",
+    "description": "Write a forward and rollback SQL migration for a reviewed relational schema change, accounting for existing rows and index safety. Include the target database dialect and a concise operator note.",
+    "expected": "Data/Migration"
+  },
+  {
+    "name": "relational-backfill-planner",
+    "description": "為既有資料表新增欄位並規劃分批回填的 SQL 變更，說明交易邊界和回復方式。交付資料庫遷移腳本與執行前置條件。",
+    "expected": "Data/Migration"
+  },
+  {
+    "name": "date-parser-unit-lab",
+    "description": "Write focused unit tests for a date parser covering leap years, invalid input, and timezone boundaries. Keep tests deterministic and summarize which behaviors each case protects.",
+    "expected": "Development/Testing/Unit"
+  },
+  {
+    "name": "tokenizer-unit-casebook",
+    "description": "替文字 tokenizer 建立隔離的單元測試，涵蓋空字串、Unicode 標點與連續分隔符。測試只驗證函式輸入輸出，不進行瀏覽器端驗收。",
+    "expected": "Development/Testing/Unit"
+  },
+  {
+    "name": "keyboard-path-auditor",
+    "description": "Assess a web interface using keyboard-only navigation, checking focus order, visible focus, and operable controls against accessibility expectations. Deliver reproducible findings with affected page states.",
+    "expected": "Development/Testing/Accessibility"
+  },
+  {
+    "name": "screen-reader-label-checker",
+    "description": "檢查表單與互動元件是否有可理解的 accessible name、狀態提示和焦點回饋，並記錄輔助科技使用情境。提供按嚴重度排序的修正清單。",
+    "expected": "Development/Testing/Accessibility"
+  },
+  {
+    "name": "decision-record-minutes",
+    "description": "Turn a meeting transcript and agenda into concise minutes that separate decisions, action items, owners by role, and open questions. Preserve uncertainty where the speakers did not settle a point.",
+    "expected": "Documents/Minutes"
+  },
+  {
+    "name": "standup-minutes-assembler",
+    "description": "根據每日站會紀錄整理會議摘要，分開列出決議、阻礙與後續負責角色。對未明確指派的事項標為待確認，不推測個人姓名。",
+    "expected": "Documents/Minutes"
+  },
+  {
+    "name": "service-sequence-mermaid",
+    "description": "Create a Mermaid sequence diagram from a described service interaction, showing actors, request direction, and failure branches. Include the diagram source and a short explanation of assumptions.",
+    "expected": "Development/Diagrams"
+  },
+  {
+    "name": "deployment-state-chart",
+    "description": "把部署流程中的狀態轉換與失敗回復路徑畫成 Mermaid state diagram，標示觸發條件和終止狀態。交付可直接渲染的圖碼與簡短說明。",
+    "expected": "Development/Diagrams"
+  },
+  {
+    "name": "python-wheel-packager",
+    "description": "將既有 Python 套件打包成可散發的 wheel，檢查套件中繼資料並提供檔案雜湊與安裝方式。",
+    "expected": ""
+  },
+  {
+    "name": "locale-string-translator",
+    "description": "Translate application interface strings into French while preserving placeholders, keys, and character limits. Return the localized resource file and a list of strings needing cultural review.",
+    "expected": ""
+  },
+  {
+    "name": "calendar-reminder-setter",
+    "description": "Create a reminder for a stated appointment date and time, including the user's requested notification lead time. Confirm the scheduled reminder details in the response.",
+    "expected": ""
+  },
+  {
+    "name": "container-image-publisher",
+    "description": "Package a service into a versioned container image and prepare the registry upload command with the requested tag and platform targets.",
+    "expected": ""
+  },
+  {
+    "name": "font-specimen-curator",
+    "description": "Select typefaces for a print brand guide and assemble a specimen sheet showing weights, pairings, and licensing notes.",
+    "expected": ""
+  },
+  {
+    "name": "expense-receipt-organizer",
+    "description": "整理收據影像的日期、店家與金額，依月份建立檔案索引並標示辨識不確定的欄位。輸出核對清單，不修改試算表資料。",
+    "expected": ""
+  },
+  {
+    "name": "email-tone-localizer",
+    "description": "將客服郵件改寫成符合日文商務禮貌習慣的語氣，保留產品名稱、連結和原始承諾內容。交付可供人工確認的郵件草稿。",
+    "expected": ""
+  },
+  {
+    "name": "contact-card-exporter",
+    "description": "Convert a list of approved contacts into a standards-compliant vCard file, normalizing phone number formatting and preserving optional organization fields.",
+    "expected": ""
+  },
+  {
+    "name": "weekly-focus-reminder",
+    "description": "每週五下午建立一次工作回顧提醒，附上使用者指定的簡短提示文字。回覆提醒的重複頻率與下次觸發時間。",
+    "expected": ""
+  },
+  {
+    "name": "podcast-noise-cleaner",
+    "description": "Reduce steady background hiss and hum in a supplied podcast recording while preserving speech dynamics. Export a cleaned audio file and note any artifacts that remain.",
+    "expected": ""
+  },
+  {
+    "name": "archive-bundle-maker",
+    "description": "將指定目錄壓縮成選定格式的封存檔，保留資料夾結構並回報檔案大小與雜湊值。",
+    "expected": ""
+  },
+  {
+    "name": "meeting-room-locator",
+    "description": "根據辦公室樓層圖與會議室容量需求，列出可用空間和無障礙入口資訊。交付場地比較摘要，不建立行事曆事件。",
+    "expected": ""
+  }
+]

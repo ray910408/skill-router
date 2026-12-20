@@ -1,15 +1,49 @@
 import json
+import re
 import runpy
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pytest
 
 from skill_router import topic_review
+from skill_router.classify import TOPICS
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "measure_classification.py"
 compare = runpy.run_path(str(SCRIPT))["compare"]
+
+
+def test_holdout_has_one_skill_per_topic_and_language_with_separate_controls(tmp_path):
+    fixtures = SCRIPT.parents[1] / "tests" / "fixtures"
+    data = json.loads((fixtures / "classification_holdout.json").read_bytes())
+    calibration = json.loads((fixtures / "classification.json").read_bytes())
+    assert len(data) == 56
+    for field in ("name", "description"):
+        values = {item[field] for item in data}
+        assert len(values) == len(data)
+        assert values.isdisjoint(item[field] for item in calibration)
+    assert all(set(item) == {"name", "description", "expected"} for item in data)
+    for chinese in (False, True):
+        labels = Counter(
+            item["expected"]
+            for item in data
+            if bool(re.search(r"[\u3400-\u9fff]", item["description"])) == chinese
+        )
+        assert labels == {topic.category: 1 for topic in TOPICS} | {"": 6}
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), "--dataset", "holdout"],
+        cwd=tmp_path,
+        check=True,
+        capture_output=True,
+        timeout=30,
+    )
+    report = json.loads(result.stdout)
+    assert report["dataset"] == "holdout" and report["cases"] == len(data)
+    for stats in report["policies"].values():
+        assert stats["automatic"] + stats["pending"] + stats["unclassified"] == len(data)
+        assert stats["corrections_remaining_after_rescan"] == 0
 
 
 def test_policy_metrics_and_corrections_survive_updated_catalog():
