@@ -1,0 +1,741 @@
+{
+  "dataset": "holdout",
+  "fixture_hash": "50d674bda2a6fc30fd5e92f370c98a3e27593342a38dc442b36cc01c6d890a9d",
+  "agent": "codex",
+  "environment": {
+    "python": "3.13.9",
+    "sqlite": "3.51.0",
+    "os": "Windows",
+    "arch": "AMD64"
+  },
+  "tokenizer": "o200k_base",
+  "timeout": 20,
+  "runs": [
+    {
+      "cases": 60,
+      "exact": 0.7333333333333333,
+      "positive_cases": 46,
+      "negative_cases": 14,
+      "recall_at_3": 0.953125,
+      "required_steps": 64,
+      "complete_at_3": 0.9347826086956522,
+      "complete_candidates": 0.9782608695652174,
+      "missed_cases": 15,
+      "false_positives": 1,
+      "forbidden_cases": 1,
+      "breakdown": {
+        "zh-TW": {
+          "cases": 24,
+          "correct": 18
+        },
+        "single": {
+          "cases": 24,
+          "correct": 18
+        },
+        "en": {
+          "cases": 22,
+          "correct": 15
+        },
+        "mixed": {
+          "cases": 14,
+          "correct": 11
+        },
+        "contrast": {
+          "cases": 6,
+          "correct": 5
+        },
+        "negative": {
+          "cases": 8,
+          "correct": 7
+        },
+        "multi": {
+          "cases": 12,
+          "correct": 4
+        },
+        "none": {
+          "cases": 6,
+          "correct": 6
+        },
+        "explicit": {
+          "cases": 4,
+          "correct": 4
+        }
+      },
+      "failures": [
+        {
+          "id": "H001",
+          "expected": [
+            "documents"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "H005",
+          "expected": [
+            "audio-transcription",
+            "meeting-minutes"
+          ],
+          "actual": [
+            "audio-transcription"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H010",
+          "expected": [
+            "api-design",
+            "mermaid-diagrams"
+          ],
+          "actual": [
+            "mermaid-diagrams"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H011",
+          "expected": [
+            "imagegen"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "H012",
+          "expected": [
+            "code-review"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "H018",
+          "expected": [
+            "diagnosing-bugs"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "H020",
+          "expected": [
+            "imagegen",
+            "documents",
+            "pdf"
+          ],
+          "actual": [
+            "documents",
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H023",
+          "expected": [
+            "diagnosing-bugs",
+            "unit-tests"
+          ],
+          "actual": [
+            "unit-tests"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H027",
+          "expected": [
+            "database-migrations",
+            "benchmark"
+          ],
+          "actual": [
+            "benchmark"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H028",
+          "expected": [],
+          "actual": [
+            "meeting-minutes"
+          ],
+          "forbidden": [
+            "meeting-minutes"
+          ]
+        },
+        {
+          "id": "H029",
+          "expected": [
+            "unit-tests"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "H032",
+          "expected": [
+            "qa-only",
+            "accessibility-audit",
+            "documents"
+          ],
+          "actual": [
+            "qa-only",
+            "accessibility-audit"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H038",
+          "expected": [
+            "meeting-minutes"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "H039",
+          "expected": [
+            "release-notes",
+            "presentations"
+          ],
+          "actual": [
+            "release-notes"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H043",
+          "expected": [
+            "code-review",
+            "unit-tests"
+          ],
+          "actual": [
+            "unit-tests"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H044",
+          "expected": [
+            "database-migrations"
+          ],
+          "actual": [],
+          "forbidden": []
+        }
+      ],
+      "samples": 60,
+      "p50_ms": 20.22,
+      "p95_ms": 26.867,
+      "model": "off",
+      "mode": "local",
+      "actual_mode": "local",
+      "cost": 0,
+      "requests": 0,
+      "cold_ms": 16.977,
+      "warmup": {
+        "model": "off",
+        "space": null,
+        "fallback": null,
+        "cache_hits": 0
+      },
+      "cache_hits": 0,
+      "fallback": null,
+      "fallback_counts": {},
+      "route_and_read": {
+        "samples": 60,
+        "p50_ms": 33.675,
+        "p95_ms": 59.994
+      },
+      "context_tokens": 226.15,
+      "components": {
+        "catalog": 804.0,
+        "bodies": 116.62,
+        "hook": 38.25,
+        "steps": 71.28
+      }
+    },
+    {
+      "cases": 60,
+      "exact": 0.7666666666666667,
+      "positive_cases": 46,
+      "negative_cases": 14,
+      "recall_at_3": 0.984375,
+      "required_steps": 64,
+      "complete_at_3": 0.9782608695652174,
+      "complete_candidates": 1.0,
+      "missed_cases": 13,
+      "false_positives": 1,
+      "forbidden_cases": 1,
+      "breakdown": {
+        "zh-TW": {
+          "cases": 24,
+          "correct": 19
+        },
+        "single": {
+          "cases": 24,
+          "correct": 20
+        },
+        "en": {
+          "cases": 22,
+          "correct": 16
+        },
+        "mixed": {
+          "cases": 14,
+          "correct": 11
+        },
+        "contrast": {
+          "cases": 6,
+          "correct": 5
+        },
+        "negative": {
+          "cases": 8,
+          "correct": 7
+        },
+        "multi": {
+          "cases": 12,
+          "correct": 4
+        },
+        "none": {
+          "cases": 6,
+          "correct": 6
+        },
+        "explicit": {
+          "cases": 4,
+          "correct": 4
+        }
+      },
+      "failures": [
+        {
+          "id": "H001",
+          "expected": [
+            "documents"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "H005",
+          "expected": [
+            "audio-transcription",
+            "meeting-minutes"
+          ],
+          "actual": [
+            "audio-transcription"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H010",
+          "expected": [
+            "api-design",
+            "mermaid-diagrams"
+          ],
+          "actual": [
+            "mermaid-diagrams"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H011",
+          "expected": [
+            "imagegen"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "H012",
+          "expected": [
+            "code-review"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "H018",
+          "expected": [
+            "diagnosing-bugs"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "H020",
+          "expected": [
+            "imagegen",
+            "documents",
+            "pdf"
+          ],
+          "actual": [
+            "documents",
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H023",
+          "expected": [
+            "diagnosing-bugs",
+            "unit-tests"
+          ],
+          "actual": [
+            "unit-tests"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H027",
+          "expected": [
+            "database-migrations",
+            "benchmark"
+          ],
+          "actual": [
+            "benchmark"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H028",
+          "expected": [],
+          "actual": [
+            "meeting-minutes"
+          ],
+          "forbidden": [
+            "meeting-minutes"
+          ]
+        },
+        {
+          "id": "H029",
+          "expected": [
+            "unit-tests"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "H032",
+          "expected": [
+            "qa-only",
+            "accessibility-audit",
+            "documents"
+          ],
+          "actual": [
+            "qa-only",
+            "accessibility-audit"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H039",
+          "expected": [
+            "release-notes",
+            "presentations"
+          ],
+          "actual": [
+            "release-notes"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H043",
+          "expected": [
+            "code-review",
+            "unit-tests"
+          ],
+          "actual": [
+            "unit-tests"
+          ],
+          "forbidden": []
+        }
+      ],
+      "samples": 60,
+      "p50_ms": 31.373,
+      "p95_ms": 40.909,
+      "model": "minilm",
+      "mode": "local",
+      "actual_mode": "local",
+      "cost": 0,
+      "requests": 0,
+      "cold_ms": 1659.975,
+      "warmup": {
+        "model": "minilm",
+        "space": "5ae4d04deac9b2cbfdaddcdd57e584c5ef6a19705ce2e1afa0b35416fa26278b",
+        "fallback": null,
+        "cache_hits": 0,
+        "name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+        "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+        "dimension": 384,
+        "backend": "onnxruntime-cpu",
+        "runtime": "1.27.0",
+        "precision": "quint8-avx2",
+        "weights_sha256": "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f",
+        "max_length": 128,
+        "threads": 4
+      },
+      "cache_hits": 1113,
+      "fallback": null,
+      "fallback_counts": {},
+      "route_and_read": {
+        "samples": 60,
+        "p50_ms": 46.963,
+        "p95_ms": 73.096
+      },
+      "context_tokens": 235.65,
+      "components": {
+        "catalog": 804.0,
+        "bodies": 121.17,
+        "hook": 40.12,
+        "steps": 74.37
+      }
+    },
+    {
+      "cases": 60,
+      "exact": 0.7333333333333333,
+      "positive_cases": 46,
+      "negative_cases": 14,
+      "recall_at_3": 0.984375,
+      "required_steps": 64,
+      "complete_at_3": 0.9782608695652174,
+      "complete_candidates": 1.0,
+      "missed_cases": 15,
+      "false_positives": 1,
+      "forbidden_cases": 1,
+      "breakdown": {
+        "zh-TW": {
+          "cases": 24,
+          "correct": 18
+        },
+        "single": {
+          "cases": 24,
+          "correct": 18
+        },
+        "en": {
+          "cases": 22,
+          "correct": 15
+        },
+        "mixed": {
+          "cases": 14,
+          "correct": 11
+        },
+        "contrast": {
+          "cases": 6,
+          "correct": 5
+        },
+        "negative": {
+          "cases": 8,
+          "correct": 7
+        },
+        "multi": {
+          "cases": 12,
+          "correct": 4
+        },
+        "none": {
+          "cases": 6,
+          "correct": 6
+        },
+        "explicit": {
+          "cases": 4,
+          "correct": 4
+        }
+      },
+      "failures": [
+        {
+          "id": "H001",
+          "expected": [
+            "documents"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "H005",
+          "expected": [
+            "audio-transcription",
+            "meeting-minutes"
+          ],
+          "actual": [
+            "audio-transcription"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H010",
+          "expected": [
+            "api-design",
+            "mermaid-diagrams"
+          ],
+          "actual": [
+            "mermaid-diagrams"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H011",
+          "expected": [
+            "imagegen"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "H012",
+          "expected": [
+            "code-review"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "H018",
+          "expected": [
+            "diagnosing-bugs"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "H020",
+          "expected": [
+            "imagegen",
+            "documents",
+            "pdf"
+          ],
+          "actual": [
+            "documents",
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H023",
+          "expected": [
+            "diagnosing-bugs",
+            "unit-tests"
+          ],
+          "actual": [
+            "unit-tests"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H027",
+          "expected": [
+            "database-migrations",
+            "benchmark"
+          ],
+          "actual": [
+            "benchmark"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H028",
+          "expected": [],
+          "actual": [
+            "meeting-minutes"
+          ],
+          "forbidden": [
+            "meeting-minutes"
+          ]
+        },
+        {
+          "id": "H029",
+          "expected": [
+            "unit-tests"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "H032",
+          "expected": [
+            "qa-only",
+            "accessibility-audit",
+            "documents"
+          ],
+          "actual": [
+            "qa-only",
+            "accessibility-audit"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H038",
+          "expected": [
+            "meeting-minutes"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "H039",
+          "expected": [
+            "release-notes",
+            "presentations"
+          ],
+          "actual": [
+            "release-notes"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H043",
+          "expected": [
+            "code-review",
+            "unit-tests"
+          ],
+          "actual": [
+            "unit-tests"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "H044",
+          "expected": [
+            "database-migrations"
+          ],
+          "actual": [],
+          "forbidden": []
+        }
+      ],
+      "samples": 60,
+      "p50_ms": 31.994,
+      "p95_ms": 41.16,
+      "model": "e5",
+      "mode": "local",
+      "actual_mode": "local",
+      "cost": 0,
+      "requests": 0,
+      "cold_ms": 2023.134,
+      "warmup": {
+        "model": "e5",
+        "space": "0efe0fa7be2cfa737184af064b58264930c16f3576fe84ba5d654ac535b3183c",
+        "fallback": null,
+        "cache_hits": 0,
+        "name": "intfloat/multilingual-e5-small",
+        "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+        "dimension": 384,
+        "backend": "onnxruntime-cpu",
+        "runtime": "1.27.0",
+        "precision": "fp32",
+        "weights_sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+        "max_length": 512,
+        "threads": 4
+      },
+      "cache_hits": 1113,
+      "fallback": null,
+      "fallback_counts": {},
+      "route_and_read": {
+        "samples": 60,
+        "p50_ms": 46.19,
+        "p95_ms": 74.012
+      },
+      "context_tokens": 226.28,
+      "components": {
+        "catalog": 804.0,
+        "bodies": 116.62,
+        "hook": 38.38,
+        "steps": 71.28
+      }
+    }
+  ],
+  "note": "Offline fixture. Exact ordered reads, including no-skill cases. Warm route latencies in ms. Context estimates include the hook hint, step list and skill bodies only. Host prompts, tool schemas, caching and task completion are unmeasured."
+}
