@@ -36,6 +36,8 @@ Use the top bar to switch between indexed projects and agents or toggle the ligh
 
 A preview belongs to the current dashboard session, project, and agent. Before applying it, the router checks the catalog, review, and settings revisions. If another client has changed any of them, refresh the page, select the items again, and review a fresh preview. Each batch applies atomically. A lost connection never triggers an automatic write retry.
 
+In the classification editor, check the option to leave the skill uncategorized to clear its primary category. The preview shows the resulting category and tags. Clearing the category preserves existing tags unless you edit them too.
+
 Open the change history to inspect recent operations submitted from this tab. You can also enter an operation ID from another client. To reverse an applied review or an allowed settings change, preview the reversal before confirming it. A later edit to the same field blocks the reversal. Use the CLI for operations beyond the dashboard's permissions, including changes to source paths or reactivating a source.
 
 ## Local access controls

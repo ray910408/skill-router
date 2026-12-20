@@ -34,19 +34,20 @@ def test_policy_metrics_and_corrections_survive_updated_catalog():
         "wrong_automatic": 2,
         "wrong_automatic_rate": 1,
         "corrections_needed": 4,
-        "corrections_applied": 3,
-        "unavailable_clear_edits": 1,
-        "corrections_persisted": 3,
-        "corrected_reviews_reopened": 3,
-        "corrections_remaining_after_rescan": 1,
+        "corrections_applied": 4,
+        "cleared_categories": 1,
+        "corrections_persisted": 4,
+        "corrected_reviews_reopened": 4,
+        "corrections_remaining_after_rescan": 0,
     }
     assert auto["automatic"] == 3
     assert auto["pending"] == 0
     assert auto["unclassified"] == 2
     assert auto["wrong_automatic_rate"] == pytest.approx(2 / 3)
     assert auto["corrections_needed"] == 3
-    assert auto["corrections_applied"] == auto["corrections_persisted"] == 2
-    assert auto["corrections_remaining_after_rescan"] == auto["unavailable_clear_edits"] == 1
+    assert auto["corrections_applied"] == auto["corrections_persisted"] == 3
+    assert auto["cleared_categories"] == 1
+    assert auto["corrections_remaining_after_rescan"] == 0
     assert manual["automatic"] == 0
     assert manual["pending_rate"] == 1
     assert manual["wrong_automatic_rate"] is None

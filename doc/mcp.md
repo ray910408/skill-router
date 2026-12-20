@@ -58,6 +58,8 @@ Add `--admin` to the server launch command to enable three additional tools. Res
 
 Supported actions are `accept`, `skip`, `edit` and `config`. The first three affect classification. The last changes how this project chooses between skills with the same name. Use the actual revision and skill ID returned by `inspect_skills` in place of the placeholders in this example.
 
+To remove the primary category while preserving the skill and its tags, submit `{"action":"edit","id":"example_id","clear_category":true}`. Omit `category` in that edit. An empty category string is invalid.
+
 ```json
 {
   "revision": {"catalog": 1, "review": 0, "settings": 1},

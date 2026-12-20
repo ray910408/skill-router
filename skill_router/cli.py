@@ -121,10 +121,16 @@ def arguments(argv):
         "action", choices=("list", "accept", "edit", "skip", "preview", "apply", "undo", "inspect")
     )
     review.add_argument("targets", nargs="*", help="skill IDs, operation ID or JSON array/@file")
-    review.add_argument("--set-category")
+    category = review.add_mutually_exclusive_group()
+    category.add_argument("--set-category")
+    category.add_argument(
+        "--clear-category", action="store_true", help="keep the skill uncategorized"
+    )
     review.add_argument("--add", action="append", default=[])
     review.add_argument("--remove", action="append", default=[])
     args = parser.parse_args(argv)
+    if args.command == "review" and args.clear_category and args.action != "edit":
+        parser.error("--clear-category requires review edit")
     if getattr(args, "allow_external", False) and (
         args.mode not in ("hybrid", "jev") or not args.privacy
     ):
@@ -245,6 +251,8 @@ def command(args):
             change.update(add=args.add, remove=args.remove)
             if args.set_category is not None:
                 change["category"] = args.set_category
+            elif args.clear_category:
+                change["clear_category"] = True
         changes.append(change)
     return router.preview(changes)
 

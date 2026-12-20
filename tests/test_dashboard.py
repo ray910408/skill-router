@@ -244,6 +244,34 @@ def test_simulation_and_benchmark_are_read_only(router, post, monkeypatch):
     assert post("benchmark").json() == report
 
 
+def test_admin_can_clear_and_dashboard_can_undo(router, post):
+    import asyncio
+
+    from tests.test_mcp_server import call, connect
+
+    data = post("search", query="benchmark").json()
+    (item,) = data["items"]
+    change = {"action": "edit", "id": item["id"], "clear_category": True}
+    preview = post("preview", changes=[change], revision=data["revision"]).json()
+    assert preview["changes"][0]["after"]["category"] == ""
+    assert preview["changes"][0]["after"]["tags"] == item["tags"]
+
+    async def clear():
+        async with connect(router, admin=True) as session:
+            result = await call(
+                session, "preview_changes", changes=[change], revision=data["revision"]
+            )
+            assert result["changes"] == preview["changes"]
+            return await call(session, "apply_changes", operation=result["operation"], confirm=True)
+
+    applied = asyncio.run(clear())
+    updated = post("search", query="benchmark").json()
+    assert updated["items"][0]["category"] == ""
+    undo = post("preview", undo=applied["operation"], revision=updated["revision"]).json()
+    assert post("apply", operation=undo["operation"]).status_code == 200
+    assert router.search("benchmark")["items"][0]["category"] == item["category"]
+
+
 def test_cli_browser_mcp_race_and_recovery(router, post, capsys):
     import asyncio
 

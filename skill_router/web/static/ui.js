@@ -24,6 +24,7 @@ export const labels = {
   ollama_unverified: "無法確認為本機推論", invalid_config: "模型設定無效",
   invalid_model_spec: "模型規格不符", model_mismatch: "模型不符", negated_or_read_only: "不符合任務限制",
   bm25: "BM25 關鍵字命中", semantic: "語意相符", explicit: "明確指定",
+  repair_not_requested: "未要求修復網站",
 };
 export const label = v => Object.hasOwn(labels, v) ? labels[v] : String(v ?? "—");
 export const category = s => s ? s.split("/").join(" › ") : "未分類";
@@ -144,7 +145,8 @@ function renderDiff(batch) {
       change.name ? el("small", "muted", title) : null);
     for (const key of Object.keys(change.after)) {
       const field = fields[key] || key;
-      const oldValue = summary(change.before[key]), newValue = summary(change.after[key]);
+      const format = key === "category" ? category : summary;
+      const oldValue = format(change.before[key]), newValue = format(change.after[key]);
       node.append(el("div", "comparison", el("strong", null, field),
         el("div", "prior", oldValue), icon("forward"), el("div", "next", newValue)));
     }

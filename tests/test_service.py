@@ -71,6 +71,38 @@ def test_context_and_policy_recheck(router):
         router.read_skill(*args, manual=True)
 
 
+def test_clear_category_keeps_tags_and_survives_rescan(router, capsys):
+    item = router.search("benchmark")["items"][0]
+    args = ["--db", str(router.database), "--project", str(router.project)]
+    assert main(["review", "edit", item["id"], "--clear-category", *args]) == 0
+    plan = json.loads(capsys.readouterr().out)
+    assert plan["changes"][0]["after"]["category"] == ""
+    assert router.search("benchmark")["items"][0]["category"] == item["category"]
+    router.apply(plan["operation"])
+    router.scan(only_custom=True, rebuild=True, reevaluate=True)
+    cleared = router.search("benchmark")["items"][0]
+    assert cleared["category"] == "" and cleared["tags"] == item["tags"]
+    assert router.search(category="Development/Testing")["total"] == 0
+    undo = router.preview([], undo=plan["operation"])
+    router.apply(undo["operation"])
+    assert router.search("benchmark")["items"][0]["category"] == item["category"]
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"clear_category": 1},
+        {"clear_category": False},
+        {"clear_category": True, "category": "x"},
+        {"category": ""},
+    ],
+)
+def test_clear_category_requires_an_explicit_edit(router, fields):
+    item = router.search("benchmark")["items"][0]
+    with pytest.raises(ValueError):
+        router.preview([{"action": "edit", "id": item["id"], **fields}])
+
+
 def test_command_round_trip(tmp_path, capsys):
     root = tmp_path / "source"
     skill(root, "qa-only", "Website checks")

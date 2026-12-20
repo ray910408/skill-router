@@ -58,11 +58,12 @@ Each operation takes effect once. If you lose a response, check `python -m skill
 | --- | --- |
 | Accept one or more suggestions | `skill-router review accept ID1 ID2` |
 | Set a category and adjust tags | `skill-router review edit ID --set-category Development/Testing --add browser --remove api` |
+| Keep a skill uncategorized | `skill-router review edit ID --clear-category` |
 | Skip a suggestion | `skill-router review skip ID` |
 | Mix actions in a JSON array | `skill-router review preview '@batch.json'` |
 | Reverse an applied batch | `skill-router review undo OP` |
 
-Check the preview and run `skill-router review apply OP` with the operation ID it returns. An undo preview has its own ID. A later edit to the same field can block an undo. If the catalog or another revision changes before you apply a preview, reload the current state and preview again.
+Check the preview and run `skill-router review apply OP` with the operation ID it returns. Clearing a category leaves tags and aliases in place and survives a rebuild. A later suggestion may reopen the review. An undo preview has its own ID. A later edit to the same field can block an undo. If the catalog or another revision changes before you apply a preview, reload the current state and preview again.
 
 ## Select sources and scope
 

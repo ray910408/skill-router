@@ -75,27 +75,16 @@ def measure_policy(workspace: Path, rows: list[dict], policy: str) -> dict:
     unclassified = sum(not item["category"] and not item["pending"] for item in initial.values())
     wrong = sum(initial[name]["category"] != expected[name] for name in assigned)
     needed = [name for name, item in initial.items() if item["category"] != expected[name]]
-    corrected = [name for name in needed if expected[name]]
-    unavailable = 0
-    clears = [name for name in needed if not expected[name]]
-    for names, clearing in ((corrected, False), (clears, True)):
-        if not names:
-            continue
-        try:
-            preview = router.preview(
-                [
-                    {"action": "edit", "id": initial[name]["id"], "category": expected[name]}
-                    for name in names
-                ]
-            )
-        except ValueError as exc:
-            if not clearing or str(exc) != "invalid category":
-                raise
-            unavailable = len(names)
-        else:
-            router.apply(preview["operation"])
-            if clearing:
-                corrected.extend(names)
+    corrected = []
+    if needed:
+        changes = []
+        for name in needed:
+            label = expected[name]
+            edit = {"category": label} if label else {"clear_category": True}
+            changes.append({"action": "edit", "id": initial[name]["id"], **edit})
+        preview = router.preview(changes)
+        router.apply(preview["operation"])
+        corrected = needed
     after_edit = snapshot(router, expected)
     if any(
         after_edit[name]["category"] != expected[name] or after_edit[name]["pending"]
@@ -121,7 +110,7 @@ def measure_policy(workspace: Path, rows: list[dict], policy: str) -> dict:
         "wrong_automatic_rate": rate(wrong, len(assigned)),
         "corrections_needed": len(needed),
         "corrections_applied": len(corrected),
-        "unavailable_clear_edits": unavailable,
+        "cleared_categories": sum(not expected[name] for name in corrected),
         "corrections_persisted": sum(
             rebuilt[name]["category"] == expected[name] for name in corrected
         ),

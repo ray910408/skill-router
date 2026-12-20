@@ -45,6 +45,7 @@ _CHANGE = {
                 "action": {"const": "edit"},
                 "id": _ID,
                 "category": _TEXT,
+                "clear_category": {"const": True},
                 "add": _TAGS,
                 "remove": _TAGS,
             },

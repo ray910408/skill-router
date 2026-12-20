@@ -17,16 +17,26 @@ function editor(item, initial) {
   field.maxLength = 256;
   field.value = initial.category || item.category;
   field.placeholder = "例如 Documents/PDF";
+  const clear = el("input");
+  clear.type = "checkbox";
+  clear.addEventListener("change", () => { field.disabled = clear.checked; });
   const tagInput = el("input");
   tagInput.value = initial.tags.join(", ");
   tagInput.placeholder = "使用逗號分隔多個標籤";
+  let tagsEdited = false;
+  tagInput.addEventListener("input", () => { tagsEdited = true; });
+  clear.addEventListener("change", () => {
+    if (!tagsEdited) tagInput.value = (clear.checked ? item.tags : initial.tags).join(", ");
+  });
   const form = el("div", "edit-fields",
-    el("label", null, "主分類", field), el("label", null, "標籤", tagInput));
+    el("div", "stack compact", el("label", null, "主分類", field),
+      el("label", "check", clear, "設為未分類")), el("label", null, "標籤", tagInput));
   function change() {
     const next = tags(tagInput.value);
     const add = next.filter(tag => !item.tags.includes(tag));
     const remove = item.tags.filter(tag => !next.includes(tag));
     const value = field.value.trim();
+    if (clear.checked) return { id: item.id, action: "edit", clear_category: true, add, remove };
     if (!value && !add.length && !remove.length) {
       field.focus();
       throw new Error("請填寫主分類或修改標籤。");

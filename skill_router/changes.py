@@ -38,14 +38,20 @@ def _edit(old: dict, change: dict) -> dict:
         result["automatic"] = old["proposal"]
         result.pop("category", None)
     elif action == "edit":
-        if "category" in change:
+        if "clear_category" in change:
+            if change["clear_category"] is not True or "category" in change:
+                raise ValueError("use clear_category=true or a category")
+            # Absence inherits the automatic suggestion. A deliberate blank
+            # records a durable choice to keep the primary category unset.
+            result["category"] = ""
+        elif "category" in change:
             if not text(change["category"]):
                 raise ValueError("invalid category")
             result["category"] = change["category"]
         add, remove = change.get("add", []), change.get("remove", [])
         if not strings(add) or not strings(remove) or set(add) & set(remove):
             raise ValueError("invalid tag change")
-        if not (add or remove or "category" in change):
+        if not (add or remove or "category" in change or "clear_category" in change):
             raise ValueError("empty edit")
         if add or remove:
             result["add"] = sorted((set(old.get("add", [])) | set(add)) - set(remove))
