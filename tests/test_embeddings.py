@@ -178,6 +178,36 @@ def test_cache_is_content_and_space_specific_and_does_not_store_text(ollama, tmp
     assert other["cache_hits"] == 0 and other["space"] != cold["space"]
 
 
+def test_steps_share_one_worker_call_and_one_cache_read(ollama, tmp_path, monkeypatch):
+    db = tmp_path / "vectors.sqlite"
+    prompts = ["whole private request", "step a", "step b"]
+    calls = []
+    original = emb._worker.call
+
+    def invoke(data, timeout):
+        calls.append(timeout)
+        return original(data, timeout)
+
+    monkeypatch.setattr(emb._worker, "call", invoke)
+    rows, status = emb.semantic_search_many(prompts, DOCS, ollama.config, db)
+    assert len(calls) == 1 and status["cache_hits"] == 0
+    assert [row[0][0] for row in rows] == ["a", "a", "b"]
+    assert ollama.inputs == [*prompts, *DOCS.values()]
+    assert ollama.calls.count("/api/embed") == 2
+    assert not any(p.encode() in db.read_bytes() for p in prompts)
+    ollama.inputs.clear()
+    repeat, warm = emb.semantic_search_many(prompts, DOCS, ollama.config, db)
+    assert repeat == rows and warm["cache_hits"] == len(DOCS)
+    assert ollama.inputs == prompts
+
+
+@pytest.mark.parametrize("queries", [[], ["ok", ""], ["q"] * 10, ["x" * 65536, "y"], "q", [None]])
+def test_invalid_step_batch_never_starts_worker(queries, tmp_path, monkeypatch):
+    monkeypatch.setattr(emb._worker, "call", lambda *args: pytest.fail("unexpected worker"))
+    rows, info = emb.semantic_search_many(queries, DOCS, {"model": "minilm"}, tmp_path / "cache")
+    assert not rows and info["fallback"] == "invalid_input"
+
+
 @pytest.mark.parametrize("bad", [[1], [math.nan, 0], [True, 0.5], [0, 0]])
 def test_invalid_embedding_returns_no_partial_result(ollama, tmp_path, bad):
     ollama.bad = bad
@@ -254,6 +284,11 @@ def test_real_models_are_isolated_and_custom_onnx_uses_explicit_metadata(tmp_pat
         spaces.append(cold["space"])
         _, warm = emb.semantic_search("壓測", docs, {**config, "model": model}, db)
         assert warm["space"] == cold["space"] and warm["cache_hits"] == 2
+        batched, info = emb.semantic_search_many(
+            ["匯出 PDF", "Test and fix websites"], docs, {**config, "model": model}, db
+        )
+        assert batched[0] == rows and batched[1][0][0] == "qa"
+        assert info["cache_hits"] == 2 and info["space"] == cold["space"]
 
     root = Path(emb._options("minilm", config)["model_dir"])
     for file in ("tokenizer.json", "model.onnx"):

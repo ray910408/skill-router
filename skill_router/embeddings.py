@@ -278,19 +278,26 @@ def _vector(values, spec: dict) -> tuple[float, ...]:
     return tuple(values)
 
 
-def _rank(encoder, query: str, documents: dict[str, str], cache: Path, status: dict) -> list:
-    target = _vector(encoder.encode([query], query=True)[0], encoder.spec)
+def _rank(
+    encoder, query: str | list[str], documents: dict[str, str], cache: Path, status: dict
+) -> list:
+    batch_query = isinstance(query, list)
+    queries = query if batch_query else [query]
+    targets = [_vector(row, encoder.spec) for row in encoder.encode(queries, query=True)]
+    if len(targets) != len(queries):
+        raise _Unavailable("invalid_output")
+    dimension = len(targets[0])
     space = encoder.space
     status.update(
         space=space,
         name=encoder.spec["name"],
         revision=encoder.spec["revision"],
-        dimension=len(target),
+        dimension=dimension,
         **encoder.runtime,
     )
     keys = {key: _hash(text) for key, text in documents.items()}
     unique = {keys[key]: text for key, text in documents.items()}
-    packed = struct.Struct(f"<{len(target)}d")
+    packed = struct.Struct(f"<{dimension}d")
     vectors = {}
     cache.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(cache, timeout=0.25)) as db:
@@ -334,16 +341,22 @@ def _rank(encoder, query: str, documents: dict[str, str], cache: Path, status: d
             if missing:
                 publish(missing)
 
-    target_norm = math.hypot(*target)
-    scores = {}
-    for key, vector in vectors.items():
-        score = math.sumprod(target, vector) / target_norm / math.hypot(*vector)
-        if not math.isfinite(score):
-            raise _Unavailable("invalid_output")
-        scores[key] = min(1.0, max(-1.0, score))
-    return sorted(
-        ((key, scores[digest]) for key, digest in keys.items()), key=lambda x: (-x[1], x[0])
-    )
+    norms = {key: math.hypot(*v) for key, v in vectors.items()}
+    rankings = []
+    for target in targets:
+        target_norm = math.hypot(*target)
+        scores = {}
+        for key, vector in vectors.items():
+            score = math.sumprod(target, vector) / target_norm / norms[key]
+            if not math.isfinite(score):
+                raise _Unavailable("invalid_output")
+            scores[key] = min(1.0, max(-1.0, score))
+        rankings.append(
+            sorted(
+                ((key, scores[digest]) for key, digest in keys.items()), key=lambda x: (-x[1], x[0])
+            )
+        )
+    return rankings if batch_query else rankings[0]
 
 
 def _status(model: str, reason: str | None = None) -> dict:
@@ -488,6 +501,27 @@ def semantic_search(
     query: str, documents: dict[str, str], config: dict, cache: Path
 ) -> tuple[list[tuple[str, float]], dict]:
     """Rank every eligible document by cosine. Empty results let the caller use lexical search."""
+    if not isinstance(query, str):
+        return [], _status(
+            config.get("model", "minilm") if isinstance(config, dict) else "unknown",
+            "invalid_input",
+        )
+    return _search(query, documents, config, cache)
+
+
+def semantic_search_many(
+    queries: list[str], documents: dict[str, str], config: dict, cache: Path
+) -> tuple[list[list[tuple[str, float]]], dict]:
+    """Rank the whole task and up to eight steps under one worker deadline."""
+    if not isinstance(queries, list) or not 1 <= len(queries) <= 9:
+        return [], _status(
+            config.get("model", "minilm") if isinstance(config, dict) else "unknown",
+            "invalid_input",
+        )
+    return _search(queries, documents, config, cache)
+
+
+def _search(query, documents, config, cache):
     if not isinstance(config, dict):
         return [], _status("unknown", "invalid_config")
     model = config.get("model", "minilm")
@@ -495,10 +529,10 @@ def semantic_search(
         return [], _status(model)
     if model not in ("minilm", "e5", "onnx", "ollama"):
         return [], _status("unknown", "invalid_config")
+    queries = query if isinstance(query, list) else [query]
     if (
-        not isinstance(query, str)
-        or not query.strip()
-        or len(query) > 65536
+        any(not isinstance(q, str) or not q.strip() for q in queries)
+        or sum(map(len, queries)) > 65536
         or not isinstance(documents, dict)
         or any(
             not isinstance(k, str)
@@ -519,6 +553,8 @@ def semantic_search(
             raise _Unavailable("invalid_config")
         data = json.dumps([query, documents, options, path], ensure_ascii=False).encode()
         rows, status = _worker.call(data, options["timeout"])
+        if isinstance(query, list):
+            return [[(key, score) for key, score in ranking] for ranking in rows], status
         return [(key, score) for key, score in rows], status
     except _Unavailable as exc:
         return [], _status(model, str(exc))
