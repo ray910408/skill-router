@@ -99,6 +99,14 @@ def r(tmp_path):
         ("What is PDF? Then run a benchmark.", ["benchmark"]),
         ("不要跑壓測，改成 PDF", ["pdf"]),
         ("先別做 PDF。接著測試網站，列出問題", ["qa-only"]),
+        ("PDF 也不用做了，直接回短訊息", []),
+        ("這份 PDF 我會自己做。只跑一次壓測。", ["benchmark"]),
+        ("請在表單裡送一筆測試，PDF 的事已取消", []),
+        ("Skip the training and the benchmark for now", []),
+        ("Skip the letter and create a PDF instead", ["pdf"]),
+        ("The benchmark was cancelled. Just confirm.", []),
+        ("The letter and the PDF have been canceled.", []),
+        ("Record a benchmark. The PDF is no longer needed.", ["benchmark"]),
         ("$qa-only and benchmark, no PDF", ["qa-only", "benchmark"]),
         ("Press $benchmark then $pdf", ["benchmark", "pdf"]),
         ("幫我解釋「壓測」這個詞，不用執行", []),
@@ -166,6 +174,33 @@ def test_unrelated_addition_retains_repair_but_revocation_removes_it(r):
     assert [s["name"] for s in amended["steps"]] == ["qa", "pdf"]
     revoked = r.route("No changes, report only", previous=amended["plan_id"])
     assert revoked["removed"] == [initial["steps"][0]["id"]]
+
+
+def test_cancel_by_suffix_removes_an_earlier_mention_and_suppresses_remote(r, monkeypatch):
+    old = r.route("benchmark and PDF")
+    r.allow_external = True
+
+    def inspect(router, query, config, items, result, pool):
+        assert not any(step["name"] == "pdf" for step in pool)
+
+    monkeypatch.setattr("skill_router.external.review", inspect)
+    plan = r.route("那份 PDF 的內容不用動，PDF 我自己來", previous=old["plan_id"], mode="jev")
+    assert [step["name"] for step in plan["steps"]] == ["benchmark"]
+    assert plan["removed"] == [old["steps"][1]["id"]]
+
+
+@pytest.mark.parametrize("query", ["全部取消", "請取消剩下的步驟。", "Cancel all remaining steps!"])
+def test_cancel_all_stops_reads_without_another_model_call(r, query, monkeypatch):
+    previous = r.route("test the website and fix it, then export a PDF")
+    r.allow_external = True
+    monkeypatch.setattr(
+        "skill_router.external.review", lambda *args: pytest.fail("unexpected call")
+    )
+    new = r.route(query, previous=previous["plan_id"], mode="jev")
+    assert new["kind"] == "none" and not new["requests"]
+    assert new["removed"] == [s["id"] for s in previous["steps"]]
+    with pytest.raises(Conflict):
+        r.route(plan_id=previous["plan_id"])
 
 
 def test_missing_actions_are_ranked_together_without_repeating_steps(r, monkeypatch):

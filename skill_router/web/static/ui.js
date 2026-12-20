@@ -26,6 +26,7 @@ export const labels = {
   bm25: "BM25 關鍵字命中", semantic: "語意相符", explicit: "明確指定",
   repair_not_requested: "未要求修復網站",
   context: "動作與對象相符",
+  cancelled: "已取消任務",
 };
 export const label = v => Object.hasOwn(labels, v) ? labels[v] : String(v ?? "—");
 export const category = s => s ? s.split("/").join(" › ") : "未分類";

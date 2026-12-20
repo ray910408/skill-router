@@ -163,8 +163,8 @@ _CONTEXT = {
 
 NEGATIVE = re.compile(
     r"(?:不用|不必|無需|不要|不需要|(?<![特識區差個辨])別|免了|取消|略過|跳過|不做|不查|"
-    r"不產生|不輸出|不做成|排除|"
-    r"\b(?:no|not|never|omit|skip|cancel|exclude|excluding|without|don't|do not)\b)"
+    r"不產生|不輸出|不做成|排除|不再|我(?:會|要|先)?自己(?:做|來|處理|負責)|"
+    r"\b(?:no|not|never|omit|skip|cancel(?:led|ed)?|exclude|excluding|without|don't|do not)\b)"
 )
 _BOUNDARY = re.compile(
     r"[,。.;!?\n、]|接著|然後|再來|最後|之後|接下來|\b(?:then|next|finally|and|but)\b"
@@ -197,6 +197,24 @@ _INPUT = re.compile(
     r"(?:保留(?:原有|原本|現有)?|已(?:有|經)?(?:清理|整理|處理)好的?|"
     r"\b(?:leave the existing|already cleaned|already processed))\s*$"
 )
+_DECLINED = re.compile(
+    r"^\s*[\x60”」]?\s*(?:的(?:部分|事|工作))?(?:也|就|都)?(?:先|暫時|已經|已)?"
+    r"(?:不用|免了|取消|不必|不需要|不做|略過|跳過|我(?:先|會|要)?自己(?:做|來|處理|負責)|"
+    r"(?:(?:has|have) been|is|are|was|were)\s+(?:cancell?ed|dropped|skipped|no longer (?:needed|required))\b)"
+)
+_LIST_END = re.compile(
+    r"^\s*(?:and|or)\s+(?:(?:the|a|an)\s+)?[^,.;!?]{1,32}\s+(?:(?:has|have) been|are|were)"
+    r"\s+(?:cancell?ed|dropped|skipped|no longer (?:needed|required))\b"
+)
+_NEGATED_LIST = re.compile(
+    r"\b(?:no|skip|omit|cancel|exclude|without|do not|don't)\b[^,.!?;]{1,55}"
+    r"\b(?:and|or)\s+(?:(?:the|a|an)\s+)?$"
+)
+_CANCEL_ALL = re.compile(
+    r"(?:請|麻煩)?(?:全部取消|都不用了|不用做了|取消(?:全部|整個任務|所有步驟|剩下的步驟))"
+    r"|(?:please )?(?:cancel|stop|drop|skip) (?:everything|all|all (?:remaining )?steps|"
+    r"(?:the )?(?:(?:whole|entire) )?(?:plan|task))"
+)
 
 
 def unresolved_steps(query: str, positions: list[int]) -> list[tuple[int, str]]:
@@ -222,27 +240,34 @@ def unresolved_steps(query: str, positions: list[int]) -> list[tuple[int, str]]:
     return pending
 
 
-def _position(query: str, key: str) -> int | None:
+def _positions(query: str, key: str):
     if not key or key not in query:
-        return None
+        return
     left = r"(?<![a-z0-9_-])" if key[0].isascii() and key[0].isalnum() else ""
     right = r"(?![a-z0-9_-])" if key[-1].isascii() and key[-1].isalnum() else ""
-    match = re.search(left + re.escape(key) + right, query)
-    return match.start() if match else None
+    for match in re.finditer(left + re.escape(key) + right, query):
+        yield match.start()
 
 
 def _negative(query: str, position: int, phrase: str) -> bool:
-    prefix = _BOUNDARY.split(query[:position])[-1]
-    suffix = _BOUNDARY.split(query[position + len(phrase) :])[0]
+    before = query[max(0, position - 96) : position]
+    prefix = _BOUNDARY.split(before)[-1]
+    end = position + len(phrase)
+    after = query[end : end + 96]
+    suffix = _BOUNDARY.split(after, maxsplit=1)[0]
     return bool(
         NEGATIVE.search(prefix[-28:])
         or _INPUT.search(prefix)
-        or re.match(r"\s*(?:先)?(?:不用|免了|取消|不必|就好不用做)", suffix)
+        or _DECLINED.match(suffix)
+        or _NEGATED_LIST.search(before)
+        or _LIST_END.match(after)
     )
 
 
 def signals(query: str, items: list[dict], explicit=None) -> tuple[dict, dict, bool]:
     """Keep exclusions out of lexical, vector and remote selection alike."""
+    if _CANCEL_ALL.fullmatch(query.rstrip(" 。.!")):
+        return {}, {item["id"]: "cancelled" for item in items}, True
     read_only = any(term in query for term in READ_ONLY)
     if _EXPLAIN.search(query) and not explicit:
         # A follow-up action can share a prompt with a definition question.
@@ -291,14 +316,12 @@ def signals(query: str, items: list[dict], explicit=None) -> tuple[dict, dict, b
             else:
                 hits.append((match.start(), -len(match[0]), "context"))
         for phrase in phrases:
-            pos = _position(query, phrase)
-            if pos is None:
-                continue
-            if _negative(query, pos, phrase):
-                blocked[key] = "negated_or_read_only"
-                continue
-            is_name = phrase == short or phrase == name
-            hits.append((pos, -len(phrase), "name" if is_name else "alias"))
+            for pos in _positions(query, phrase):
+                if _negative(query, pos, phrase):
+                    blocked[key] = "negated_or_read_only"
+                    break
+                is_name = phrase == short or phrase == name
+                hits.append((pos, -len(phrase), "name" if is_name else "alias"))
         if hits and key not in blocked:
             evidence[key] = min(hits)
     return evidence, blocked, False
