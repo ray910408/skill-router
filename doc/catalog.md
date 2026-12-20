@@ -94,6 +94,8 @@ Check the scan's `classification` summary for counts and the fallback reason. Mi
 
 Set `classification` back to `rules` and rescan to stop making semantic suggestions. This does not switch off embedding search for tasks.
 
+The classifier distinguishes common exclusions in English and Traditional Chinese from positive descriptions. For example, “Save a meeting summary. PDF export is handled separately.” cannot assign a PDF category from the second sentence. When the only matching topic is excluded, the proposal reason is `excluded` and the scan skips semantic inference for that skill. The original description stays searchable. Review ambiguous wording manually.
+
 ## Select sources and scope
 
 - **Default scan.** `skill-router scan` reads the current project's and user's Codex, Claude Code, Cursor, and shared `.agents` directories, plus configured custom sources. Each scan replaces the complete snapshot for that project. Missing or unreadable skills drop out of routing. Check `diagnostics` for problems. The router stores manual decisions separately.

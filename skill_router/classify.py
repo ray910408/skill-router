@@ -236,17 +236,57 @@ def contains(text: str, phrase: str) -> bool:
     return bool(re.search(left + re.escape(phrase) + right, text))
 
 
+# Keep exclusions in the searchable description, but out of the evidence for a
+# category. The same category can occur in both positive and negative clauses.
+_CLAUSE = re.compile(r"[,.;:!?。]|\b(?:but|instead)\b|但是|而是|但(?=會|可|能|提供|支援|要)")
+_EXCLUDE = re.compile(
+    r"\b(?:not(?! only\b)|never|without|except|excluding|excludes|doesn't|don't|no|rather than)\b|"
+    r"不(?:用|要|必|會|需|做|含|直接|負責|支援|提供|產生|處理|更動|修改|編輯|執行|使用|建立|撰寫|生成|進行|包括)|"
+    r"無需|排除|避免|禁止|而非"
+)
+_DEFERRED = re.compile(
+    r"(?:另行|另外|交由其他人|由別人)(?:處理|負責|製作|完成)|"
+    r"\b(?:handled separately|out of scope|handled by (?:others|another))\b"
+)
+_PHYSICAL_ACCESS = re.compile(
+    r"無障礙(?:入口(?!網站)|出入口|停車|車位|坡道|通道|電梯|廁所|座位)|"
+    r"\b(?:wheelchair|building|venue) accessibility\b"
+)
+
+
+def _purpose(text: str) -> tuple[str, str]:
+    included, excluded = [], []
+    for clause in _CLAUSE.split(text):
+        if _DEFERRED.search(clause):
+            excluded.append(clause)
+            continue
+        if match := _EXCLUDE.search(clause):
+            excluded.append(clause[match.start() :])
+            clause = clause[: match.start()]
+        for match in _PHYSICAL_ACCESS.finditer(clause):
+            excluded.append(match[0])
+        clause = _PHYSICAL_ACCESS.sub(" ", clause)
+        included.append(clause)
+    return ". ".join(included), ". ".join(excluded)
+
+
 def suggest(name: str, description: str) -> dict:
     short = normalize(name).split(":")[-1]
-    text = normalize(description)
+    text, exclusions = _purpose(normalize(description))
     ranked = []
+    denied = False
     for topic in TOPICS:
         exact = short in topic.names
         matches = [phrase for phrase in topic.phrases if contains(text, phrase)]
+        if not matches and exclusions and any(contains(exclusions, p) for p in topic.phrases):
+            denied = True
+            continue
         if exact or matches:
             ranked.append((exact, len(matches), topic, matches))
     if not ranked:
-        return {"category": "", "tags": [], "aliases": [], "reason": "no_rule", "high": False}
+        # Avoid having a model infer the excluded purpose from the same description.
+        reason = "excluded" if denied else "no_rule"
+        return {"category": "", "tags": [], "aliases": [], "reason": reason, "high": False}
     ranked.sort(key=lambda item: item[:2], reverse=True)
     exact, _, top, matches = ranked[0]
     # Exact, curated name rules only. Statistical suggestions require separate calibration.

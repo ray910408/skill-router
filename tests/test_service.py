@@ -184,6 +184,16 @@ def test_no_semantic_inference_when_model_is_disabled(router, monkeypatch):
         set_values(router, classification="external")
 
 
+def test_deferred_task_is_searchable_but_does_not_become_a_category(router, semantic_scan):
+    calls, _, _ = semantic_scan
+    skill(router.project / "技能 目錄", "report", "Keep a log. PDF reports are handled separately.")
+    set_values(router, classification="semantic", policies={"custom:demo": "auto"})
+    router.scan(only_custom=True, reevaluate=True)
+    assert list(calls[0].values()) == ["other: Test odd phrases"]
+    item = router.search("PDF")["items"][0]
+    assert not item["category"] and item["proposal"]["reason"] == "excluded"
+
+
 def test_context_and_policy_recheck(router):
     item = router.search("benchmark")["items"][0]
     args = item["id"], item["fingerprint"]

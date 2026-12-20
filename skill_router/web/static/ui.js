@@ -17,6 +17,7 @@ export const labels = {
   manual: "人工審核", disabled: "已停用", incompatible: "不相容", not_manual: "限模型呼叫",
   not_automatic: "不可自動呼叫", missing_tools: "缺少工具", name: "名稱符合",
   description: "描述符合", conflict: "多個分類符合", no_rule: "尚無符合的分類",
+  excluded: "描述中的分類已排除",
   none: "不使用技能", direct: "直接使用", staged: "分階段載入", global: "全域",
   project: "專案", "global:skill": "全域個別技能", "project:skill": "專案個別技能",
   default: "內建預設", lexical: "關鍵字搜尋", alias: "別名符合", exact: "精確符合",
