@@ -283,7 +283,9 @@ def local(query, items, config, overrides, lexical, quality, agent, cache, *, ex
     lex_rank = {
         k: rank
         for rank, k in enumerate(
-            sorted((k for k in documents if k in lexical), key=lambda k: (-lexical[k], k))
+            sorted(
+                (k for k in documents if k in lexical), key=lambda k: (-lexical[k], documents[k], k)
+            )
         )
     }
 
@@ -294,7 +296,14 @@ def local(query, items, config, overrides, lexical, quality, agent, cache, *, ex
         )
 
     ranked = sorted(
-        selected, key=lambda row: (row[0]["id"] not in evidence, -score(row[0]["id"]), row[0]["id"])
+        selected,
+        key=lambda row: (
+            row[0]["id"] not in evidence,
+            -score(row[0]["id"]),
+            row[0]["name"],
+            row[0]["source"],
+            row[0]["path"],
+        ),
     )
     result["candidates"] = [
         i["id"]

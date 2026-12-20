@@ -53,6 +53,19 @@ def arguments(argv):
     options(dashboard)
     dashboard.add_argument("--port", type=int, default=8765, help="0 picks a free local port")
     scan = commands.add_parser("scan", help="replace one project snapshot")
+    bench = commands.add_parser("benchmark", help="score the built-in synthetic cases offline")
+    options(bench)
+    bench.add_argument("--dataset", choices=("tuning", "evaluation"), default="evaluation")
+    bench.add_argument(
+        "--models",
+        nargs="+",
+        choices=("off", "minilm", "e5", "onnx", "ollama"),
+        default=["off", "minilm", "e5"],
+    )
+    bench.add_argument("--timeout", type=float, default=20)
+    bench.add_argument("--token-table", type=Path)
+    bench.add_argument("--model-dir", type=Path, help="custom ONNX directory")
+    bench.add_argument("--ollama-model")
     options(scan)
     scan.add_argument(
         "--native-codex", action="store_true", help="explicitly query live app-server inventory"
@@ -135,6 +148,19 @@ def command(args):
         external_mode=getattr(args, "mode", None),
         external_privacy=getattr(args, "privacy", None),
     )
+    if args.command == "benchmark":
+        from .benchmark import evaluate
+
+        return evaluate(
+            router.database,
+            agent=router.agent,
+            dataset=args.dataset,
+            models=args.models,
+            token_table=args.token_table,
+            timeout=args.timeout,
+            model_dir=args.model_dir,
+            ollama_model=args.ollama_model,
+        )
     if args.command == "dashboard":
         if not 0 <= args.port <= 65535:
             raise ValueError("invalid port")

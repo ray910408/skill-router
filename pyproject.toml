@@ -12,6 +12,7 @@ license = "MIT"
 dependencies = ["PyYAML>=6,<7"]
 
 [project.optional-dependencies]
+benchmark = ["tiktoken==0.13.0"]
 jev = ["typesafe-sdk==0.7.6", "httpx2>=2,<3"]
 dashboard = ["fastapi>=0.115,<1", "jinja2>=3.1,<4", "uvicorn>=0.34,<1"]
 mcp = ["mcp>=1.28,<2", "jsonschema>=4,<5", "anyio>=4,<5"]
@@ -25,7 +26,7 @@ skill-router = "skill_router.cli:main"
 include = ["skill_router*"]
 
 [tool.setuptools.package-data]
-skill_router = ["web/static/*.css", "web/static/*.js", "web/templates/*.html"]
+skill_router = ["web/static/*.css", "web/static/*.js", "web/templates/*.html", "data/*.json"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

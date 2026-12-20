@@ -1,0 +1,1123 @@
+[
+  {
+    "id": "E001",
+    "query": "幫我把 Good morning 換成自然的繁體中文問候語。",
+    "required": [],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "none"
+  },
+  {
+    "id": "E002",
+    "query": "先清掉這份 CSV 的重複列並另存乾淨版本，再用它做一份含公式的 Excel 工作簿。",
+    "required": [
+      "csv-cleanup",
+      "spreadsheets"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "E003",
+    "query": "Add a pivot table and an editable sales trend chart to the attached XLSX workbook.",
+    "required": [
+      "spreadsheets"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E004",
+    "query": "只想知道 CSV 跟 Excel 活頁簿的差別，先不要讀檔或轉檔。",
+    "required": [],
+    "forbidden": [
+      "csv-cleanup",
+      "spreadsheets"
+    ],
+    "language": "mixed",
+    "kind": "negative"
+  },
+  {
+    "id": "E005",
+    "query": "Walk through the demo photo gallery in a browser and document any broken controls. Leave the project untouched.",
+    "required": [
+      "qa-only"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E006",
+    "query": "Apply consistent heading styles and numbered clauses to the attached Word contract while retaining its tracked changes.",
+    "required": [
+      "documents"
+    ],
+    "forbidden": [
+      "pdf"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E007",
+    "query": "我只是看到文件中的 $benchmark 這個名字，別呼叫它。請把這個字母串改成全大寫。",
+    "required": [],
+    "forbidden": [
+      "benchmark"
+    ],
+    "language": "mixed",
+    "kind": "negative"
+  },
+  {
+    "id": "E008",
+    "query": "先針對報名網頁做無障礙稽核，再把缺失和改善建議整理成一份投影片。",
+    "required": [
+      "accessibility-audit",
+      "presentations"
+    ],
+    "forbidden": [
+      "qa-only",
+      "qa"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "E009",
+    "query": "先標準化原始 CSV 的日期再另存，接著產出 Excel 樞紐分析表，最後把分析圖表放進 PowerPoint。",
+    "required": [
+      "csv-cleanup",
+      "spreadsheets",
+      "presentations"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "E010",
+    "query": "這次不查當機原因，只幫我把「程式沒有回應」這句話改成更禮貌的通知。",
+    "required": [],
+    "forbidden": [
+      "diagnosing-bugs"
+    ],
+    "language": "zh-TW",
+    "kind": "negative"
+  },
+  {
+    "id": "E011",
+    "query": "先把研討會的錄音轉成逐字稿，再依逐字稿寫會議紀錄，最後將行動項目做成有期限欄位的試算表。",
+    "required": [
+      "audio-transcription",
+      "meeting-minutes",
+      "spreadsheets"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "E012",
+    "query": "先從 error log 找到離線轉檔程式出錯的根因，再把能重現它的情境寫成 unit test。",
+    "required": [
+      "diagnosing-bugs",
+      "unit-tests"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "E013",
+    "query": "這份逗號分隔的名冊有人重複出現，照編號去重後仍用逗號分隔檔交付，編號前面的零要留著。",
+    "required": [
+      "csv-cleanup"
+    ],
+    "forbidden": [
+      "spreadsheets"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E014",
+    "query": "為訂單資料表新增可空的寄送日期欄位，寫出資料庫結構升級和還原的兩份腳本，先別套用。",
+    "required": [
+      "database-migrations"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E015",
+    "query": "將影片附的日文字幕翻成繁中，沿用現成字幕檔的每個起訖時間和編號。",
+    "required": [
+      "subtitle-translation"
+    ],
+    "forbidden": [
+      "audio-transcription"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E016",
+    "query": "把這份訂單狀態轉換規則畫成可編輯的 Mermaid 狀態圖，交付原始文字。",
+    "required": [
+      "mermaid-diagrams"
+    ],
+    "forbidden": [
+      "imagegen"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E017",
+    "query": "在測試機上跑一輪負載測試，接著把數據做成有趨勢圖的試算表。",
+    "required": [
+      "benchmark",
+      "spreadsheets"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "E018",
+    "query": "請以訪客身分在預約網站實際跑一次選時段到送出的流程，交一份可重現的問題清單，維持網站原狀。",
+    "required": [
+      "qa-only"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E019",
+    "query": "請說明逐字稿和會議紀錄用途有什麼不同，別幫我轉錄或整理任何檔案。",
+    "required": [],
+    "forbidden": [
+      "audio-transcription",
+      "meeting-minutes"
+    ],
+    "language": "zh-TW",
+    "kind": "negative"
+  },
+  {
+    "id": "E020",
+    "query": "把 hello world 這兩個字的順序對調，直接回文字。",
+    "required": [],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "none"
+  },
+  {
+    "id": "E021",
+    "query": "指定 $imagegen 產生一張藍色紙船的 PNG，透明背景。",
+    "required": [
+      "imagegen"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "explicit"
+  },
+  {
+    "id": "E022",
+    "query": "把錄音筆裡那段對談一字一句打出來，每隔一分鐘標時間，聽不清楚的地方留記號。",
+    "required": [
+      "audio-transcription"
+    ],
+    "forbidden": [
+      "meeting-minutes"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E023",
+    "query": "Write a short thank-you message for a friend who watered my plants.",
+    "required": [],
+    "forbidden": [],
+    "language": "en",
+    "kind": "none"
+  },
+  {
+    "id": "E024",
+    "query": "不用分析程式碼，也不用找原因。只要在測試環境量兩個版本各自的每秒處理量。",
+    "required": [
+      "benchmark"
+    ],
+    "forbidden": [
+      "code-review",
+      "diagnosing-bugs"
+    ],
+    "language": "zh-TW",
+    "kind": "contrast"
+  },
+  {
+    "id": "E025",
+    "query": "我只有豆腐跟雞蛋，想一個簡單的晚餐點子。",
+    "required": [],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "none"
+  },
+  {
+    "id": "E026",
+    "query": "First review the proposed patch for logic errors. Afterwards write automated unit tests for the edge cases you identified.",
+    "required": [
+      "code-review",
+      "unit-tests"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "E027",
+    "query": "先別轉 PDF，請把這份中文企劃案編成能繼續修訂的 Word 文件。",
+    "required": [
+      "documents"
+    ],
+    "forbidden": [
+      "pdf"
+    ],
+    "language": "mixed",
+    "kind": "contrast"
+  },
+  {
+    "id": "E028",
+    "query": "先把本機網站的按鈕逐個點過並修好失靈的地方，再做鍵盤無障礙稽核，然後把稽核結果編成可編輯的 Word 公文，最後另存一份 PDF。",
+    "required": [
+      "qa",
+      "accessibility-audit",
+      "documents",
+      "pdf"
+    ],
+    "forbidden": [
+      "qa-only"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "E029",
+    "query": "我只是想聽懂「每秒處理量」的意思，請用生活比喻解釋，不用真的測效能。",
+    "required": [],
+    "forbidden": [
+      "benchmark"
+    ],
+    "language": "zh-TW",
+    "kind": "negative"
+  },
+  {
+    "id": "E030",
+    "query": "用瀏覽器操作這個練習網站，哪個篩選按鈕沒反應就把它修好，最後再按一次確認。",
+    "required": [
+      "qa"
+    ],
+    "forbidden": [
+      "qa-only"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E031",
+    "query": "Transcribe the attached podcast recording verbatim and label its two speakers in chronological order.",
+    "required": [
+      "audio-transcription"
+    ],
+    "forbidden": [
+      "subtitle-translation"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E032",
+    "query": "不用翻字幕，也不要動檔案，只要算出三分半等於幾秒。",
+    "required": [],
+    "forbidden": [
+      "subtitle-translation"
+    ],
+    "language": "zh-TW",
+    "kind": "negative"
+  },
+  {
+    "id": "E033",
+    "query": "用一句話解釋為什麼傍晚的天空會偏紅。",
+    "required": [],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "none"
+  },
+  {
+    "id": "E034",
+    "query": "不要做 Excel 報表。幫我把原始 CSV 的收件日期統一成同一格式，再回存 CSV。",
+    "required": [
+      "csv-cleanup"
+    ],
+    "forbidden": [
+      "spreadsheets"
+    ],
+    "language": "mixed",
+    "kind": "contrast"
+  },
+  {
+    "id": "E035",
+    "query": "幫金額四捨五入的函式寫一組能自動跑的單元測試，把負數、零和臨界值都涵蓋進去。",
+    "required": [
+      "unit-tests"
+    ],
+    "forbidden": [
+      "diagnosing-bugs"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E036",
+    "query": "先別做 database migration，用一句話告訴我 rollback 的中文意思。",
+    "required": [],
+    "forbidden": [
+      "database-migrations"
+    ],
+    "language": "mixed",
+    "kind": "negative"
+  },
+  {
+    "id": "E037",
+    "query": "Do not make an illustration. Convert this login sequence into a Mermaid diagram I can edit as plain text.",
+    "required": [
+      "mermaid-diagrams"
+    ],
+    "forbidden": [
+      "imagegen"
+    ],
+    "language": "en",
+    "kind": "contrast"
+  },
+  {
+    "id": "E038",
+    "query": "I am learning vocabulary. Explain the phrase “code review” without inspecting any source files.",
+    "required": [],
+    "forbidden": [
+      "code-review"
+    ],
+    "language": "en",
+    "kind": "negative"
+  },
+  {
+    "id": "E039",
+    "query": "Create an editable DOCX handbook from this copy, then export a separate PDF version for printing.",
+    "required": [
+      "documents",
+      "pdf"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "E040",
+    "query": "Prepare forward and rollback SQL scripts to introduce an index on the reservations table in PostgreSQL.",
+    "required": [
+      "database-migrations"
+    ],
+    "forbidden": [
+      "api-design"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E041",
+    "query": "先依本次異動寫好可逆的 SQL migration 腳本，再用 Mermaid 畫出異動後的資料表關聯圖。",
+    "required": [
+      "database-migrations",
+      "mermaid-diagrams"
+    ],
+    "forbidden": [
+      "imagegen"
+    ],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "E042",
+    "query": "離線工具每次讀到第二筆資料就閃退，請根據這份呼叫堆疊重現問題並找出是哪個環節出錯。",
+    "required": [
+      "diagnosing-bugs"
+    ],
+    "forbidden": [
+      "code-review"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E043",
+    "query": "Inspect the demo website in read-only mode, then package the findings as a printable PDF.",
+    "required": [
+      "qa-only",
+      "pdf"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "E044",
+    "query": "Use $benchmark to compare the response latency of these two staging builds.",
+    "required": [
+      "benchmark"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "explicit"
+  },
+  {
+    "id": "E045",
+    "query": "Draft the changelog for the new build from the supplied list of shipped issues, with a separate breaking-changes section.",
+    "required": [
+      "release-notes"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E046",
+    "query": "Turn the attached board meeting notes into minutes with decisions, unresolved questions, owners and due dates.",
+    "required": [
+      "meeting-minutes"
+    ],
+    "forbidden": [
+      "audio-transcription"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E047",
+    "query": "Clean this tab-separated file by unifying the date column and returning a TSV with its original quoting intact.",
+    "required": [
+      "csv-cleanup"
+    ],
+    "forbidden": [
+      "spreadsheets"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E048",
+    "query": "Using the supplied product photo, remove its background and deliver a transparent PNG cutout.",
+    "required": [
+      "imagegen"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E049",
+    "query": "用 $qa-only 走訪這個 demo 網站的報名表，記下點擊結果。",
+    "required": [
+      "qa-only"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "mixed",
+    "kind": "explicit"
+  },
+  {
+    "id": "E050",
+    "query": "I need an editable base for our schema handbook. Represent the supplied table relationships in Mermaid ER notation.",
+    "required": [
+      "mermaid-diagrams"
+    ],
+    "forbidden": [
+      "database-migrations",
+      "imagegen"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E051",
+    "query": "I attached the merged items from last sprint. Put together a reader-friendly product update with $release-notes.",
+    "required": [
+      "release-notes"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "explicit"
+  },
+  {
+    "id": "E052",
+    "query": "請把這份 PDF 手冊的封面換成附件中的新封面，其他頁面原封不動。",
+    "required": [
+      "pdf"
+    ],
+    "forbidden": [
+      "documents"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E053",
+    "query": "First inspect the website in a browser without edits. Then benchmark its staging build and finally prepare slides covering both reports.",
+    "required": [
+      "qa-only",
+      "benchmark",
+      "presentations"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "E054",
+    "query": "Use $api-design to specify request and response schemas for a new playlist endpoint.",
+    "required": [
+      "api-design"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "explicit"
+  },
+  {
+    "id": "E055",
+    "query": "幫我讀這次合併請求的程式差異，找出可能讓舊版失效的地方，標出檔案和行號就好。",
+    "required": [
+      "code-review"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E056",
+    "query": "Design the API contract for a room booking service, draw the interactions as Mermaid source, then assemble a Word document containing both.",
+    "required": [
+      "api-design",
+      "mermaid-diagrams",
+      "documents"
+    ],
+    "forbidden": [
+      "imagegen"
+    ],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "E057",
+    "query": "不要產圖，簡單解釋 transparent PNG 指的是什麼。",
+    "required": [],
+    "forbidden": [
+      "imagegen"
+    ],
+    "language": "mixed",
+    "kind": "negative"
+  },
+  {
+    "id": "E058",
+    "query": "已有清理好的 CSV，現在只要做成可重新計算的 Excel 損益表，別動原始資料。",
+    "required": [
+      "spreadsheets"
+    ],
+    "forbidden": [
+      "csv-cleanup"
+    ],
+    "language": "mixed",
+    "kind": "contrast"
+  },
+  {
+    "id": "E059",
+    "query": "Test the event sign-up page end to end, patch any broken interactions you find and rerun the browser flow.",
+    "required": [
+      "qa"
+    ],
+    "forbidden": [
+      "qa-only"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E060",
+    "query": "請把這版已經合併的變動整理成給使用者看的更新日誌，分成新增功能、修正和升級注意事項。",
+    "required": [
+      "release-notes"
+    ],
+    "forbidden": [
+      "code-review"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E061",
+    "query": "Do not generate any files. In one sentence, explain how an editable Word document differs from a PDF.",
+    "required": [],
+    "forbidden": [
+      "documents",
+      "pdf"
+    ],
+    "language": "en",
+    "kind": "negative"
+  },
+  {
+    "id": "E062",
+    "query": "Inspect the attached patch for regressions and missing edge cases, then leave a prioritized review with references to the changed lines.",
+    "required": [
+      "code-review"
+    ],
+    "forbidden": [
+      "unit-tests"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E063",
+    "query": "不要替這份改動加測試，只幫我審查程式碼差異，指出漏掉了哪些邊界情況。",
+    "required": [
+      "code-review"
+    ],
+    "forbidden": [
+      "unit-tests"
+    ],
+    "language": "zh-TW",
+    "kind": "contrast"
+  },
+  {
+    "id": "E064",
+    "query": "替我的讀書會想一個有 moon 這個字的英文名稱。",
+    "required": [],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "none"
+  },
+  {
+    "id": "E065",
+    "query": "不用設計介面，我只想知道網址裡的問號一般拿來做什麼。",
+    "required": [],
+    "forbidden": [
+      "api-design"
+    ],
+    "language": "zh-TW",
+    "kind": "negative"
+  },
+  {
+    "id": "E066",
+    "query": "Rework the opening four slides of this PowerPoint deck and add presenter notes for a five-minute talk.",
+    "required": [
+      "presentations"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E067",
+    "query": "保留原有 Word 檔，不用改排版，只從現有 PDF 抽出雙數頁。",
+    "required": [
+      "pdf"
+    ],
+    "forbidden": [
+      "documents"
+    ],
+    "language": "mixed",
+    "kind": "contrast"
+  },
+  {
+    "id": "E068",
+    "query": "Design a versioned OpenAPI contract for our catalog service, including cursor pagination and validation responses.",
+    "required": [
+      "api-design"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E069",
+    "query": "一盒放十二顆水果，七盒會有幾顆？",
+    "required": [],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "none"
+  },
+  {
+    "id": "E070",
+    "query": "No slides are needed. Just tell me how many minutes a quarter of an hour lasts.",
+    "required": [],
+    "forbidden": [
+      "presentations"
+    ],
+    "language": "en",
+    "kind": "negative"
+  },
+  {
+    "id": "E071",
+    "query": "請呼叫 $qa 操作這個本機網站的選單，修復 bug 後再測。",
+    "required": [
+      "qa"
+    ],
+    "forbidden": [
+      "qa-only"
+    ],
+    "language": "mixed",
+    "kind": "explicit"
+  },
+  {
+    "id": "E072",
+    "query": "Measure sustained throughput on the local demo server at three load levels and report the 95th percentile latency.",
+    "required": [
+      "benchmark"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E073",
+    "query": "請用 $meeting-minutes 整理這份例會筆記中的決議和下週工作分配。",
+    "required": [
+      "meeting-minutes"
+    ],
+    "forbidden": [
+      "audio-transcription"
+    ],
+    "language": "zh-TW",
+    "kind": "explicit"
+  },
+  {
+    "id": "E074",
+    "query": "這份逐字稿已經校對完了，請整理成會議紀錄，把決定了什麼、誰負責、哪天交列清楚。",
+    "required": [
+      "meeting-minutes"
+    ],
+    "forbidden": [
+      "audio-transcription"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E075",
+    "query": "Add isolated test cases to the existing test suite for the date parser, including empty input and leap years.",
+    "required": [
+      "unit-tests"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E076",
+    "query": "先跑一次網站表單並修復錯誤，再到測試站量修好後的回應速度，最後把結果存成一份 PDF。",
+    "required": [
+      "qa",
+      "benchmark",
+      "pdf"
+    ],
+    "forbidden": [
+      "qa-only"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "E077",
+    "query": "請針對這個註冊頁做無障礙檢查，逐項記下鍵盤焦點和螢幕閱讀器標籤不符規範的地方。",
+    "required": [
+      "accessibility-audit"
+    ],
+    "forbidden": [
+      "qa-only",
+      "qa"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E078",
+    "query": "請先把錄好的專訪打成逐字稿，再把逐字稿排成可編輯的 Word 文稿。",
+    "required": [
+      "audio-transcription",
+      "documents"
+    ],
+    "forbidden": [
+      "meeting-minutes"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "E079",
+    "query": "先完成這個版本的 release notes，再把內容排成 Word 文件，最後輸出成 PDF。",
+    "required": [
+      "release-notes",
+      "documents",
+      "pdf"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "E080",
+    "query": "Give me three playful names for a neighborhood book club.",
+    "required": [],
+    "forbidden": [],
+    "language": "en",
+    "kind": "none"
+  },
+  {
+    "id": "E081",
+    "query": "幫我做一張公園野餐的原創橫幅圖，畫面裡只要野餐籃和草地，不加文字。",
+    "required": [
+      "imagegen"
+    ],
+    "forbidden": [
+      "mermaid-diagrams"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E082",
+    "query": "這次光列 bug 不夠，請直接在瀏覽器試用商品頁，把壞掉的篩選器修好再驗證。",
+    "required": [
+      "qa"
+    ],
+    "forbidden": [
+      "qa-only"
+    ],
+    "language": "mixed",
+    "kind": "contrast"
+  },
+  {
+    "id": "E083",
+    "query": "今天如果是星期三，再過十天是星期幾？",
+    "required": [],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "none"
+  },
+  {
+    "id": "E084",
+    "query": "先把顧客提供的照片去背存成圖片，再把處理好的圖加入產品介紹投影片並交付簡報檔。",
+    "required": [
+      "imagegen",
+      "presentations"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "E085",
+    "query": "不用真的跑 QA 或改網站，口頭告訴我 regression test 是什麼意思就好。",
+    "required": [],
+    "forbidden": [
+      "qa-only",
+      "qa",
+      "unit-tests"
+    ],
+    "language": "mixed",
+    "kind": "negative"
+  },
+  {
+    "id": "E086",
+    "query": "先用 $audio-transcription 轉錄週會錄音，再用 $meeting-minutes 抽出決議，接著做成簡報，最後轉為 PDF。",
+    "required": [
+      "audio-transcription",
+      "meeting-minutes",
+      "presentations",
+      "pdf"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "E087",
+    "query": "請把附件編成可編輯的公文範本，套好章節樣式和頁尾，存成 DOCX。",
+    "required": [
+      "documents"
+    ],
+    "forbidden": [
+      "pdf"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E088",
+    "query": "Explain why accessible color contrast matters, without auditing a page or running any tools.",
+    "required": [],
+    "forbidden": [
+      "accessibility-audit"
+    ],
+    "language": "en",
+    "kind": "negative"
+  },
+  {
+    "id": "E089",
+    "query": "Sort the words tulip, daisy and rose alphabetically in this chat.",
+    "required": [],
+    "forbidden": [],
+    "language": "en",
+    "kind": "none"
+  },
+  {
+    "id": "E090",
+    "query": "The transcript is final. Skip audio transcription and produce only the meeting minutes with assigned actions.",
+    "required": [
+      "meeting-minutes"
+    ],
+    "forbidden": [
+      "audio-transcription"
+    ],
+    "language": "en",
+    "kind": "contrast"
+  },
+  {
+    "id": "E091",
+    "query": "做一份庫存試算表，每個分店一張工作表，總表用公式自動加總各店的剩餘數量。",
+    "required": [
+      "spreadsheets"
+    ],
+    "forbidden": [
+      "csv-cleanup"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E092",
+    "query": "Trace the attached crash log and minimal reproduction to the exact cause of the desktop app freezing at startup.",
+    "required": [
+      "diagnosing-bugs"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E093",
+    "query": "別進 IDE 改 code，只要在測試站重播 checkout，列出訪客可能卡住的步驟。",
+    "required": [
+      "qa-only"
+    ],
+    "forbidden": [
+      "qa",
+      "code-review"
+    ],
+    "language": "mixed",
+    "kind": "contrast"
+  },
+  {
+    "id": "E094",
+    "query": "新版查詢服務上線前，拿兩個測試版本各跑相同的一千次請求，幫我比較誰比較快、差多少。",
+    "required": [
+      "benchmark"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E095",
+    "query": "Localize these WebVTT cues into Spanish while preserving all timestamps and speaker tags.",
+    "required": [
+      "subtitle-translation"
+    ],
+    "forbidden": [
+      "audio-transcription"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E096",
+    "query": "想好借書服務對外的請求介面，把借還書的路徑、必填參數、回傳範例及錯誤碼寫成規格。",
+    "required": [
+      "api-design"
+    ],
+    "forbidden": [
+      "database-migrations"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E097",
+    "query": "Evaluate this website against WCAG for color contrast, accessible form names and keyboard traps, and report barriers by criterion.",
+    "required": [
+      "accessibility-audit"
+    ],
+    "forbidden": [
+      "qa-only",
+      "qa"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E098",
+    "query": "Split the attached PDF packet at the chapter bookmarks and save each section as a separate PDF file.",
+    "required": [
+      "pdf"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "E099",
+    "query": "把這份研究摘要排成五張投影片，讓我能在校務會議上講完，交付可編輯的簡報檔。",
+    "required": [
+      "presentations"
+    ],
+    "forbidden": [
+      "documents"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "E100",
+    "query": "用 $spreadsheets 把這份成績單做成分數會自動加總的活頁簿。",
+    "required": [
+      "spreadsheets"
+    ],
+    "forbidden": [
+      "csv-cleanup"
+    ],
+    "language": "zh-TW",
+    "kind": "explicit"
+  }
+]

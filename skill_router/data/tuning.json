@@ -1,0 +1,320 @@
+[
+  {
+    "id": "T001",
+    "query": "把書店網站的搜尋和結帳流程走一遍，發現問題就列重現步驟，不准改程式。",
+    "required": [
+      "qa-only"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "zh-TW",
+    "kind": "contrast"
+  },
+  {
+    "id": "T002",
+    "query": "Open the sample store in a browser, repair the broken cart actions and verify that they work.",
+    "required": [
+      "qa"
+    ],
+    "forbidden": [
+      "qa-only"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "T003",
+    "query": "幫我量一下這個測試服務承受 30 個 concurrent users 時的 response time 分布。",
+    "required": [
+      "benchmark"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "T004",
+    "query": "請將這幾張掃描收據依日期合成一份可列印的 PDF。",
+    "required": [
+      "pdf"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "T005",
+    "query": "Build an Excel budget workbook with an editable monthly total formula and a chart.",
+    "required": [
+      "spreadsheets"
+    ],
+    "forbidden": [
+      "csv-cleanup"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "T006",
+    "query": "請用 $code-review 看這份 diff，只給意見。",
+    "required": [
+      "code-review"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "explicit"
+  },
+  {
+    "id": "T007",
+    "query": "準備八頁給新進同事的簡報，附上每頁的講稿。",
+    "required": [
+      "presentations"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "T008",
+    "query": "畫一張適合兒童讀物封面的水彩森林插畫。",
+    "required": [
+      "imagegen"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "T009",
+    "query": "Format this policy draft as a Word document with headings and a table of contents.",
+    "required": [
+      "documents"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "T010",
+    "query": "替餐廳訂位系統設計一份介面契約，列出網址、請求欄位和回應狀態碼。",
+    "required": [
+      "api-design"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "T011",
+    "query": "分析附上的 stack trace，找出這個排程程式中途崩潰的根因。",
+    "required": [
+      "diagnosing-bugs"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "T012",
+    "query": "把英文字幕檔轉成繁體中文，保留每一條原有的時間碼。",
+    "required": [
+      "subtitle-translation"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "T013",
+    "query": "Standardize dates and remove duplicate IDs from this CSV. Return CSV with the same headers.",
+    "required": [
+      "csv-cleanup"
+    ],
+    "forbidden": [
+      "spreadsheets"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "T014",
+    "query": "請把這段訪談錄音打成逐字稿，分清楚每個說話的人。",
+    "required": [
+      "audio-transcription"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "T015",
+    "query": "Write customer-facing release notes based on the changes shipped in version 2.4.",
+    "required": [
+      "release-notes"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "T016",
+    "query": "Draft a reversible SQL migration to add the delivery status column to the orders table.",
+    "required": [
+      "database-migrations"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "T017",
+    "query": "替這個價格換算函式補 unit tests，覆蓋空值和零。",
+    "required": [
+      "unit-tests"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "T018",
+    "query": "用 WCAG 檢查首頁的鍵盤導覽與對比度，寫出障礙清單。",
+    "required": [
+      "accessibility-audit"
+    ],
+    "forbidden": [
+      "qa-only"
+    ],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "T019",
+    "query": "從已經整理好的討論文字產出會議紀錄，列出決議、負責人與日期。",
+    "required": [
+      "meeting-minutes"
+    ],
+    "forbidden": [
+      "audio-transcription"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "T020",
+    "query": "Give me editable Mermaid source for a sequence diagram of this booking flow.",
+    "required": [
+      "mermaid-diagrams"
+    ],
+    "forbidden": [
+      "imagegen"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "T021",
+    "query": "先把這場例會的錄音逐字寫下，然後依逐字稿整理決議與待辦。",
+    "required": [
+      "audio-transcription",
+      "meeting-minutes"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "T022",
+    "query": "先替這個 HTTP API 設計 OpenAPI 規格，再把客戶端互動畫成 Mermaid 循序圖。",
+    "required": [
+      "api-design",
+      "mermaid-diagrams"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "T023",
+    "query": "First build an Excel workbook, then use its charts in a slide deck and finally export the slides to PDF.",
+    "required": [
+      "spreadsheets",
+      "presentations",
+      "pdf"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "T024",
+    "query": "我只是想知道什麼叫單元測試，不需要寫任何測試檔。",
+    "required": [],
+    "forbidden": [
+      "unit-tests"
+    ],
+    "language": "zh-TW",
+    "kind": "negative"
+  },
+  {
+    "id": "T025",
+    "query": "Explain what a load test means. Do not run a benchmark.",
+    "required": [],
+    "forbidden": [
+      "benchmark"
+    ],
+    "language": "en",
+    "kind": "negative"
+  },
+  {
+    "id": "T026",
+    "query": "這次不要產出 PDF 或 Word，直接告訴我 A4 的尺寸就好。",
+    "required": [],
+    "forbidden": [
+      "pdf",
+      "documents"
+    ],
+    "language": "mixed",
+    "kind": "negative"
+  },
+  {
+    "id": "T027",
+    "query": "把這句話改得比較客氣，直接在這裡回答。",
+    "required": [],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "none"
+  },
+  {
+    "id": "T028",
+    "query": "What is the difference between a noun and an adjective?",
+    "required": [],
+    "forbidden": [],
+    "language": "en",
+    "kind": "none"
+  },
+  {
+    "id": "T029",
+    "query": "指定使用 $pdf 把這份講義的第六頁抽出來。",
+    "required": [
+      "pdf"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "explicit"
+  },
+  {
+    "id": "T030",
+    "query": "Audit the checkout page specifically for screen reader compatibility, excluding general functional QA.",
+    "required": [
+      "accessibility-audit"
+    ],
+    "forbidden": [
+      "qa-only",
+      "qa"
+    ],
+    "language": "en",
+    "kind": "contrast"
+  }
+]

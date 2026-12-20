@@ -43,7 +43,7 @@ def lexical(db, project, query: str, items: list[dict]) -> dict[str, float]:
         terms = " OR ".join(f'"{token}"' for token in tokens)
         rows = db.execute(
             "SELECT r.id,bm25(words,8,1,5,2) FROM words JOIN records r ON r.rowid=words.rowid "
-            "WHERE words MATCH ? AND r.project=? ORDER BY 2,r.id",
+            "WHERE words MATCH ? AND r.project=? ORDER BY 2,words.name,words.description,r.id",
             (terms, canonical(project)),
         )
         score = {row[0]: 1 / (1 + i) for i, row in enumerate(rows)}

@@ -1,0 +1,102 @@
+[
+  {
+    "name": "qa-only",
+    "description": "Inspect a running website in a browser and report functional issues without editing the application. Use when the requester wants findings, reproduction steps or a read-only walkthrough and explicitly excludes repairs.",
+    "body": "# Read-only website check\n\n1. Identify the requested screens, supported browsers and the actions a visitor should be able to complete. Stay within the supplied test environment and use only disposable test data.\n\n2. Follow each flow and record the visible outcome. Compare actual behavior with the requested behavior. Repeat suspicious steps in a clean browser state before describing them as reproducible.\n\n3. Return each finding with its page, steps, expected result, actual result and evidence. Separate untested paths from successful checks. Leave the code and shared account state unchanged.\n"
+  },
+  {
+    "name": "qa",
+    "description": "Exercise user-facing website flows in a browser, fix reproducible functionality defects in the project and retest the affected pages. Choose this workflow when changes to the application are requested.",
+    "body": "# Repair website behavior\n\n1. Confirm the target, working tree and intended behavior. Choose a short reproducible browser path for each reported issue and note the baseline outcome.\n\n2. Make the smallest relevant changes to the application. Retest each failing path and at least one adjacent path, then run applicable project checks. Preserve unrelated work.\n\n3. Summarize changes with before and after behavior, tests performed and unresolved defects. Do not publish changes or edit production data.\n"
+  },
+  {
+    "name": "benchmark",
+    "description": "Measure response times, throughput and resource usage for a controlled workload. Compare performance across builds or concurrency levels, run load tests and report percentiles, regressions and measurement limits.",
+    "body": "# Compare performance\n\n1. Use an approved isolated test target. Fix the dataset, workload and machine configuration. Set a bounded request count and a stop condition before starting.\n\n2. Measure a baseline and the comparison under the same conditions. Separate cold starts from steady state, and record throughput, failed requests and latency distribution for each run.\n\n3. Report sample counts, units and assumptions. Include p50 and p95 only when supported by the sample size. Distinguish measured regressions from ordinary run variance.\n"
+  },
+  {
+    "name": "pdf",
+    "description": "Create, combine, split, annotate or inspect PDF files. Use for fixed-layout pages, printable forms, page extraction, and PDF exports from prepared content where pagination or visual fidelity matters.",
+    "body": "# Prepare PDF pages\n\n1. Confirm source order, destination and page size. Preserve input originals and work in a separate output file. Use the supplied text, tables and images without inventing missing content.\n\n2. Apply the requested page operations. Check that fonts cover every script and that headers, footers, bookmarks and page numbers are correct where present.\n\n3. Open the generated file, verify the page count and inspect representative rendered pages for clipping. Return the output location and any unresolved rendering issues.\n"
+  },
+  {
+    "name": "spreadsheets",
+    "description": "Build or update spreadsheet workbooks with formulas, typed columns, charts, pivot tables and multiple sheets. Use for Excel deliverables and calculations that need to remain editable in cells.",
+    "body": "# Build a workbook\n\n1. Review sheet names and identify editable inputs, calculated columns and summary outputs. Keep the original workbook intact and preserve formulas outside the requested range.\n\n2. Populate the workbook using consistent units and cell formats. Prefer formulas over pasted totals. Add validation or charts only when they contribute to the requested analysis.\n\n3. Recalculate the workbook, check representative values independently and flag broken references. Report the output file, sheet names and any assumptions about missing inputs.\n"
+  },
+  {
+    "name": "code-review",
+    "description": "Review a proposed source code diff or pull request for correctness, compatibility, edge cases and missing tests. Produce prioritized findings with file references, without applying source edits.",
+    "body": "# Review proposed changes\n\n1. Read the diff against its intended base and identify the affected contracts. Inspect callers and tests that exercise the changed behavior. Keep the review read-only.\n\n2. Trace each suspected regression to a concrete input or execution path. Separate demonstrable failures from questions and avoid reporting unrelated pre-existing issues as new defects.\n\n3. List findings by impact with file locations, likely effects and a focused remedy. Report any test gaps, untested assumptions or absence of actionable findings.\n"
+  },
+  {
+    "name": "presentations",
+    "description": "Design or edit slide decks, presentation outlines and PowerPoint files. Structure a talk for a specified audience, lay out individual slides and add speaker notes or supporting charts.",
+    "body": "# Prepare a slide deck\n\n1. Establish the audience, speaking time and point of the presentation. Use the supplied facts to draft a clear slide sequence with one main idea per slide.\n\n2. Select readable titles and concise supporting visuals. Keep charts and text editable where possible. Put detailed explanations in speaker notes when requested.\n\n3. Render the slides, inspect every page for overlaps or missing glyphs and verify source labels. Deliver the presentation with its slide count and any limitations.\n"
+  },
+  {
+    "name": "imagegen",
+    "description": "Generate original illustrations, product mockups and standalone images from text descriptions. Edit provided pictures, adjust composition or remove backgrounds when the requested deliverable is a visual asset.",
+    "body": "# Create the requested visual\n\n1. Identify the subject, composition, visual style, aspect ratio and constraints. Distinguish original artwork from an edit to a supplied image. Keep reference assets unchanged.\n\n2. Create the visual using the available image tool. Respect requested colors, framing, text and transparency. Avoid introducing extra objects or labels that change the intended meaning.\n\n3. Inspect the result for unwanted artifacts and confirm dimensions and format. Return the finished image along with any important deviations from the brief.\n"
+  },
+  {
+    "name": "documents",
+    "description": "Create and revise editable Word documents, long-form reports, proposals and DOCX templates. Use when paragraph styles, numbered sections, tracked revisions or consistent document formatting are required.",
+    "body": "# Edit a Word document\n\n1. Confirm the audience, source material and requested document structure. Preserve the original file, headings and existing revision history unless the task specifies a replacement.\n\n2. Apply consistent paragraph styles, numbering, captions and spacing. Keep tables and text editable. Add references only where the source material supports them.\n\n3. Inspect the resulting document for page breaks, list numbering and table overflow. Return the editable file and note any unresolved content or formatting decisions.\n"
+  },
+  {
+    "name": "api-design",
+    "description": "Design HTTP APIs, resource models and OpenAPI contracts before implementation. Specify request schemas, response fields, status codes, pagination, versioning and error formats for client and server teams.",
+    "body": "# Define an API contract\n\n1. Identify consumers, resources and operations. Document required inputs, optional fields, ownership and expected outcomes. Use the existing naming and versioning conventions.\n\n2. Describe each operation with a method, path, schema and representative valid example. Specify predictable validation errors, pagination and compatibility rules.\n\n3. Check the proposed contract for ambiguous fields and inconsistent response shapes. Return the specification and open design questions without changing service behavior.\n"
+  },
+  {
+    "name": "diagnosing-bugs",
+    "description": "Investigate a reproducible application defect using logs, traces, stack frames and minimal reproduction steps. Isolate the root cause of crashes or incorrect results and propose how to verify a fix.",
+    "body": "# Isolate the cause\n\n1. Capture the expected outcome, observed symptoms and environment. Preserve the original traces. Reduce the scenario to a repeatable sequence that exposes the issue.\n\n2. Use one hypothesis at a time. Change a single variable, record what happened and compare it with a working case. Follow the evidence through the relevant data and control flow.\n\n3. Explain the cause, remaining uncertainty and a minimal confirmation test. If evidence is insufficient, state what observation would distinguish the remaining possibilities.\n"
+  },
+  {
+    "name": "subtitle-translation",
+    "description": "Translate existing timed subtitle files such as SRT and WebVTT into another language. Keep cue numbering and timestamps intact while adapting line breaks and wording to readable caption lengths.",
+    "body": "# Translate timed captions\n\n1. Read the source subtitle file and identify timing, speakers, language and target locale. Keep original cue identifiers, timestamps and tags.\n\n2. Translate each cue in context, preserving names and terminology. Choose natural phrasing and split long lines at readable boundaries without moving cue times.\n\n3. Validate the output syntax, cue count and time sequence against the original. Save in the requested encoding and list any cues that still require human review.\n"
+  },
+  {
+    "name": "csv-cleanup",
+    "description": "Clean delimited text datasets and return normalized CSV or TSV files. Deduplicate rows, correct inconsistent date formats, standardize column names and preserve identifiers, quoted delimiters and leading zeros.",
+    "body": "# Normalize delimited rows\n\n1. Identify the separator, encoding, header and key fields. Treat identifiers as text and preserve leading zeros. Keep an untouched source file.\n\n2. Apply only the requested transformations. Preserve quoted fields and embedded newlines. Keep questionable duplicates or invalid values separate when correction rules are uncertain.\n\n3. Read the output back using a CSV parser. Report input and output row counts, rejected rows, duplicate handling and the destination file.\n"
+  },
+  {
+    "name": "audio-transcription",
+    "description": "Transcribe spoken recordings into text with speaker labels and optional time markers. Use for a verbatim record of interviews, calls or talks when the source is audio rather than existing notes.",
+    "body": "# Transcribe a recording\n\n1. Check that the supplied audio is readable and the requested language is understood. Confirm whether speaker labels, verbatim fillers or time markers are needed.\n\n2. Transcribe the recording in chronological order. Use neutral speaker identifiers unless identities are supplied. Mark inaudible segments and uncertain words with their time positions.\n\n3. Compare sampled passages to the source, check the last segment and verify timestamp order. Deliver the transcript without adding conclusions or paraphrasing statements.\n"
+  },
+  {
+    "name": "release-notes",
+    "description": "Turn merged changes, issue summaries and version history into user-facing release notes or a changelog. Group new features, bug fixes, breaking changes and migration guidance by release.",
+    "body": "# Write release notes\n\n1. Determine the version and comparison range. Collect already merged changes and clarify the intended audience. Exclude internal experiments that did not ship.\n\n2. Group related items by user impact. Explain changed behavior and any action required. Link each substantial statement to the supplied change history.\n\n3. Check version labels and remove duplicate entries. Return the release text with a separate list of items that still need verification. Do not publish the release.\n"
+  },
+  {
+    "name": "database-migrations",
+    "description": "Plan and write reversible SQL schema migrations for relational databases. Add tables, columns, indexes or constraints and define backfill, rollback and verification steps without applying changes to a live database.",
+    "body": "# Plan schema changes\n\n1. Inspect the current schema, database engine and migration conventions. Identify affected tables and how existing records must be retained.\n\n2. Prepare forward and rollback scripts using explicit column names. Separate structural changes from data backfills and document any irreversible operations.\n\n3. Validate the changes against a disposable schema when available. Deliver the scripts, verification queries and caveats about data preservation. Never apply the migration to a live database.\n"
+  },
+  {
+    "name": "unit-tests",
+    "description": "Write automated unit tests for functions, classes and pure modules. Cover boundary conditions, error handling and expected outputs with isolated fixtures and deterministic assertions in the existing test framework.",
+    "body": "# Add unit coverage\n\n1. Read the target function and its contract. Inspect neighboring test conventions and choose representative normal, edge and failure cases.\n\n2. Prefer small isolated tests with clear input and expected output. Use controlled fixtures for clocks, randomness and external dependencies. Keep production code unchanged.\n\n3. Run the relevant test group and inspect failure messages for clarity. Report tested behaviors, remaining gaps and any reproducible failures in the original implementation.\n"
+  },
+  {
+    "name": "accessibility-audit",
+    "description": "Assess a website against WCAG accessibility criteria. Evaluate keyboard navigation, screen reader labels, focus order, contrast and semantic structure, and report barriers with concrete remediation guidance.",
+    "body": "# Assess accessibility\n\n1. Identify the relevant pages, accessibility target and assistive technologies available. Use representative interactions including navigation, form entry and error recovery.\n\n2. Check keyboard behavior, visible focus, headings, accessible names and contrast. Document what was directly tested and what requires a different browser or screen reader.\n\n3. Return findings mapped to applicable WCAG criteria, with impact, reproduction steps and recommendations. Leave application code unchanged and avoid claiming formal conformance from a partial sample.\n"
+  },
+  {
+    "name": "meeting-minutes",
+    "description": "Convert supplied meeting transcripts or written notes into structured minutes. Extract confirmed decisions, open questions, action items, owners and deadlines without inventing assignments or transcribing raw recordings.",
+    "body": "# Summarize a meeting\n\n1. Read the supplied notes or transcript in order and identify the agenda and participants. Keep discussion points separate from agreed actions.\n\n2. Group confirmed decisions, unresolved questions and follow-up tasks. Include an owner or due date only when supported by the notes. Mark missing assignments as unassigned.\n\n3. Check each decision and action against the source. Return concise minutes with a separate task list and a short description of any ambiguous points.\n"
+  },
+  {
+    "name": "mermaid-diagrams",
+    "description": "Create or update Mermaid source for flowcharts, sequence diagrams, state machines and entity relationships. Use when the deliverable must remain an editable text diagram instead of a rendered illustration.",
+    "body": "# Draft an editable diagram\n\n1. Identify the required diagram type and the system boundaries. List actors, states, entities and transitions from the supplied description.\n\n2. Use stable identifiers and short labels. Preserve meaningful order and make alternate branches explicit. Keep diagram source compact and readable.\n\n3. Validate the syntax with a compatible renderer when available. Compare the diagram with the described flow and return the Mermaid source with any unresolved assumptions.\n"
+  }
+]
