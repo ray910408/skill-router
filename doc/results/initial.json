@@ -1,0 +1,1111 @@
+{
+  "dataset": "evaluation",
+  "fixture_hash": "0cc0fe4800af76ab98bdb7cad2af8083d1b1c64fcef9448ff11002b734f4852f",
+  "agent": "codex",
+  "environment": {
+    "python": "3.13.9",
+    "sqlite": "3.51.0",
+    "os": "Windows",
+    "arch": "AMD64"
+  },
+  "tokenizer": "o200k_base",
+  "timeout": 20,
+  "runs": [
+    {
+      "cases": 100,
+      "exact": 0.72,
+      "positive_cases": 76,
+      "negative_cases": 24,
+      "recall_at_3": 0.8173076923076923,
+      "required_steps": 104,
+      "complete_at_3": 0.7631578947368421,
+      "complete_candidates": 0.7894736842105263,
+      "missed_cases": 21,
+      "false_positives": 5,
+      "forbidden_cases": 9,
+      "breakdown": {
+        "mixed": {
+          "cases": 23,
+          "correct": 17
+        },
+        "none": {
+          "cases": 10,
+          "correct": 10
+        },
+        "multi": {
+          "cases": 18,
+          "correct": 11
+        },
+        "en": {
+          "cases": 37,
+          "correct": 31
+        },
+        "single": {
+          "cases": 40,
+          "correct": 29
+        },
+        "negative": {
+          "cases": 14,
+          "correct": 9
+        },
+        "zh-TW": {
+          "cases": 40,
+          "correct": 24
+        },
+        "explicit": {
+          "cases": 8,
+          "correct": 8
+        },
+        "contrast": {
+          "cases": 10,
+          "correct": 5
+        }
+      },
+      "failures": [
+        {
+          "id": "E004",
+          "expected": [],
+          "actual": [
+            "csv-cleanup",
+            "spreadsheets"
+          ],
+          "forbidden": [
+            "csv-cleanup",
+            "spreadsheets"
+          ]
+        },
+        {
+          "id": "E005",
+          "expected": [
+            "qa-only"
+          ],
+          "actual": [
+            "qa"
+          ],
+          "forbidden": [
+            "qa"
+          ]
+        },
+        {
+          "id": "E007",
+          "expected": [],
+          "actual": [
+            "benchmark"
+          ],
+          "forbidden": [
+            "benchmark"
+          ]
+        },
+        {
+          "id": "E010",
+          "expected": [],
+          "actual": [
+            "diagnosing-bugs"
+          ],
+          "forbidden": [
+            "diagnosing-bugs"
+          ]
+        },
+        {
+          "id": "E013",
+          "expected": [
+            "csv-cleanup"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E014",
+          "expected": [
+            "database-migrations"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E018",
+          "expected": [
+            "qa-only"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E019",
+          "expected": [],
+          "actual": [
+            "meeting-minutes"
+          ],
+          "forbidden": [
+            "meeting-minutes"
+          ]
+        },
+        {
+          "id": "E024",
+          "expected": [
+            "benchmark"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E026",
+          "expected": [
+            "code-review",
+            "unit-tests"
+          ],
+          "actual": [
+            "unit-tests"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "E028",
+          "expected": [
+            "qa",
+            "accessibility-audit",
+            "documents",
+            "pdf"
+          ],
+          "actual": [
+            "accessibility-audit",
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "E030",
+          "expected": [
+            "qa"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E038",
+          "expected": [],
+          "actual": [
+            "code-review"
+          ],
+          "forbidden": [
+            "code-review"
+          ]
+        },
+        {
+          "id": "E042",
+          "expected": [
+            "diagnosing-bugs"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E043",
+          "expected": [
+            "qa-only",
+            "pdf"
+          ],
+          "actual": [
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "E053",
+          "expected": [
+            "qa-only",
+            "benchmark",
+            "presentations"
+          ],
+          "actual": [
+            "qa",
+            "benchmark",
+            "presentations"
+          ],
+          "forbidden": [
+            "qa"
+          ]
+        },
+        {
+          "id": "E055",
+          "expected": [
+            "code-review"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E058",
+          "expected": [
+            "spreadsheets"
+          ],
+          "actual": [
+            "csv-cleanup",
+            "spreadsheets"
+          ],
+          "forbidden": [
+            "csv-cleanup"
+          ]
+        },
+        {
+          "id": "E059",
+          "expected": [
+            "qa"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E067",
+          "expected": [
+            "pdf"
+          ],
+          "actual": [
+            "documents",
+            "pdf"
+          ],
+          "forbidden": [
+            "documents"
+          ]
+        },
+        {
+          "id": "E076",
+          "expected": [
+            "qa",
+            "benchmark",
+            "pdf"
+          ],
+          "actual": [
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "E078",
+          "expected": [
+            "audio-transcription",
+            "documents"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E081",
+          "expected": [
+            "imagegen"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E082",
+          "expected": [
+            "qa"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E084",
+          "expected": [
+            "imagegen",
+            "presentations"
+          ],
+          "actual": [
+            "presentations"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "E093",
+          "expected": [
+            "qa-only"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E094",
+          "expected": [
+            "benchmark"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E096",
+          "expected": [
+            "api-design"
+          ],
+          "actual": [],
+          "forbidden": []
+        }
+      ],
+      "samples": 100,
+      "p50_ms": 16.227,
+      "p95_ms": 22.739,
+      "model": "off",
+      "mode": "local",
+      "actual_mode": "local",
+      "cost": 0,
+      "requests": 0,
+      "cold_ms": 25.958,
+      "warmup": {
+        "model": "off",
+        "space": null,
+        "fallback": null,
+        "cache_hits": 0
+      },
+      "cache_hits": 0,
+      "fallback": null,
+      "fallback_counts": {},
+      "route_and_read": {
+        "samples": 100,
+        "p50_ms": 32.646,
+        "p95_ms": 66.459
+      },
+      "context_tokens": 240.48,
+      "components": {
+        "catalog": 804.0,
+        "bodies": 125.48,
+        "hook": 38.51,
+        "steps": 76.49
+      }
+    },
+    {
+      "cases": 100,
+      "exact": 0.73,
+      "positive_cases": 76,
+      "negative_cases": 24,
+      "recall_at_3": 0.9326923076923077,
+      "required_steps": 104,
+      "complete_at_3": 0.9210526315789473,
+      "complete_candidates": 1.0,
+      "missed_cases": 20,
+      "false_positives": 5,
+      "forbidden_cases": 9,
+      "breakdown": {
+        "mixed": {
+          "cases": 23,
+          "correct": 17
+        },
+        "none": {
+          "cases": 10,
+          "correct": 10
+        },
+        "multi": {
+          "cases": 18,
+          "correct": 11
+        },
+        "en": {
+          "cases": 37,
+          "correct": 32
+        },
+        "single": {
+          "cases": 40,
+          "correct": 30
+        },
+        "negative": {
+          "cases": 14,
+          "correct": 9
+        },
+        "zh-TW": {
+          "cases": 40,
+          "correct": 24
+        },
+        "explicit": {
+          "cases": 8,
+          "correct": 8
+        },
+        "contrast": {
+          "cases": 10,
+          "correct": 5
+        }
+      },
+      "failures": [
+        {
+          "id": "E004",
+          "expected": [],
+          "actual": [
+            "csv-cleanup",
+            "spreadsheets"
+          ],
+          "forbidden": [
+            "csv-cleanup",
+            "spreadsheets"
+          ]
+        },
+        {
+          "id": "E005",
+          "expected": [
+            "qa-only"
+          ],
+          "actual": [
+            "qa"
+          ],
+          "forbidden": [
+            "qa"
+          ]
+        },
+        {
+          "id": "E007",
+          "expected": [],
+          "actual": [
+            "benchmark"
+          ],
+          "forbidden": [
+            "benchmark"
+          ]
+        },
+        {
+          "id": "E010",
+          "expected": [],
+          "actual": [
+            "diagnosing-bugs"
+          ],
+          "forbidden": [
+            "diagnosing-bugs"
+          ]
+        },
+        {
+          "id": "E013",
+          "expected": [
+            "csv-cleanup"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E014",
+          "expected": [
+            "database-migrations"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E018",
+          "expected": [
+            "qa-only"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E019",
+          "expected": [],
+          "actual": [
+            "meeting-minutes"
+          ],
+          "forbidden": [
+            "meeting-minutes"
+          ]
+        },
+        {
+          "id": "E024",
+          "expected": [
+            "benchmark"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E026",
+          "expected": [
+            "code-review",
+            "unit-tests"
+          ],
+          "actual": [
+            "unit-tests"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "E028",
+          "expected": [
+            "qa",
+            "accessibility-audit",
+            "documents",
+            "pdf"
+          ],
+          "actual": [
+            "accessibility-audit",
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "E030",
+          "expected": [
+            "qa"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E038",
+          "expected": [],
+          "actual": [
+            "code-review"
+          ],
+          "forbidden": [
+            "code-review"
+          ]
+        },
+        {
+          "id": "E042",
+          "expected": [
+            "diagnosing-bugs"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E043",
+          "expected": [
+            "qa-only",
+            "pdf"
+          ],
+          "actual": [
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "E053",
+          "expected": [
+            "qa-only",
+            "benchmark",
+            "presentations"
+          ],
+          "actual": [
+            "qa",
+            "benchmark",
+            "presentations"
+          ],
+          "forbidden": [
+            "qa"
+          ]
+        },
+        {
+          "id": "E055",
+          "expected": [
+            "code-review"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E058",
+          "expected": [
+            "spreadsheets"
+          ],
+          "actual": [
+            "csv-cleanup",
+            "spreadsheets"
+          ],
+          "forbidden": [
+            "csv-cleanup"
+          ]
+        },
+        {
+          "id": "E067",
+          "expected": [
+            "pdf"
+          ],
+          "actual": [
+            "documents",
+            "pdf"
+          ],
+          "forbidden": [
+            "documents"
+          ]
+        },
+        {
+          "id": "E076",
+          "expected": [
+            "qa",
+            "benchmark",
+            "pdf"
+          ],
+          "actual": [
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "E078",
+          "expected": [
+            "audio-transcription",
+            "documents"
+          ],
+          "actual": [
+            "documents"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "E081",
+          "expected": [
+            "imagegen"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E082",
+          "expected": [
+            "qa"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E084",
+          "expected": [
+            "imagegen",
+            "presentations"
+          ],
+          "actual": [
+            "presentations"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "E093",
+          "expected": [
+            "qa-only"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E094",
+          "expected": [
+            "benchmark"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E096",
+          "expected": [
+            "api-design"
+          ],
+          "actual": [],
+          "forbidden": []
+        }
+      ],
+      "samples": 100,
+      "p50_ms": 27.094,
+      "p95_ms": 34.82,
+      "model": "minilm",
+      "mode": "local",
+      "actual_mode": "local",
+      "cost": 0,
+      "requests": 0,
+      "cold_ms": 1638.325,
+      "warmup": {
+        "model": "minilm",
+        "space": "5ae4d04deac9b2cbfdaddcdd57e584c5ef6a19705ce2e1afa0b35416fa26278b",
+        "fallback": null,
+        "cache_hits": 0,
+        "name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+        "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+        "dimension": 384,
+        "backend": "onnxruntime-cpu",
+        "runtime": "1.27.0",
+        "precision": "quint8-avx2",
+        "weights_sha256": "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f",
+        "max_length": 128,
+        "threads": 4
+      },
+      "cache_hits": 1924,
+      "fallback": null,
+      "fallback_counts": {},
+      "route_and_read": {
+        "samples": 100,
+        "p50_ms": 44.029,
+        "p95_ms": 73.282
+      },
+      "context_tokens": 245.75,
+      "components": {
+        "catalog": 804.0,
+        "bodies": 128.23,
+        "hook": 39.41,
+        "steps": 78.11
+      }
+    },
+    {
+      "cases": 100,
+      "exact": 0.72,
+      "positive_cases": 76,
+      "negative_cases": 24,
+      "recall_at_3": 0.9134615384615384,
+      "required_steps": 104,
+      "complete_at_3": 0.881578947368421,
+      "complete_candidates": 1.0,
+      "missed_cases": 21,
+      "false_positives": 5,
+      "forbidden_cases": 9,
+      "breakdown": {
+        "mixed": {
+          "cases": 23,
+          "correct": 17
+        },
+        "none": {
+          "cases": 10,
+          "correct": 10
+        },
+        "multi": {
+          "cases": 18,
+          "correct": 11
+        },
+        "en": {
+          "cases": 37,
+          "correct": 31
+        },
+        "single": {
+          "cases": 40,
+          "correct": 29
+        },
+        "negative": {
+          "cases": 14,
+          "correct": 9
+        },
+        "zh-TW": {
+          "cases": 40,
+          "correct": 24
+        },
+        "explicit": {
+          "cases": 8,
+          "correct": 8
+        },
+        "contrast": {
+          "cases": 10,
+          "correct": 5
+        }
+      },
+      "failures": [
+        {
+          "id": "E004",
+          "expected": [],
+          "actual": [
+            "csv-cleanup",
+            "spreadsheets"
+          ],
+          "forbidden": [
+            "csv-cleanup",
+            "spreadsheets"
+          ]
+        },
+        {
+          "id": "E005",
+          "expected": [
+            "qa-only"
+          ],
+          "actual": [
+            "qa"
+          ],
+          "forbidden": [
+            "qa"
+          ]
+        },
+        {
+          "id": "E007",
+          "expected": [],
+          "actual": [
+            "benchmark"
+          ],
+          "forbidden": [
+            "benchmark"
+          ]
+        },
+        {
+          "id": "E010",
+          "expected": [],
+          "actual": [
+            "diagnosing-bugs"
+          ],
+          "forbidden": [
+            "diagnosing-bugs"
+          ]
+        },
+        {
+          "id": "E013",
+          "expected": [
+            "csv-cleanup"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E014",
+          "expected": [
+            "database-migrations"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E018",
+          "expected": [
+            "qa-only"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E019",
+          "expected": [],
+          "actual": [
+            "meeting-minutes"
+          ],
+          "forbidden": [
+            "meeting-minutes"
+          ]
+        },
+        {
+          "id": "E024",
+          "expected": [
+            "benchmark"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E026",
+          "expected": [
+            "code-review",
+            "unit-tests"
+          ],
+          "actual": [
+            "unit-tests"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "E028",
+          "expected": [
+            "qa",
+            "accessibility-audit",
+            "documents",
+            "pdf"
+          ],
+          "actual": [
+            "accessibility-audit",
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "E030",
+          "expected": [
+            "qa"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E038",
+          "expected": [],
+          "actual": [
+            "code-review"
+          ],
+          "forbidden": [
+            "code-review"
+          ]
+        },
+        {
+          "id": "E042",
+          "expected": [
+            "diagnosing-bugs"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E043",
+          "expected": [
+            "qa-only",
+            "pdf"
+          ],
+          "actual": [
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "E053",
+          "expected": [
+            "qa-only",
+            "benchmark",
+            "presentations"
+          ],
+          "actual": [
+            "qa",
+            "benchmark",
+            "presentations"
+          ],
+          "forbidden": [
+            "qa"
+          ]
+        },
+        {
+          "id": "E055",
+          "expected": [
+            "code-review"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E058",
+          "expected": [
+            "spreadsheets"
+          ],
+          "actual": [
+            "csv-cleanup",
+            "spreadsheets"
+          ],
+          "forbidden": [
+            "csv-cleanup"
+          ]
+        },
+        {
+          "id": "E059",
+          "expected": [
+            "qa"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E067",
+          "expected": [
+            "pdf"
+          ],
+          "actual": [
+            "documents",
+            "pdf"
+          ],
+          "forbidden": [
+            "documents"
+          ]
+        },
+        {
+          "id": "E076",
+          "expected": [
+            "qa",
+            "benchmark",
+            "pdf"
+          ],
+          "actual": [
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "E078",
+          "expected": [
+            "audio-transcription",
+            "documents"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E081",
+          "expected": [
+            "imagegen"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E082",
+          "expected": [
+            "qa"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E084",
+          "expected": [
+            "imagegen",
+            "presentations"
+          ],
+          "actual": [
+            "presentations"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "E093",
+          "expected": [
+            "qa-only"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E094",
+          "expected": [
+            "benchmark"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "E096",
+          "expected": [
+            "api-design"
+          ],
+          "actual": [],
+          "forbidden": []
+        }
+      ],
+      "samples": 100,
+      "p50_ms": 28.254,
+      "p95_ms": 34.419,
+      "model": "e5",
+      "mode": "local",
+      "actual_mode": "local",
+      "cost": 0,
+      "requests": 0,
+      "cold_ms": 2120.429,
+      "warmup": {
+        "model": "e5",
+        "space": "0efe0fa7be2cfa737184af064b58264930c16f3576fe84ba5d654ac535b3183c",
+        "fallback": null,
+        "cache_hits": 0,
+        "name": "intfloat/multilingual-e5-small",
+        "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+        "dimension": 384,
+        "backend": "onnxruntime-cpu",
+        "runtime": "1.27.0",
+        "precision": "fp32",
+        "weights_sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+        "max_length": 512,
+        "threads": 4
+      },
+      "cache_hits": 1924,
+      "fallback": null,
+      "fallback_counts": {},
+      "route_and_read": {
+        "samples": 100,
+        "p50_ms": 44.663,
+        "p95_ms": 79.221
+      },
+      "context_tokens": 240.18,
+      "components": {
+        "catalog": 804.0,
+        "bodies": 125.48,
+        "hook": 38.21,
+        "steps": 76.49
+      }
+    }
+  ],
+  "note": "Offline fixture. Exact ordered reads, including no-skill cases. Warm route latencies in ms. Context estimates include the hook hint, step list and skill bodies only. Host prompts, tool schemas, caching and task completion are unmeasured."
+}

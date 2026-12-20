@@ -52,4 +52,4 @@ Python, SQLite FTS5, FastAPI, Jinja2 and the MCP Python SDK. Optional inference 
 
 ## Benchmark
 
-The [model tests](doc/models.md) compare cold and warm retrieval on 240 synthetic descriptions. [Host probes](doc/verification.md) measure what reaches the model before it responds. End-to-end task success and context savings require separate measurements.
+Run `skill-router benchmark --models off minilm e5` to compare local routing on 100 synthetic tasks. See [ordered selection accuracy, recall and latency](doc/benchmark.md) and [host probes](doc/verification.md). End-to-end task success and context savings require separate measurements.
