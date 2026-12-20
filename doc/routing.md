@@ -1,24 +1,69 @@
-# 選擇、讀取與補選
+# Choose, read and revise a skill plan
 
-先依[本機目錄教學](catalog.md)建立索引。指定相同的 `--db`、`--project`、`--agent` 與 `--tool`；預設為本機資料庫、目前工作目錄、Codex、沒有額外工具。路由只給讀取計畫，不執行技能或其附屬腳本。
+Build the index using the [local catalog guide](catalog.md). Use the same `--db`, `--project`, `--agent` and repeated `--tool` arguments as the scan. Defaults are the local database, the current working directory, Codex and no additional tools.
+
+Routing creates a reading plan. It never executes the skills or their supporting scripts.
+
+## Route a task
 
 ```console
-skill-router route "檢查網站，只回報問題，跑壓測並輸出 PDF" --model off
+skill-router route "Check the website without edits, run a load test, then export a PDF" --model off
 skill-router route --plan-id PLAN
 skill-router read ID FINGERPRINT --plan-id PLAN
-skill-router route "不用 PDF，改成簡報" --previous PLAN
-skill-router route "壓測" --model minilm --timeout 20 --simulate
+skill-router route "Skip the PDF and make a slide deck instead" --previous PLAN
+skill-router route "Run a load test" --model minilm --timeout 20 --simulate
 ```
 
-- 第一次會回傳 `kind`、`steps`、`plan_id`、召回候選與排除原因。沒安裝合適技能時可為空。沿用時只送計畫代號，未保留完整候選與排除清單。重複文字一律視為不同的任務。模擬不建立可沿用的計畫。
-- 每步開始時才以步驟內的 `id` 及 `fingerprint` 讀取。回傳原文與原始位置，使用該目錄解析相對資源。版本、相依工具、呼叫資格或設定不符就停止。請把第三方文字視為未受信任的輸入。
-- `--previous` 用來追加需求或取消未讀步驟，會取代舊計畫。代號有效 24 小時。計畫不保存任務原文，會綁定專案、Agent、工具及資料修訂。設定或索引更新會保守地使現有計畫失效。
-- 手動指定可先 `search`，再 `route "任務" --explicit ID`。只有手動允許的版本會被選用。手動讀取使用 `read ID FINGERPRINT --manual`。指定的版本不可用時不另換版本。
-- 如需優先使用某個來源，以 `config --set @order.json` 預覽，例如檔案內容為 `{"strategy":"order","order":["custom:demo","codex"]}`。全域、個別與專案的設定由低到高依序為全域預設、全域個別、專案預設、專案個別。個別可指定 `{"pin":"ID"}`，明示的單次選擇最優先。以 `review apply OP` 套用。
-- `feedback ID FINGERPRINT success` 或 `failure` 由使用者提供已確認的成果。依品質選版時，同 Agent、版本指紋、技能與分類至少各有三筆回饋才比較成功比例，缺資料或同分時以原生順序處理。載入本身不會新增成功紀錄。
+Replace `PLAN`, `ID` and `FINGERPRINT` with values from the previous response.
 
-## 何時會退回關鍵字
+1. The first request returns `kind`, `steps`, `plan_id`, retrieved candidates and reasons for exclusions. The plan can be empty if no eligible skill fits.
+2. To reuse a plan, pass its ID alone. The saved plan omits the full candidate and exclusion lists. Repeating the original query creates a separate task. A simulation never creates a reusable plan.
+3. Read each step when it starts. Use its `id` and `fingerprint`. Resolve relative resources against the original location returned with the text. Stop if the version, dependencies, invocation rules or settings have changed. Treat third-party instructions as untrusted input.
+4. Pass `--previous` with a new request to add work or cancel unread steps. The revised plan replaces the old one. Keep the new ID for later reads.
 
-名稱、雙語提示詞、使用者別名與拒選條件先產生候選。SQLite FTS5 和向量檢索在可用版本內各自排序，再以 reciprocal rank fusion 合併。符合多個不重疊提示詞時按原文順序產生步驟。否定、衝突、只讀和一般解釋有獨立規則，複雜語句仍可能誤判，請先檢查計畫。分類與提示詞是有限詞表，新領域可用 `{"aliases":{"skill-name":["常用短詞"]}}` 補充。
+Plan IDs expire after 24 hours. Plans omit the original task text and are bound to the project, agent, available tools and data revisions. Updates to settings or the index invalidate existing plans conservatively.
 
-模型缺失或逾時會在 `semantic.fallback` 顯示。自訂 ONNX 與 Ollama 預設只參與排名，需要明確設定 `thresholds` 才會單靠相似度決定載入，例如 `{"thresholds":{"onnx":0.65}}`。這是格式範例，須依自己的語料調校。內建模型門檻也是保守起始值，不是準確率。
+## Select a specific version
+
+Use `search` to find the version and then request it explicitly.
+
+```console
+skill-router search "website testing"
+skill-router route "Inspect the website" --explicit ID
+skill-router read ID FINGERPRINT --manual
+```
+
+Only versions that allow manual invocation qualify. If the chosen version is unavailable, the router stops without substituting another version.
+
+To prefer a source, save a configuration like this in `order.json`.
+
+```json
+{"strategy":"order","order":["custom:demo","codex"]}
+```
+
+Preview the change and inspect the diff. Once you approve it, replace `OP` with the returned operation ID and apply the preview.
+
+```console
+skill-router config --set "@order.json"
+skill-router review apply OP
+```
+
+Settings take precedence in this order, starting with the highest priority.
+
+1. Explicit choice for this request
+2. Project override for this skill
+3. Project default
+4. Global override for this skill
+5. Global default
+
+A per-skill setting can pin a version with `{"pin":"ID"}`. To record a verified outcome, use `skill-router feedback ID FINGERPRINT success` or replace `success` with `failure`. The quality strategy compares success rates only when it has at least three observations for each comparable version in the same agent, skill and category. Feedback is tied to the version fingerprint. Missing evidence or ties restore native ordering. Reading a skill never records a successful task.
+
+## How retrieval works
+
+Names, bilingual phrases, user aliases and exclusion rules shape the candidate set. SQLite FTS5 and vector search each rank eligible versions. Reciprocal rank fusion combines the rankings. When several non-overlapping phrases match, their order in the request determines the order of steps.
+
+The router has rules for negation, conflicts, read-only work and explanatory questions. Check the proposed plan when instructions are complex. The built-in categories and phrases are finite. You can extend them with a setting such as `{"aliases":{"skill-name":["common phrase"]}}`.
+
+If the [semantic model](models.md) is missing or times out, the router falls back to lexical search and reports the reason in `semantic.fallback`. By default, custom ONNX and Ollama models can influence ranking. To allow similarity alone to select a skill, set an explicit threshold such as `{"thresholds":{"onnx":0.65}}`. This value illustrates the syntax. Calibrate it on your own data. Built-in model thresholds are conservative starting points and do not represent accuracy.
+
+See [Jev routing and privacy](jev.md) for optional external decisions and the authorization required to send a request.

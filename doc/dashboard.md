@@ -1,32 +1,45 @@
-# 本機 Dashboard
+# Local dashboard
 
-先以 CLI 掃描專案，再從同一個專案和資料庫啟動。
+Install the dashboard dependencies from the repository root. Scan the project, then start the dashboard with the same project and database.
 
 ```console
+python -m pip install -e ".[dashboard]"
 skill-router scan
 skill-router dashboard
 ```
 
-在瀏覽器開啟終端機印出的一次性連結。連結只供這次操作使用，請勿轉傳、截圖公開或寫進版本控制。伺服器只綁定 `127.0.0.1`，預設連接埠為 `8765`。需要停止時，在啟動它的終端機按 `Ctrl+C`。CLI 和 Agent 路由不依賴此服務。
+Open the one-time link printed in the terminal. Keep the link private. Avoid sharing it in messages, screenshots, logs, or commits. The server listens on `127.0.0.1` and uses port `8765` by default. Use `skill-router dashboard --port 0` to choose an available port.
 
-## 常用操作
+Press `Ctrl+C` in the terminal to stop the server. The CLI and agent routing keep working independently. For an isolated trial, start with the [test catalog](catalog.md#try-a-private-test-catalog) and launch the dashboard in the same shell after its custom-only scan.
 
-- **技能庫**　用名稱、用途、中文別名或來源、分類、標籤搜尋。選擇分類時會包含子分類。選取一列查看版本來源、可用原因、必要工具與完整指紋。按「比較同名版本」核對差異。按「預覽正文」才會用識別碼和版本向 Router 要求手動讀取。正文只顯示純文字，受限或已變更的版本不會被代換。
-- **待確認**　勾選單筆或本頁全部，展開「調整建議」即可修改分類和標籤。按「預覽變更」確認差異，再按「確認套用」。也可選擇略過。每頁 25 筆，換頁或重新整理會清除尚未送出的選取與編輯。
-- **路由模擬**　輸入任務，比較模式、隱私設定和模型。結果列出建議順序、候選、排除原因、降級與實際外部請求數。模擬一律在本機完成，選擇 Jev 只會檢查本機替代流程，無法據此評估 Jev 線上品質。此頁不會執行技能。
-- **設定**　先選全域或專案，再依需要指定個別技能。畫面標出生效來源和覆寫關係。專案預設頁可以修改來源分類策略或停用既有自訂來源。新增、重新啟用來源、指定模型路徑及修改本機推論服務位址仍透過 CLI。更改路由或隱私設定不會授予連線或付費推論權限。
-- **Benchmark**　顯示既有資料庫對應的最近一次比較，包含樣本、選用吻合率、前 3 召回、Context、p50、p95、費用與失敗案例。未取得的數據標為「未驗證」。開啟頁面不會重新執行測試。
+## Find and review skills
 
-上方可切換已索引的專案與 Agent，使用明暗主題切換按鈕可變更外觀。鍵盤使用者可按 `Tab` 移動焦點、`Space` 勾選、`Enter` 開啟操作、`Esc` 關閉對話框。
+The interface uses Traditional Chinese. The English descriptions below follow the five pages in navigation order.
 
-## 異動與衝突
+| Page | What you can do |
+| --- | --- |
+| Skill library | Search by name, purpose, or a Chinese alias. Filter by source, category, or tag. A category includes its descendants. Select a skill to inspect its source, eligibility, required tools, and fingerprint. Compare versions that share a name. |
+| Pending reviews | Select individual suggestions or the entire page. Expand a suggestion to edit its category and tags. Preview the batch, check the differences, and confirm. You can also skip suggestions. Each page holds 25 items. Changing pages or refreshing clears unsent edits and selections. |
+| Routing simulator | Enter a task and compare modes, privacy settings, and models. Inspect candidate rankings, suggested reading order, exclusions, fallback reasons, and the external request count. Simulation stays local and never runs a skill. Selecting Jev exercises the local fallback, so the result cannot establish live Jev quality. |
+| Settings | Choose a project or global scope and optionally enter one skill name. Inspect the active setting and the override that supplied it. Project defaults let you change source classification policies and disable existing custom sources. |
+| Benchmark | Read the most recent report for the active database. Compare sample counts, exact matches, recall at three, context use, p50, p95, cost, and failures. Missing values appear as unverified. Opening this page only reads the existing report. |
 
-預覽綁定目前分頁工作階段、專案和 Agent。套用前須核對目錄、審核與設定的修訂號。若其他入口先更新了任何一項，請重新整理後再次選取和預覽。系統不會部分寫入，遇到連線中斷也不會自動重送。
+The library fetches a skill's full text only when you request a manual preview. The router checks the identifier, fingerprint, and permissions. It displays the text literally and refuses a changed or restricted version.
 
-按「異動紀錄」查詢這個分頁最近送出的批次，或輸入其他入口提供的批次代號。已套用的分類和可在網頁更新的設定支援預覽回復。若後續已改動同一欄位，回復會停止。涉及來源路徑、重新啟用來源等超出網頁權限的操作，需從 CLI 處理。
+Use the CLI to add or re-enable sources, choose model paths, or change a local inference service address. Changing a routing or privacy setting in the browser grants no permission to contact an external service or incur charges.
 
-## 本機存取限制
+## Navigate by keyboard
 
-啟動連結的授權碼放在網址片段，頁面取得後立即清除，再以同源要求交換一次性工作階段。資料操作需要 HttpOnly Cookie、分頁內的 CSRF 驗證值、相符的 Host 與 Origin。工作階段最多持續 8 小時。若已關閉授權分頁或過期，請重新啟動 Dashboard 取得新連結。
+Use the top bar to switch between indexed projects and agents or toggle the light and dark themes. Press `Tab` to move focus, `Space` to toggle a checkbox, `Enter` to activate a control, and `Esc` to close a dialog.
 
-所有指令碼、圖示和樣式從本機載入。伺服器不信任轉送標頭，不支援代理到區域網路。請勿將此管理入口公開或與其他人共用。
+## Recover from a conflict or interrupted write
+
+A preview belongs to the current dashboard session, project, and agent. Before applying it, the router checks the catalog, review, and settings revisions. If another client has changed any of them, refresh the page, select the items again, and review a fresh preview. Each batch applies atomically. A lost connection never triggers an automatic write retry.
+
+Open the change history to inspect recent operations submitted from this tab. You can also enter an operation ID from another client. To reverse an applied review or an allowed settings change, preview the reversal before confirming it. A later edit to the same field blocks the reversal. Use the CLI for operations beyond the dashboard's permissions, including changes to source paths or reactivating a source.
+
+## Local access controls
+
+The initial secret travels in the URL fragment. The page removes it from the address bar and exchanges it once for a local session. Data requests require an HttpOnly cookie, a CSRF token held in the tab, and matching Host and Origin values. Sessions last up to eight hours. If you close the authorized tab or the session expires, restart the dashboard to get a new link.
+
+Scripts, icons, and styles load locally. The server ignores forwarded client addresses. Keep this management interface private and avoid forwarding it to a network or sharing it through a reverse proxy.

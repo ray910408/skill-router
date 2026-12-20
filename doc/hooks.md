@@ -1,22 +1,50 @@
-# Hook 與宿主設定
+# Connect an agent with hooks and MCP
 
-先在可信任的環境安裝 `python -m pip install -e ".[mcp]"`，以同一個環境掃描專案並產生設定。輸出的命令固定使用目前的 Python 絕對路徑與隔離模式 `-I`，因此不能只從未安裝的原始碼目錄執行。使用可常駐的虛擬環境，不要指向短期測試目錄。
+Install Skill Router in a trusted, persistent Python environment. Run the scan and generate the configuration fragments from the same environment and project. The generated commands use the absolute path of the current interpreter and Python's isolated mode, `-I`. Install the package first so that those commands can import it outside the checkout.
 
 ```console
+python -m pip install -e ".[mcp]"
+skill-router scan
 skill-router adapter --agent codex
 skill-router adapter --agent claude
 skill-router adapter --agent cursor
 ```
 
-- Codex 輸出 `mcp` 內的 TOML 文字與 `hook` 內的 hooks.json 物件。Claude Code 輸出 MCP JSON 與 settings.json 的 hooks 欄位。Cursor 僅產生 mcp.json 的按需設定。可用 `--mcp-only` 強制其他端也只產生 MCP 設定。
-- 合併前先備份目標檔，保留原有伺服器與 Hook。命令輸出是 JSON，TOML 要取解碼後的字串。根據宿主的專案範圍逐一合併，僅啟用你認得的命令。不要替其他專案全域註冊此設定。Codex 可能需要從宿主介面另外信任 Hook。
-- MCP 預設只有三個查詢與讀取工具。額外的 `--admin` 限於受信任的管理工作階段。設定片段以目前專案、Agent、資料庫及 `--tool` 綁定，切換專案時須更新。此處的 Hook 與 MCP 只使用本機路由。
-- 停用時移除新增的 `skill_router` MCP 項目和對應的 `UserPromptSubmit` 命令，或在確認備份後未發生其他變更時還原備份，再重開對話。移除接入不會刪除本機索引。
+The adapter prints JSON. It leaves every host configuration file unchanged.
 
-## 如何驗證
+| Agent | MCP configuration | Submission hook |
+| --- | --- | --- |
+| Codex | Decode the TOML string in `mcp` before merging it into the project's configuration. | Merge the `hook` object into `hooks.json`. Codex may also require explicit trust in its interface. |
+| Claude Code | Merge the MCP JSON object into the project's MCP configuration. | Merge the `hooks` field from `hook` into `settings.json`. |
+| Cursor | Merge the JSON entry into `mcp.json` for on-demand use. | The adapter emits MCP configuration only. |
 
-使用新對話，觀察日誌或宿主工具紀錄。Hook 先確認工作目錄與事件類型，建議需要技能時才附加 `route_task` 和一次決策的代號。該步不傳送正文、技能描述與原始查詢。MCP 檢查版本與範圍後沿用結果，到當前步驟才用 `read_skill` 取回內容。計畫會在 24 小時後失效。
+Add `--mcp-only` to omit the hook on the other hosts. Back up each target first, preserve existing hooks and servers, and enable only commands you recognize. The snippets bind the current project, agent, database, and declared `--tool` values. Generate a new snippet for a different project and keep each registration within its intended project scope.
 
-如果宿主沒有傳回代號，不能根據文字認定是同一次任務。請在需要時手動查詢 MCP。Hook 預設給路由子程序 2.5 秒，宿主設定片段的時限為 4 秒。事件不符、未建索引、逾時與發生錯誤均不阻止提交；內部模型超時可先改用關鍵字。Hook 不會自動重送外部請求。
+The default MCP server offers three tools for search, routing, and reading. Reserve `--admin` for a trusted management session. Generated commands use local routing by default. See the [MCP guide](mcp.md) for the tool contract.
 
-`SKILL_ROUTER_HOST_TESTS=1` 搭配 `python -m pytest tests/test_hooks.py -m host` 會在暫存環境執行實際 Codex、Claude Code CLI，將原生提示送到本機模擬端點。此測試在暫存的測試腳本內引入原始碼，另以 SDK stdio 測試確認 MCP 交接。未驗證特定桌面版本的生產設定、Cursor 對話與真實模型的自主選擇。
+Only enable [external inference](jev.md) if you have permission to send future task data from this project. With explicit authorization, mode and privacy arguments, the adapter assigns external calls to the hook alone when a hook is available. Otherwise it assigns them to MCP. This prevents a failed handoff from automatically billing a second request. To revoke access, replace the generated command with a local one and restart the host session. Changing a dashboard preference does not revoke permissions embedded in a running command.
+
+## Verify the handoff
+
+1. Start a fresh conversation and inspect the host's event or tool history. The hook checks the working directory and the `UserPromptSubmit` event.
+2. Submit a task that needs a skill. The hook adds a short suggestion to call `route_task` with a plan ID. The suggestion omits the original query, descriptions, and skill bodies.
+3. Check that MCP validates the scope and versions before reusing the decision. Fetch each skill with `read_skill` when its step begins, unless the host already loaded it. Plans expire after 24 hours.
+
+If the host drops the ID, identical text alone cannot prove that two calls refer to the same submission. Query MCP explicitly when needed.
+
+The hook gives its child process 2.5 seconds by default. The generated host configuration allows four seconds. An unrelated event, missing index, timeout, or error leaves the original submission unblocked. A model timeout may trigger keyword fallback first. The hook never automatically resends an external request.
+
+## Run the isolated host checks
+
+Install the development dependencies in the same environment. To opt into the host tests for one PowerShell session, run the following commands.
+
+```powershell
+$env:SKILL_ROUTER_HOST_TESTS = '1'
+python -m pytest tests/test_hooks.py -m host
+```
+
+The tests run installed Codex and Claude Code CLIs in temporary profiles. They send native prompts to a loopback model fixture and import the source tree from temporary scripts. Separate SDK tests exercise the MCP handoff over stdio. These checks leave production desktop settings, Cursor conversations, and live model decisions unverified.
+
+## Disconnect the integration
+
+Remove only the added `skill_router` MCP entry and the corresponding `UserPromptSubmit` command. Restore a backup only after checking that no unrelated edits have occurred since it was made. Start a new conversation to verify removal. Disconnecting the host leaves the local catalog intact.
