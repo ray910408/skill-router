@@ -1,3 +1,4 @@
+import hashlib
 import json
 import re
 import runpy
@@ -17,7 +18,13 @@ compare = runpy.run_path(str(SCRIPT))["compare"]
 
 def test_holdout_has_one_skill_per_topic_and_language_with_separate_controls(tmp_path):
     fixtures = SCRIPT.parents[1] / "tests" / "fixtures"
-    data = json.loads((fixtures / "classification_holdout.json").read_bytes())
+    fixture = (fixtures / "classification_holdout.json").read_text(encoding="utf-8")
+    evidence = SCRIPT.parents[1] / "doc" / "results" / "classification-holdout.json"
+    assert (
+        hashlib.sha256(fixture.encode()).hexdigest()
+        == json.loads(evidence.read_bytes())["fixture_sha256"]
+    )
+    data = json.loads(fixture)
     calibration = json.loads((fixtures / "classification.json").read_bytes())
     assert len(data) == 56
     for field in ("name", "description"):

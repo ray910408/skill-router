@@ -1,6 +1,6 @@
 {
   "classifier_commit": "9ab66840a0f3e7c07c6d99045ee4ddbcc50001cb",
-  "fixture_sha256": "5aa0b5c6d522fd4d9dc88a336859d752c5176522bc0fba8a2b8a6970dd4800f7",
+  "fixture_sha256": "7707e4e4d7521a53a29cf65b872071d877b3d4c938a3209b61859e5166c6ebc8",
   "runs": {
     "off": {
       "cases": 56,

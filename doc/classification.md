@@ -56,7 +56,7 @@ Of the 27 entries without a rule match, MiniLM made three correct suggestions an
 
 None of these names matched a curated skill name. Both `smart` and `manual` therefore queued all 56 for review, even when a proposal was available. Keep `smart` as the default and check the purpose of unfamiliar skills before accepting a batch. The limited sample does not establish that switching models improves precision.
 
-To reproduce the original results, run the following commands with the classifier at the linked revision and the measurement script and holdout fixture from this report. Later runs measure regression on known examples.
+To reproduce the original results, use [the first complete evaluation checkout](https://github.com/ray910408/skill-router/commit/feeac4999d74240a364813570584ffdf6dedc474). The fixture digest in this report uses UTF-8 with LF line endings, as stored in Git. Later runs measure regression on known examples.
 
 ```powershell
 python scripts/measure_classification.py --dataset holdout
