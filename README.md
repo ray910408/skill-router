@@ -52,4 +52,4 @@ Python, SQLite FTS5, FastAPI, Jinja2 and the MCP Python SDK. Optional inference 
 
 ## Benchmark
 
-Run `skill-router benchmark --models off minilm e5` to compare local routing on 100 synthetic tasks. See [ordered selection accuracy, recall and latency](doc/benchmark.md) and [host probes](doc/verification.md). End-to-end task success and context savings require separate measurements.
+Run `skill-router benchmark --models off minilm e5` to compare local routing on 100 synthetic tasks. See [ordered selection accuracy, recall and latency](doc/benchmark.md), [host probes](doc/verification.md) and [request sizes](doc/host-measurements.md). Keep the native catalog enabled until whole-task measurements show a benefit.

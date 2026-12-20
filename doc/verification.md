@@ -19,6 +19,8 @@ Each check returns `true` or `false` for observed behavior and `null` for unavai
 
 The fixtures verify input to the model. They cannot establish that a model will follow suggestions, select a particular MCP tool or finish a task. The probes leave existing profiles and the native catalog intact.
 
+See the [host request measurements](host-measurements.md) for the native, MCP, Hook and compact catalog comparisons. Codex clients can check `mcpServerStatus/list` before sending the first task. An early hook hint can arrive while the tools are still loading.
+
 ## Reproduce the checks
 
 ```sh
