@@ -1,6 +1,6 @@
 # Classification policy comparison
 
-On 40 synthetic skills, `smart` assigned 20 categories and queued 20 reviews. `auto` assigned 26 categories and left 14 skills unclassified. `manual` queued all 40 skills. Every applied manual category survived a file update and rebuild. All corrected skills returned to the review queue after the update.
+The original calibration on 40 synthetic skills used [the first semantic classifier](https://github.com/ray910408/skill-router/commit/9ab66840a0f3e7c07c6d99045ee4ddbcc50001cb). With rules alone, `smart` assigned 20 categories and queued 20 reviews. `auto` assigned 26 categories and left 14 skills unclassified. `manual` queued all 40 skills. Every applied manual category survived a file update and rebuild. All corrected skills returned to the review queue after the update.
 
 ## Reproduce
 

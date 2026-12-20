@@ -8,12 +8,30 @@ from pathlib import Path
 import pytest
 
 from skill_router import topic_review
-from skill_router.classify import TOPICS, suggest
+from skill_router.classify import TOPICS
 
 SPACE = "a" * 64
 TOP, SECOND = TOPICS[:2]
 PRIVATE = "unpublished skill description"
 ITEMS = {"internal-id": PRIVATE}
+# Freeze the original 14 calibration inputs for the model-level check. The
+# scanner may recognize more of them through lexical rules in later versions.
+CALIBRATION = {
+    "browser-contract-check",
+    "throughput-lab",
+    "patch-inspector",
+    "incident-tracer",
+    "service-contract-studio",
+    "meeting-decision-capture",
+    "schema-rollforward-kit",
+    "vector-illustration-maker",
+    "trail-photo-journal",
+    "coffee-roast-notes",
+    "boardgame-night-host",
+    "home-workout-coach",
+    "family-recipe-archivist",
+    "birdwatching-logbook",
+}
 
 
 def _ranking(score=0.7, runner_up=0.5):
@@ -202,10 +220,9 @@ def test_late_success_is_discarded(monkeypatch, tmp_path):
 def test_real_models_suggest_categories_and_cache_only_taxonomy(tmp_path, model, expected):
     fixture = Path(__file__).with_name("fixtures") / "classification.json"
     rows = json.loads(fixture.read_text(encoding="utf-8"))
-    unknown = [
-        row for row in rows if suggest(row["name"], row["description"])["reason"] == "no_rule"
-    ]
+    unknown = [row for row in rows if row["name"] in CALIBRATION]
     items = {row["name"]: f"{row['name']}: {row['description']}" for row in unknown}
+    assert items.keys() == CALIBRATION
     cache = tmp_path / "vectors.sqlite"
     config = {"model": model, "timeout": 20}
     suggestions, status = topic_review.propose(items, config, cache)

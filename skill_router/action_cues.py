@@ -5,6 +5,24 @@ import re
 # Bare nouns such as "word", "patch", "minutes" and "trace" have everyday
 # meanings. Constrain the action, object and distance within each pattern.
 CONTEXT = {
+    "qa": re.compile(
+        r"\b(?:verify|exercise|test|validate|check)\b[^.;]{0,65}\bbrowser\b[^.;]{0,30}"
+        r"\b(?:navigation|journey|checkout|flow|controls?|forms?)\b|"
+        r"\b(?:web app|website|checkout|user journeys?)\b[^.;]{0,58}\b(?:in|using) (?:a |the )?(?:real )?browser\b|"
+        r"瀏覽器(?:端)?(?:功能|流程|互動)?(?:驗收|實測|驗證)"
+    ),
+    "frontend-design": re.compile(
+        r"\b(?:responsive|adaptive|mobile[- ]first)\b[^.;]{0,20}\b(?:web[- ]?page|website|web) layout\b|"
+        r"(?:網頁|網站|首頁)[^。;]{0,30}(?:版面|排版|視覺設計|響應式設計)"
+    ),
+    "remotion": re.compile(
+        r"\b(?:edit|cut|trim|splice)\b[^.;]{0,24}\b(?:clips|footage|video)\b|"
+        r"(?:錄影|影片|短片|影像素材)[^,。;]{0,18}(?:剪輯|剪成|裁剪|拼接|剪接)"
+    ),
+    "plan": re.compile(
+        r"(?:安排|規劃|擬定|分解)[^,。;]{0,22}(?:分階段實作|實作步驟|里程碑|專案時程)|"
+        r"\b(?:plan|outline|schedule)\b[^.;]{0,24}\b(?:implementation phases|project milestones)\b"
+    ),
     "documents": re.compile(
         r"(?<![a-z])word\s*(?:範本|範例|模板|報告|公文|文件|格式|合約|表單|文稿|檔案?|申請書|"
         r"[\u3400-\u9fff]{0,8}手冊|(?:forms?|reports?|handbooks?|templates?|contracts?|guides?|files?)\b)|"
@@ -53,6 +71,7 @@ CONTEXT = {
         r"畫一張(?![^,。;]{0,30}(?:流程圖|循序圖|關聯圖|mermaid))|"
         r"(?:做一張|繪製|原創|畫出|製作|設計)[^,。;]{0,32}(?:橫幅|示意圖|插圖|海報)|"
         r"(?:相片|照片|商品照|圖片|人像).{0,40}(?:去除|修掉|移除|修圖|調色|裁切|換背景)|"
+        r"(?:修復|修整|修飾|調整)[^,。;]{0,12}(?:照片|插圖|圖像|相片)|"
         r"\b(?:photo|image|picture)\b[^.;]{0,50}\bremov(?:e|ing) (?:the |its )?background\b"
     ),
     "meeting-minutes": re.compile(

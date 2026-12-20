@@ -4,6 +4,8 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
+from .action_cues import CONTEXT
+
 
 @dataclass(frozen=True)
 class Topic:
@@ -241,7 +243,8 @@ def contains(text: str, phrase: str) -> bool:
 _CLAUSE = re.compile(r"[,.;:!?。]|\b(?:but|instead)\b|但是|而是|但(?=會|可|能|提供|支援|要)")
 _EXCLUDE = re.compile(
     r"\b(?:not(?! only\b)|never|without|except|excluding|excludes|doesn't|don't|no|rather than)\b|"
-    r"不(?:用|要|必|會|需|做|含|直接|負責|支援|提供|產生|處理|更動|修改|編輯|執行|使用|建立|撰寫|生成|進行|包括)|"
+    r"不(?:用|要|必|會|需|做|含|直接|負責|支援|提供|產生|處理|更動|修改|編輯|執行|使用|建立|撰寫|生成|進行|包括|"
+    r"設計|審查|擬定|繪製|製作|檢查|測試|輸出|匯出|轉換|轉成|翻譯|整理|分析|新增|評估)|"
     r"無需|排除|避免|禁止|而非"
 )
 _DEFERRED = re.compile(
@@ -272,29 +275,46 @@ def _purpose(text: str) -> tuple[str, str]:
 
 def suggest(name: str, description: str) -> dict:
     short = normalize(name).split(":")[-1]
+    title = re.sub(r"[-_.]+", " ", short)
     text, exclusions = _purpose(normalize(description))
-    ranked = []
+    ranked, secondary = [], []
     denied = False
     for topic in TOPICS:
         exact = short in topic.names
         matches = [phrase for phrase in topic.phrases if contains(text, phrase)]
-        if not matches and exclusions and any(contains(exclusions, p) for p in topic.phrases):
+        action = CONTEXT.get(topic.names[0])
+        contextual = bool(action and action.search(text))
+        if (
+            not (matches or contextual)
+            and exclusions
+            and (
+                any(contains(exclusions, p) for p in topic.phrases)
+                or action
+                and action.search(exclusions)
+            )
+        ):
             denied = True
             continue
         if exact or matches:
-            ranked.append((exact, len(matches), topic, matches))
+            ranked.append((exact, len(matches), topic, "name" if exact else "description"))
+        elif contextual or any(" " in p and contains(title, p) for p in topic.phrases):
+            secondary.append((False, int(contextual), topic, "context"))
+    # Multiword names and action-object pairs are evidence for review only.
+    # They cannot displace a direct rule or trigger smart auto-approval.
+    if not ranked:
+        ranked = secondary
     if not ranked:
         # Avoid having a model infer the excluded purpose from the same description.
         reason = "excluded" if denied else "no_rule"
         return {"category": "", "tags": [], "aliases": [], "reason": reason, "high": False}
     ranked.sort(key=lambda item: item[:2], reverse=True)
-    exact, _, top, matches = ranked[0]
+    exact, _, top, reason = ranked[0]
     # Exact, curated name rules only. Statistical suggestions require separate calibration.
     confident = exact and len(ranked) == 1
     return {
         "category": top.category,
         "tags": list(top.tags) + (["report"] if short == "qa-only" else []),
         "aliases": list(top.phrases) + (list(READ_ONLY) if short == "qa-only" else []),
-        "reason": "conflict" if len(ranked) > 1 else "name" if exact else "description",
+        "reason": "conflict" if len(ranked) > 1 else reason,
         "high": confident,
     }

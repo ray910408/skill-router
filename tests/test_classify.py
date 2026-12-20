@@ -46,3 +46,39 @@ def test_positive_scope_remains_available(description, expected):
 def test_negative_description_prevents_confident_name_match():
     assert suggest("pdf", "Do not use for PDF files.")["reason"] == "excluded"
     assert suggest("pdf", "Prepare a PDF. No spreadsheet output.")["high"]
+
+
+@pytest.mark.parametrize(
+    ("name", "description", "expected"),
+    [
+        (
+            "host:feature-brief",
+            "Draft the HTTP contract before implementation.",
+            "Development/Design/API",
+        ),
+        ("browser-path", "Verify the checkout flow in a real browser.", "Development/Testing/QA"),
+        ("mobile-first", "規劃網站在窄螢幕的版面，不支援投影片。", "Design/Web"),
+        ("rough-cut", "把錄影素材剪成五分鐘短片，字幕另外處理。", "Media/Video"),
+        ("roadmap", "安排下一季的實作步驟與交付時間。", "Planning"),
+        ("speaker-notes-builder", "Prepare speaker notes for a talk.", "Documents/Presentation"),
+        (
+            "host:screen-reader-check",
+            "Audit form labels and controls.",
+            "Development/Testing/Accessibility",
+        ),
+        ("release_notes_helper", "Describe what changed for users.", "Development/Release"),
+    ],
+)
+def test_action_pairs_and_compound_names_suggest_without_high_confidence(
+    name, description, expected
+):
+    result = suggest(name, description)
+    assert result["category"] == expected and result["reason"] == "context"
+    assert not result["high"]
+
+
+def test_context_never_displaces_a_direct_match_or_a_negative_restriction():
+    assert suggest("release-notes-organizer", "Edit a PDF.")["category"] == "Documents/PDF"
+    assert suggest("release-notes-organizer", "Do not write release notes.")["reason"] == "excluded"
+    assert suggest("kv-memo", "不設計 webhook API，僅同步文字。")["reason"] == "excluded"
+    assert suggest("word-cloud", "Group repeated words from messages.")["reason"] == "no_rule"

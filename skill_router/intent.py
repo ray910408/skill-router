@@ -267,7 +267,7 @@ def signals(query: str, items: list[dict], explicit=None) -> tuple[dict, dict, b
             phrases.difference_update(READ_ONLY)
             phrases.update(CUES["qa"])
         hits = []
-        pattern = CONTEXT.get(short)
+        pattern = CONTEXT.get("qa" if short == "qa-only" else short)
         if pattern and (match := pattern.search(query)):
             if _negative(query, match.start(), match[0]):
                 blocked[key] = "negated_or_read_only"

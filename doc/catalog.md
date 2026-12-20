@@ -96,6 +96,8 @@ Set `classification` back to `rules` and rescan to stop making semantic suggesti
 
 The classifier distinguishes common exclusions in English and Traditional Chinese from positive descriptions. For example, “Save a meeting summary. PDF export is handled separately.” cannot assign a PDF category from the second sentence. When the only matching topic is excluded, the proposal reason is `excluded` and the scan skips semantic inference for that skill. The original description stays searchable. Review ambiguous wording manually.
 
+When the name and description have no direct rule match, the classifier looks for action and object pairs such as “draft an HTTP contract” and multiword terms in compound names such as `screen-reader-check`. These suggestions use the reason `context`. Under `smart` they wait for review. They cannot override a direct rule.
+
 ## Select sources and scope
 
 - **Default scan.** `skill-router scan` reads the current project's and user's Codex, Claude Code, Cursor, and shared `.agents` directories, plus configured custom sources. Each scan replaces the complete snapshot for that project. Missing or unreadable skills drop out of routing. Check `diagnostics` for problems. The router stores manual decisions separately.
