@@ -2,6 +2,22 @@
 
 Separate experiments cover [classification and review](classification.md) and [CLI request sizes](host-measurements.md).
 
+## Workflow stress test
+
+**MiniLM improved from 22/60 to 29/60 exact matches** on the same 60 new requests. These include 40 ordered workflows. The [baseline](results/workflows-before.json) uses [33d54b1](https://github.com/ray910408/skill-router/commit/33d54b18cf46347838fe17b25773d5934e8fe5ae). The [updated results](results/workflows-after.json) use [7a1005f](https://github.com/ray910408/skill-router/commit/7a1005f020631d777947c1892a4efac65aee2c3a), which adds step-level retrieval, changes similarity thresholds and matches actions with objects. The comparison measures the combined change. Both versions used the same skills, labels, model files and runtime, with zero fallbacks and zero external inference requests.
+
+| Search | Ordered reads out of 60 | Multi-step out of 40 | Step recall in first three | Warm p50 in ms | Warm p95 in ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| BM25 and aliases | 22 → 27 | 10 → 14 | 83/110 both | 16.0 → 16.9 | 26.0 → 27.5 |
+| Plus MiniLM | 22 → 29 | 10 → 16 | 96/110 both | 34.0 → 36.8 | 51.0 → 52.5 |
+| Plus E5 | 22 → 27 | 10 → 14 | 97/110 both | 38.3 → 45.0 | 49.6 → 64.4 |
+
+All six runs selected a forbidden skill on 8/60 tasks and activated a skill for 4/10 requests that needed none. The updated MiniLM result still missed at least one step on 25 requests. Common errors involved indirect wording, canceled work and references to already prepared inputs. The results support reviewing proposed steps before relying on them for complex work. They do not show that the router can replace native discovery.
+
+With MiniLM, estimated hook, step and body text rose from 334.75 to 372.95 tokens per request as more skills were read. These figures exclude host messages and tool schemas. Each version ran once on Windows, baseline first. The small timing differences may reflect machine load.
+
+To reproduce the baseline, use a disposable checkout at the baseline revision. Copy only the later [workflows.json](../skill_router/data/workflows.json) over `skill_router/data/evaluation.json` in that disposable copy and run the evaluation command below from there. The old runner records the set as `evaluation`. In a separate checkout at the updated revision, use `--dataset workflows`. Both reports must have the same `fixture_hash` beginning with `33d0d66c287d`. Subsequent runs of these cases are regression checks.
+
 ## Second evaluation
 
 At [revision 33d54b1](https://github.com/ray910408/skill-router/commit/33d54b18cf46347838fe17b25773d5934e8fe5ae), MiniLM selected the complete sequence in **46 of 60 new requests**. The two other backends each matched 44. All runs used the same 20 skills, no provider requests and no fallback. The [raw holdout results](results/holdout.json) include failure IDs and the environment. These are synthetic requests from a separate author using the same catalog. They cannot establish a production success rate.
@@ -39,6 +55,7 @@ python -m pip install -e ".[semantic,benchmark]"
 $env:SKILL_ROUTER_MODELS = (Resolve-Path '.local/models').Path
 skill-router benchmark --dataset evaluation --db .local/evaluation.sqlite3 --models off minilm e5 --token-table .local/o200k_base.tiktoken
 skill-router benchmark --dataset holdout --db .local/holdout.sqlite3 --models off minilm e5 --token-table .local/o200k_base.tiktoken
+skill-router benchmark --dataset workflows --db .local/workflows.sqlite3 --models off minilm e5 --token-table .local/o200k_base.tiktoken
 ```
 
 The command creates a temporary project and a separate SQLite index. The CLI prints JSON and replaces the latest report next to the selected database, with a `.benchmark.json` suffix. The dashboard reads this file. The test never runs a skill's instructions or sends a task to a live model.

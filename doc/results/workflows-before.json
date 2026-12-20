@@ -1,0 +1,1559 @@
+{
+  "dataset": "evaluation",
+  "fixture_hash": "33d0d66c287d748a79128779027e8120ec8afb0c110a5cdc6572a345afb7e105",
+  "agent": "codex",
+  "environment": {
+    "python": "3.13.9",
+    "sqlite": "3.51.0",
+    "os": "Windows",
+    "arch": "AMD64"
+  },
+  "tokenizer": "o200k_base",
+  "timeout": 20,
+  "runs": [
+    {
+      "cases": 60,
+      "exact": 0.36666666666666664,
+      "positive_cases": 50,
+      "negative_cases": 10,
+      "recall_at_3": 0.7545454545454545,
+      "required_steps": 110,
+      "complete_at_3": 0.62,
+      "complete_candidates": 0.74,
+      "missed_cases": 32,
+      "false_positives": 4,
+      "forbidden_cases": 8,
+      "breakdown": {
+        "zh-TW": {
+          "cases": 30,
+          "correct": 9
+        },
+        "multi": {
+          "cases": 40,
+          "correct": 10
+        },
+        "en": {
+          "cases": 15,
+          "correct": 7
+        },
+        "mixed": {
+          "cases": 15,
+          "correct": 6
+        },
+        "contrast": {
+          "cases": 10,
+          "correct": 6
+        },
+        "negative": {
+          "cases": 5,
+          "correct": 1
+        },
+        "none": {
+          "cases": 5,
+          "correct": 5
+        }
+      },
+      "failures": [
+        {
+          "id": "W002",
+          "expected": [
+            "code-review",
+            "unit-tests"
+          ],
+          "actual": [
+            "unit-tests"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W003",
+          "expected": [
+            "audio-transcription",
+            "meeting-minutes"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "W004",
+          "expected": [
+            "api-design",
+            "mermaid-diagrams"
+          ],
+          "actual": [
+            "mermaid-diagrams"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W005",
+          "expected": [
+            "diagnosing-bugs",
+            "unit-tests"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "W007",
+          "expected": [
+            "release-notes",
+            "documents"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "W008",
+          "expected": [
+            "imagegen",
+            "presentations"
+          ],
+          "actual": [
+            "presentations"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W009",
+          "expected": [
+            "pdf",
+            "documents"
+          ],
+          "actual": [
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W010",
+          "expected": [
+            "database-migrations",
+            "mermaid-diagrams"
+          ],
+          "actual": [
+            "mermaid-diagrams"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W012",
+          "expected": [
+            "subtitle-translation",
+            "pdf"
+          ],
+          "actual": [
+            "subtitle-translation",
+            "pdf",
+            "audio-transcription"
+          ],
+          "forbidden": [
+            "audio-transcription"
+          ]
+        },
+        {
+          "id": "W013",
+          "expected": [
+            "benchmark",
+            "presentations"
+          ],
+          "actual": [
+            "presentations"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W015",
+          "expected": [
+            "meeting-minutes",
+            "api-design"
+          ],
+          "actual": [
+            "meeting-minutes"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W016",
+          "expected": [
+            "audio-transcription",
+            "documents"
+          ],
+          "actual": [
+            "documents"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W017",
+          "expected": [
+            "documents",
+            "imagegen"
+          ],
+          "actual": [
+            "documents"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W018",
+          "expected": [
+            "code-review",
+            "release-notes"
+          ],
+          "actual": [
+            "release-notes"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W019",
+          "expected": [
+            "diagnosing-bugs",
+            "database-migrations"
+          ],
+          "actual": [
+            "diagnosing-bugs"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W021",
+          "expected": [
+            "mermaid-diagrams",
+            "documents"
+          ],
+          "actual": [
+            "mermaid-diagrams"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W022",
+          "expected": [
+            "qa-only",
+            "documents"
+          ],
+          "actual": [
+            "qa-only"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W023",
+          "expected": [
+            "unit-tests",
+            "benchmark"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "W026",
+          "expected": [
+            "api-design",
+            "database-migrations",
+            "mermaid-diagrams"
+          ],
+          "actual": [
+            "api-design",
+            "mermaid-diagrams"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W027",
+          "expected": [
+            "audio-transcription",
+            "meeting-minutes",
+            "release-notes"
+          ],
+          "actual": [
+            "meeting-minutes"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W028",
+          "expected": [
+            "diagnosing-bugs",
+            "unit-tests",
+            "benchmark"
+          ],
+          "actual": [
+            "benchmark"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W029",
+          "expected": [
+            "imagegen",
+            "documents",
+            "pdf"
+          ],
+          "actual": [
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W030",
+          "expected": [
+            "qa-only",
+            "accessibility-audit",
+            "documents"
+          ],
+          "actual": [
+            "qa-only",
+            "accessibility-audit"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W031",
+          "expected": [
+            "code-review",
+            "unit-tests",
+            "release-notes"
+          ],
+          "actual": [
+            "unit-tests"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W033",
+          "expected": [
+            "meeting-minutes",
+            "api-design",
+            "documents"
+          ],
+          "actual": [
+            "meeting-minutes",
+            "api-design"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W034",
+          "expected": [
+            "database-migrations",
+            "benchmark",
+            "spreadsheets"
+          ],
+          "actual": [
+            "benchmark",
+            "spreadsheets"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W035",
+          "expected": [
+            "qa",
+            "benchmark",
+            "presentations"
+          ],
+          "actual": [
+            "qa",
+            "presentations"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W036",
+          "expected": [
+            "audio-transcription",
+            "subtitle-translation",
+            "pdf"
+          ],
+          "actual": [
+            "subtitle-translation",
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W039",
+          "expected": [
+            "diagnosing-bugs",
+            "unit-tests",
+            "qa",
+            "benchmark"
+          ],
+          "actual": [
+            "unit-tests",
+            "qa-only"
+          ],
+          "forbidden": [
+            "qa-only"
+          ]
+        },
+        {
+          "id": "W040",
+          "expected": [
+            "code-review",
+            "api-design",
+            "database-migrations",
+            "mermaid-diagrams"
+          ],
+          "actual": [
+            "mermaid-diagrams"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W043",
+          "expected": [
+            "spreadsheets"
+          ],
+          "actual": [
+            "csv-cleanup",
+            "spreadsheets"
+          ],
+          "forbidden": [
+            "csv-cleanup"
+          ]
+        },
+        {
+          "id": "W045",
+          "expected": [
+            "code-review"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "W047",
+          "expected": [
+            "meeting-minutes"
+          ],
+          "actual": [
+            "audio-transcription"
+          ],
+          "forbidden": [
+            "audio-transcription"
+          ]
+        },
+        {
+          "id": "W048",
+          "expected": [
+            "diagnosing-bugs"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "W052",
+          "expected": [],
+          "actual": [
+            "release-notes"
+          ],
+          "forbidden": [
+            "release-notes"
+          ]
+        },
+        {
+          "id": "W053",
+          "expected": [],
+          "actual": [
+            "spreadsheets",
+            "csv-cleanup"
+          ],
+          "forbidden": [
+            "csv-cleanup",
+            "spreadsheets"
+          ]
+        },
+        {
+          "id": "W054",
+          "expected": [],
+          "actual": [
+            "presentations"
+          ],
+          "forbidden": [
+            "presentations"
+          ]
+        },
+        {
+          "id": "W055",
+          "expected": [],
+          "actual": [
+            "audio-transcription"
+          ],
+          "forbidden": [
+            "audio-transcription"
+          ]
+        }
+      ],
+      "samples": 60,
+      "p50_ms": 16.013,
+      "p95_ms": 25.97,
+      "model": "off",
+      "mode": "local",
+      "actual_mode": "local",
+      "cost": 0,
+      "requests": 0,
+      "cold_ms": 42.626,
+      "warmup": {
+        "model": "off",
+        "space": null,
+        "fallback": null,
+        "cache_hits": 0
+      },
+      "cache_hits": 0,
+      "fallback": null,
+      "fallback_counts": {},
+      "route_and_read": {
+        "samples": 60,
+        "p50_ms": 35.692,
+        "p95_ms": 61.064
+      },
+      "context_tokens": 325.43,
+      "components": {
+        "catalog": 804.0,
+        "bodies": 174.93,
+        "hook": 46.07,
+        "steps": 104.43
+      }
+    },
+    {
+      "cases": 60,
+      "exact": 0.36666666666666664,
+      "positive_cases": 50,
+      "negative_cases": 10,
+      "recall_at_3": 0.8727272727272727,
+      "required_steps": 110,
+      "complete_at_3": 0.82,
+      "complete_candidates": 0.98,
+      "missed_cases": 32,
+      "false_positives": 4,
+      "forbidden_cases": 8,
+      "breakdown": {
+        "zh-TW": {
+          "cases": 30,
+          "correct": 9
+        },
+        "multi": {
+          "cases": 40,
+          "correct": 10
+        },
+        "en": {
+          "cases": 15,
+          "correct": 7
+        },
+        "mixed": {
+          "cases": 15,
+          "correct": 6
+        },
+        "contrast": {
+          "cases": 10,
+          "correct": 6
+        },
+        "negative": {
+          "cases": 5,
+          "correct": 1
+        },
+        "none": {
+          "cases": 5,
+          "correct": 5
+        }
+      },
+      "failures": [
+        {
+          "id": "W002",
+          "expected": [
+            "code-review",
+            "unit-tests"
+          ],
+          "actual": [
+            "unit-tests"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W003",
+          "expected": [
+            "audio-transcription",
+            "meeting-minutes"
+          ],
+          "actual": [
+            "meeting-minutes"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W004",
+          "expected": [
+            "api-design",
+            "mermaid-diagrams"
+          ],
+          "actual": [
+            "mermaid-diagrams"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W005",
+          "expected": [
+            "diagnosing-bugs",
+            "unit-tests"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "W007",
+          "expected": [
+            "release-notes",
+            "documents"
+          ],
+          "actual": [
+            "release-notes"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W008",
+          "expected": [
+            "imagegen",
+            "presentations"
+          ],
+          "actual": [
+            "presentations"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W009",
+          "expected": [
+            "pdf",
+            "documents"
+          ],
+          "actual": [
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W010",
+          "expected": [
+            "database-migrations",
+            "mermaid-diagrams"
+          ],
+          "actual": [
+            "mermaid-diagrams"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W012",
+          "expected": [
+            "subtitle-translation",
+            "pdf"
+          ],
+          "actual": [
+            "subtitle-translation",
+            "pdf",
+            "audio-transcription"
+          ],
+          "forbidden": [
+            "audio-transcription"
+          ]
+        },
+        {
+          "id": "W013",
+          "expected": [
+            "benchmark",
+            "presentations"
+          ],
+          "actual": [
+            "presentations"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W015",
+          "expected": [
+            "meeting-minutes",
+            "api-design"
+          ],
+          "actual": [
+            "meeting-minutes"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W016",
+          "expected": [
+            "audio-transcription",
+            "documents"
+          ],
+          "actual": [
+            "documents"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W017",
+          "expected": [
+            "documents",
+            "imagegen"
+          ],
+          "actual": [
+            "documents"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W018",
+          "expected": [
+            "code-review",
+            "release-notes"
+          ],
+          "actual": [
+            "release-notes"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W019",
+          "expected": [
+            "diagnosing-bugs",
+            "database-migrations"
+          ],
+          "actual": [
+            "diagnosing-bugs"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W021",
+          "expected": [
+            "mermaid-diagrams",
+            "documents"
+          ],
+          "actual": [
+            "mermaid-diagrams"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W022",
+          "expected": [
+            "qa-only",
+            "documents"
+          ],
+          "actual": [
+            "qa-only"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W023",
+          "expected": [
+            "unit-tests",
+            "benchmark"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "W026",
+          "expected": [
+            "api-design",
+            "database-migrations",
+            "mermaid-diagrams"
+          ],
+          "actual": [
+            "api-design",
+            "mermaid-diagrams"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W027",
+          "expected": [
+            "audio-transcription",
+            "meeting-minutes",
+            "release-notes"
+          ],
+          "actual": [
+            "meeting-minutes"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W028",
+          "expected": [
+            "diagnosing-bugs",
+            "unit-tests",
+            "benchmark"
+          ],
+          "actual": [
+            "benchmark"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W029",
+          "expected": [
+            "imagegen",
+            "documents",
+            "pdf"
+          ],
+          "actual": [
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W030",
+          "expected": [
+            "qa-only",
+            "accessibility-audit",
+            "documents"
+          ],
+          "actual": [
+            "qa-only",
+            "accessibility-audit"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W031",
+          "expected": [
+            "code-review",
+            "unit-tests",
+            "release-notes"
+          ],
+          "actual": [
+            "unit-tests"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W033",
+          "expected": [
+            "meeting-minutes",
+            "api-design",
+            "documents"
+          ],
+          "actual": [
+            "meeting-minutes",
+            "api-design"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W034",
+          "expected": [
+            "database-migrations",
+            "benchmark",
+            "spreadsheets"
+          ],
+          "actual": [
+            "benchmark",
+            "spreadsheets"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W035",
+          "expected": [
+            "qa",
+            "benchmark",
+            "presentations"
+          ],
+          "actual": [
+            "qa",
+            "presentations"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W036",
+          "expected": [
+            "audio-transcription",
+            "subtitle-translation",
+            "pdf"
+          ],
+          "actual": [
+            "subtitle-translation",
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W039",
+          "expected": [
+            "diagnosing-bugs",
+            "unit-tests",
+            "qa",
+            "benchmark"
+          ],
+          "actual": [
+            "unit-tests",
+            "qa-only"
+          ],
+          "forbidden": [
+            "qa-only"
+          ]
+        },
+        {
+          "id": "W040",
+          "expected": [
+            "code-review",
+            "api-design",
+            "database-migrations",
+            "mermaid-diagrams"
+          ],
+          "actual": [
+            "mermaid-diagrams"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W043",
+          "expected": [
+            "spreadsheets"
+          ],
+          "actual": [
+            "csv-cleanup",
+            "spreadsheets"
+          ],
+          "forbidden": [
+            "csv-cleanup"
+          ]
+        },
+        {
+          "id": "W045",
+          "expected": [
+            "code-review"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "W047",
+          "expected": [
+            "meeting-minutes"
+          ],
+          "actual": [
+            "audio-transcription"
+          ],
+          "forbidden": [
+            "audio-transcription"
+          ]
+        },
+        {
+          "id": "W048",
+          "expected": [
+            "diagnosing-bugs"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "W052",
+          "expected": [],
+          "actual": [
+            "release-notes"
+          ],
+          "forbidden": [
+            "release-notes"
+          ]
+        },
+        {
+          "id": "W053",
+          "expected": [],
+          "actual": [
+            "spreadsheets",
+            "csv-cleanup"
+          ],
+          "forbidden": [
+            "csv-cleanup",
+            "spreadsheets"
+          ]
+        },
+        {
+          "id": "W054",
+          "expected": [],
+          "actual": [
+            "presentations"
+          ],
+          "forbidden": [
+            "presentations"
+          ]
+        },
+        {
+          "id": "W055",
+          "expected": [],
+          "actual": [
+            "audio-transcription"
+          ],
+          "forbidden": [
+            "audio-transcription"
+          ]
+        }
+      ],
+      "samples": 60,
+      "p50_ms": 34.036,
+      "p95_ms": 50.982,
+      "model": "minilm",
+      "mode": "local",
+      "actual_mode": "local",
+      "cost": 0,
+      "requests": 0,
+      "cold_ms": 1522.09,
+      "warmup": {
+        "model": "minilm",
+        "space": "5ae4d04deac9b2cbfdaddcdd57e584c5ef6a19705ce2e1afa0b35416fa26278b",
+        "fallback": null,
+        "cache_hits": 0,
+        "name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+        "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+        "dimension": 384,
+        "backend": "onnxruntime-cpu",
+        "runtime": "1.27.0",
+        "precision": "quint8-avx2",
+        "weights_sha256": "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f",
+        "max_length": 128,
+        "threads": 4
+      },
+      "cache_hits": 1118,
+      "fallback": null,
+      "fallback_counts": {},
+      "route_and_read": {
+        "samples": 60,
+        "p50_ms": 52.75,
+        "p95_ms": 86.914
+      },
+      "context_tokens": 334.75,
+      "components": {
+        "catalog": 804.0,
+        "bodies": 179.5,
+        "hook": 47.93,
+        "steps": 107.32
+      }
+    },
+    {
+      "cases": 60,
+      "exact": 0.36666666666666664,
+      "positive_cases": 50,
+      "negative_cases": 10,
+      "recall_at_3": 0.8818181818181818,
+      "required_steps": 110,
+      "complete_at_3": 0.8,
+      "complete_candidates": 0.98,
+      "missed_cases": 32,
+      "false_positives": 4,
+      "forbidden_cases": 8,
+      "breakdown": {
+        "zh-TW": {
+          "cases": 30,
+          "correct": 9
+        },
+        "multi": {
+          "cases": 40,
+          "correct": 10
+        },
+        "en": {
+          "cases": 15,
+          "correct": 7
+        },
+        "mixed": {
+          "cases": 15,
+          "correct": 6
+        },
+        "contrast": {
+          "cases": 10,
+          "correct": 6
+        },
+        "negative": {
+          "cases": 5,
+          "correct": 1
+        },
+        "none": {
+          "cases": 5,
+          "correct": 5
+        }
+      },
+      "failures": [
+        {
+          "id": "W002",
+          "expected": [
+            "code-review",
+            "unit-tests"
+          ],
+          "actual": [
+            "code-review"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W003",
+          "expected": [
+            "audio-transcription",
+            "meeting-minutes"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "W004",
+          "expected": [
+            "api-design",
+            "mermaid-diagrams"
+          ],
+          "actual": [
+            "mermaid-diagrams"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W005",
+          "expected": [
+            "diagnosing-bugs",
+            "unit-tests"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "W007",
+          "expected": [
+            "release-notes",
+            "documents"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "W008",
+          "expected": [
+            "imagegen",
+            "presentations"
+          ],
+          "actual": [
+            "presentations"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W009",
+          "expected": [
+            "pdf",
+            "documents"
+          ],
+          "actual": [
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W010",
+          "expected": [
+            "database-migrations",
+            "mermaid-diagrams"
+          ],
+          "actual": [
+            "mermaid-diagrams"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W012",
+          "expected": [
+            "subtitle-translation",
+            "pdf"
+          ],
+          "actual": [
+            "subtitle-translation",
+            "pdf",
+            "audio-transcription"
+          ],
+          "forbidden": [
+            "audio-transcription"
+          ]
+        },
+        {
+          "id": "W013",
+          "expected": [
+            "benchmark",
+            "presentations"
+          ],
+          "actual": [
+            "presentations"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W015",
+          "expected": [
+            "meeting-minutes",
+            "api-design"
+          ],
+          "actual": [
+            "meeting-minutes"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W016",
+          "expected": [
+            "audio-transcription",
+            "documents"
+          ],
+          "actual": [
+            "documents"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W017",
+          "expected": [
+            "documents",
+            "imagegen"
+          ],
+          "actual": [
+            "documents"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W018",
+          "expected": [
+            "code-review",
+            "release-notes"
+          ],
+          "actual": [
+            "release-notes"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W019",
+          "expected": [
+            "diagnosing-bugs",
+            "database-migrations"
+          ],
+          "actual": [
+            "diagnosing-bugs"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W021",
+          "expected": [
+            "mermaid-diagrams",
+            "documents"
+          ],
+          "actual": [
+            "mermaid-diagrams"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W022",
+          "expected": [
+            "qa-only",
+            "documents"
+          ],
+          "actual": [
+            "qa-only"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W023",
+          "expected": [
+            "unit-tests",
+            "benchmark"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "W026",
+          "expected": [
+            "api-design",
+            "database-migrations",
+            "mermaid-diagrams"
+          ],
+          "actual": [
+            "api-design",
+            "mermaid-diagrams"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W027",
+          "expected": [
+            "audio-transcription",
+            "meeting-minutes",
+            "release-notes"
+          ],
+          "actual": [
+            "meeting-minutes"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W028",
+          "expected": [
+            "diagnosing-bugs",
+            "unit-tests",
+            "benchmark"
+          ],
+          "actual": [
+            "benchmark"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W029",
+          "expected": [
+            "imagegen",
+            "documents",
+            "pdf"
+          ],
+          "actual": [
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W030",
+          "expected": [
+            "qa-only",
+            "accessibility-audit",
+            "documents"
+          ],
+          "actual": [
+            "qa-only",
+            "accessibility-audit"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W031",
+          "expected": [
+            "code-review",
+            "unit-tests",
+            "release-notes"
+          ],
+          "actual": [
+            "unit-tests"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W033",
+          "expected": [
+            "meeting-minutes",
+            "api-design",
+            "documents"
+          ],
+          "actual": [
+            "meeting-minutes",
+            "api-design"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W034",
+          "expected": [
+            "database-migrations",
+            "benchmark",
+            "spreadsheets"
+          ],
+          "actual": [
+            "benchmark",
+            "spreadsheets"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W035",
+          "expected": [
+            "qa",
+            "benchmark",
+            "presentations"
+          ],
+          "actual": [
+            "qa",
+            "presentations"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W036",
+          "expected": [
+            "audio-transcription",
+            "subtitle-translation",
+            "pdf"
+          ],
+          "actual": [
+            "subtitle-translation",
+            "pdf"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W039",
+          "expected": [
+            "diagnosing-bugs",
+            "unit-tests",
+            "qa",
+            "benchmark"
+          ],
+          "actual": [
+            "unit-tests",
+            "qa-only"
+          ],
+          "forbidden": [
+            "qa-only"
+          ]
+        },
+        {
+          "id": "W040",
+          "expected": [
+            "code-review",
+            "api-design",
+            "database-migrations",
+            "mermaid-diagrams"
+          ],
+          "actual": [
+            "mermaid-diagrams"
+          ],
+          "forbidden": []
+        },
+        {
+          "id": "W043",
+          "expected": [
+            "spreadsheets"
+          ],
+          "actual": [
+            "csv-cleanup",
+            "spreadsheets"
+          ],
+          "forbidden": [
+            "csv-cleanup"
+          ]
+        },
+        {
+          "id": "W045",
+          "expected": [
+            "code-review"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "W047",
+          "expected": [
+            "meeting-minutes"
+          ],
+          "actual": [
+            "audio-transcription"
+          ],
+          "forbidden": [
+            "audio-transcription"
+          ]
+        },
+        {
+          "id": "W048",
+          "expected": [
+            "diagnosing-bugs"
+          ],
+          "actual": [],
+          "forbidden": []
+        },
+        {
+          "id": "W052",
+          "expected": [],
+          "actual": [
+            "release-notes"
+          ],
+          "forbidden": [
+            "release-notes"
+          ]
+        },
+        {
+          "id": "W053",
+          "expected": [],
+          "actual": [
+            "spreadsheets",
+            "csv-cleanup"
+          ],
+          "forbidden": [
+            "csv-cleanup",
+            "spreadsheets"
+          ]
+        },
+        {
+          "id": "W054",
+          "expected": [],
+          "actual": [
+            "presentations"
+          ],
+          "forbidden": [
+            "presentations"
+          ]
+        },
+        {
+          "id": "W055",
+          "expected": [],
+          "actual": [
+            "audio-transcription"
+          ],
+          "forbidden": [
+            "audio-transcription"
+          ]
+        }
+      ],
+      "samples": 60,
+      "p50_ms": 38.335,
+      "p95_ms": 49.553,
+      "model": "e5",
+      "mode": "local",
+      "actual_mode": "local",
+      "cost": 0,
+      "requests": 0,
+      "cold_ms": 2101.224,
+      "warmup": {
+        "model": "e5",
+        "space": "0efe0fa7be2cfa737184af064b58264930c16f3576fe84ba5d654ac535b3183c",
+        "fallback": null,
+        "cache_hits": 0,
+        "name": "intfloat/multilingual-e5-small",
+        "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+        "dimension": 384,
+        "backend": "onnxruntime-cpu",
+        "runtime": "1.27.0",
+        "precision": "fp32",
+        "weights_sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+        "max_length": 512,
+        "threads": 4
+      },
+      "cache_hits": 1118,
+      "fallback": null,
+      "fallback_counts": {},
+      "route_and_read": {
+        "samples": 60,
+        "p50_ms": 58.99,
+        "p95_ms": 92.314
+      },
+      "context_tokens": 325.27,
+      "components": {
+        "catalog": 804.0,
+        "bodies": 175.08,
+        "hook": 45.77,
+        "steps": 104.42
+      }
+    }
+  ],
+  "note": "Offline fixture. Exact ordered reads, including no-skill cases. Warm route latencies in ms. Context estimates include the hook hint, step list and skill bodies only. Host prompts, tool schemas, caching and task completion are unmeasured."
+}
