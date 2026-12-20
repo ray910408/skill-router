@@ -214,7 +214,11 @@ def evaluate(
     model_dir=None,
     ollama_model=None,
 ):
-    if dataset not in ("tuning", "evaluation") or not models or len(models) != len(set(models)):
+    if (
+        dataset not in ("tuning", "evaluation", "holdout")
+        or not models
+        or len(models) != len(set(models))
+    ):
         raise ValueError("use a built-in dataset and distinct models")
     skills = _load("skills")
     cases = _load(dataset)

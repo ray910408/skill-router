@@ -1,0 +1,698 @@
+[
+  {
+    "id": "H001",
+    "query": "社區的裝修申請書每次新增條款，後面編號就全亂了。幫我把附件改成會自動接號的 Word 範本，住戶欄位要能直接打字。",
+    "required": [
+      "documents"
+    ],
+    "forbidden": [
+      "pdf"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "H002",
+    "query": "Does the new tile cache help once it's warm? Replay the same map pans on both builds in the lab and compare tail latency, requests per second and peak memory.",
+    "required": [
+      "benchmark"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "H003",
+    "query": "在測試站用瀏覽器試訂兩晚再改成一晚，總價好像沒跟著變。If you can reproduce it, fix the site and rerun the booking flow.",
+    "required": [
+      "qa"
+    ],
+    "forbidden": [
+      "qa-only"
+    ],
+    "language": "mixed",
+    "kind": "contrast"
+  },
+  {
+    "id": "H004",
+    "query": "先別打開或修改那份 PDF。客戶說要「雙面短邊翻頁」，這句話是指沿哪一邊翻？",
+    "required": [],
+    "forbidden": [
+      "pdf"
+    ],
+    "language": "zh-TW",
+    "kind": "negative"
+  },
+  {
+    "id": "H005",
+    "query": "I have just the audio of our grant committee call. Give me a verbatim copy with speaker numbers first, then pull the votes, unresolved items and assigned follow-ups into minutes.",
+    "required": [
+      "audio-transcription",
+      "meeting-minutes"
+    ],
+    "forbidden": [
+      "subtitle-translation"
+    ],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "H006",
+    "query": "We need to enforce one seat number per carriage in PostgreSQL. Prepare the forward and rollback SQL, including a check for collisions in old records. Keep it off the live system.",
+    "required": [
+      "database-migrations"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "H007",
+    "query": "物流商只收定位字元分隔的 TSV。請把這批匯出資料的出貨日統一成西元年月日，依託運單號去重，單號前面的零要留著。不要轉成 Excel。",
+    "required": [
+      "csv-cleanup"
+    ],
+    "forbidden": [
+      "spreadsheets"
+    ],
+    "language": "zh-TW",
+    "kind": "contrast"
+  },
+  {
+    "id": "H008",
+    "query": "想知道候補名單頁對視障使用者好不好用。Check keyboard focus after a row disappears and what a screen reader announces, 然後按 WCAG 列出障礙跟改善方式。",
+    "required": [
+      "accessibility-audit"
+    ],
+    "forbidden": [
+      "qa-only",
+      "qa"
+    ],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "H009",
+    "query": "If we seat 73 guests at round tables with eight places each, how many tables do we need and how many seats will be empty?",
+    "required": [],
+    "forbidden": [],
+    "language": "en",
+    "kind": "none"
+  },
+  {
+    "id": "H010",
+    "query": "先訂出共享雨傘租借跟歸還的 HTTP 介面，包含欄位和失敗時的回應。再把手機、租借站和伺服器的互動寫成 Mermaid 循序圖原始碼。",
+    "required": [
+      "api-design",
+      "mermaid-diagrams"
+    ],
+    "forbidden": [
+      "imagegen"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "H011",
+    "query": "這張陶壺商品照右邊露出半隻手。幫我把手修掉，保留壺嘴的缺角跟原來的陰影，交一張正方形的圖。",
+    "required": [
+      "imagegen"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "H012",
+    "query": "Look over the proposed timezone patch before I merge it. Flag any caller that would now get a different calendar day and cite the lines. Point out missing coverage, but don't write tests or edit the patch.",
+    "required": [
+      "code-review"
+    ],
+    "forbidden": [
+      "unit-tests",
+      "diagnosing-bugs"
+    ],
+    "language": "en",
+    "kind": "contrast"
+  },
+  {
+    "id": "H013",
+    "query": "先不要整理 release notes，也不用翻版本紀錄。Just translate the heading ‘What changed for returning customers?’ into natural Taiwanese Mandarin.",
+    "required": [],
+    "forbidden": [
+      "release-notes"
+    ],
+    "language": "mixed",
+    "kind": "negative"
+  },
+  {
+    "id": "H014",
+    "query": "Localize the attached WebVTT from Italian into Canadian French. The editor has already locked picture, so keep every cue boundary and speaker tag in place.",
+    "required": [
+      "subtitle-translation"
+    ],
+    "forbidden": [
+      "audio-transcription"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "H015",
+    "query": "先把展場每天匯出的 CSV 依票號去重，另存乾淨檔。接著做一份能按展區看人次的 Excel 樞紐分析表，最後用統計結果做四頁給贊助商的簡報。",
+    "required": [
+      "csv-cleanup",
+      "spreadsheets",
+      "presentations"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "H016",
+    "query": "Use `qa-only` on the test site to try renewing an expired library card. I want the exact click path and a screenshot of any snag. Leave the app as it is.",
+    "required": [
+      "qa-only"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "en",
+    "kind": "explicit"
+  },
+  {
+    "id": "H017",
+    "query": "「差強人意」放在餐廳評語裡是稱讚還是嫌棄？給我一句比較不容易誤會的說法。",
+    "required": [],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "none"
+  },
+  {
+    "id": "H018",
+    "query": "每次匯入跨午夜的打卡紀錄，桌面程式就把工時算成負的。Trace the bad value through the attached logs and narrow it down to the smallest failing input.",
+    "required": [
+      "diagnosing-bugs"
+    ],
+    "forbidden": [
+      "csv-cleanup",
+      "unit-tests"
+    ],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "H019",
+    "query": "想試算攤位打平要賣幾杯咖啡。做一個 Excel，租金、單杯成本跟售價都能改，旁邊的損益平衡杯數要跟著重算。",
+    "required": [
+      "spreadsheets"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "H020",
+    "query": "Draw an original black-and-white otter mascot for our river cleanup. Next, put it in the header of an editable DOCX volunteer guide using my copy. Finally, export a print-ready PDF with the map on its own page.",
+    "required": [
+      "imagegen",
+      "documents",
+      "pdf"
+    ],
+    "forbidden": [
+      "presentations"
+    ],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "H021",
+    "query": "把這段市場叫賣的現場錄音逐字打出來，攤商和客人分開標，笑聲跟聽不清楚的地方也請註明時間。",
+    "required": [
+      "audio-transcription"
+    ],
+    "forbidden": [
+      "meeting-minutes",
+      "subtitle-translation"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "H022",
+    "query": "The attached list mixes shipped tickets with experiments. Write the customer changelog for 3.8 from the merged items marked shipped, and call out any settings people will need to update.",
+    "required": [
+      "release-notes"
+    ],
+    "forbidden": [
+      "code-review"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "H023",
+    "query": "壓縮檔解開後中文檔名偶爾會變亂碼。First pin down the cause from the trace and a minimal sample. 確認原因後，替檔名解碼函式補一個會重現問題的單元測試。",
+    "required": [
+      "diagnosing-bugs",
+      "unit-tests"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "H024",
+    "query": "Don't make a Mermaid diagram or draw anything. In one sentence, explain the difference between a queue and a stack to a new intern.",
+    "required": [],
+    "forbidden": [
+      "mermaid-diagrams",
+      "imagegen"
+    ],
+    "language": "en",
+    "kind": "negative"
+  },
+  {
+    "id": "H025",
+    "query": "購票頁的功能已驗過，這輪只做無障礙檢查。幫我查座位圖能否全程用鍵盤操作、選取狀態能否被報讀，按 WCAG 列出不符項目。",
+    "required": [
+      "accessibility-audit"
+    ],
+    "forbidden": [
+      "qa-only",
+      "qa"
+    ],
+    "language": "zh-TW",
+    "kind": "contrast"
+  },
+  {
+    "id": "H026",
+    "query": "我下週要跟門市店長講新版排班辦法。Turn the attached policy into a ten-minute slide deck, 每頁講者備註附一個店長可能追問的問題。",
+    "required": [
+      "presentations"
+    ],
+    "forbidden": [
+      "documents"
+    ],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "H027",
+    "query": "Write a reversible migration to index the delivery date on orders. Then use disposable copies of our staging database to time the same search workload with and without the index, including p95 and write throughput.",
+    "required": [
+      "database-migrations",
+      "benchmark"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "H028",
+    "query": "這段會議記錄已經定稿，別再摘決議或列待辦。只把「與會人員悉數到齊」改成比較口語的一句話，直接回在這裡。",
+    "required": [],
+    "forbidden": [
+      "meeting-minutes",
+      "documents"
+    ],
+    "language": "zh-TW",
+    "kind": "negative"
+  },
+  {
+    "id": "H029",
+    "query": "Add isolated pytest cases for the coupon expiry helper. Freeze the clock and assert the result one second before the cutoff, exactly at it and one second later.",
+    "required": [
+      "unit-tests"
+    ],
+    "forbidden": [
+      "diagnosing-bugs"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "H030",
+    "query": "用 `pdf` 處理掃描好的展覽圖錄，封面保留，抽出第 12 到 17 頁接在後面，另存一份給印刷廠。",
+    "required": [
+      "pdf"
+    ],
+    "forbidden": [
+      "documents"
+    ],
+    "language": "zh-TW",
+    "kind": "explicit"
+  },
+  {
+    "id": "H031",
+    "query": "行動端跟後端還沒開工，先把通知匣的規格談清楚。Draft an OpenAPI contract for listing unread notices and marking one as read. 要寫清楚分頁跟錯誤格式。",
+    "required": [
+      "api-design"
+    ],
+    "forbidden": [
+      "database-migrations"
+    ],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "H032",
+    "query": "先在測試網站走一遍改寄件地址的流程，記下哪一步會卡住，別修。再針對同一頁做 WCAG 無障礙稽核，最後把兩份結果合成一份可編輯的 Word 報告。",
+    "required": [
+      "qa-only",
+      "accessibility-audit",
+      "documents"
+    ],
+    "forbidden": [
+      "qa",
+      "pdf"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "H033",
+    "query": "Our parcel can go from out for delivery back to the depot or on to delivered. Update the Mermaid state diagram in the README to include both transitions and return the source block.",
+    "required": [
+      "mermaid-diagrams"
+    ],
+    "forbidden": [
+      "imagegen"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "H034",
+    "query": "幫我把「晚到的話請先傳訊息給我」翻成禮貌的日文，回一行就好。",
+    "required": [],
+    "forbidden": [
+      "subtitle-translation"
+    ],
+    "language": "zh-TW",
+    "kind": "none"
+  },
+  {
+    "id": "H035",
+    "query": "Please skip the code review. I'm only asking what the abbreviation ‘LGTM’ means in a comment on my pull request.",
+    "required": [],
+    "forbidden": [
+      "code-review"
+    ],
+    "language": "en",
+    "kind": "negative"
+  },
+  {
+    "id": "H036",
+    "query": "在測試站用瀏覽器把一件收藏品移出清單，重整後它又跑回來了。請實際操作確認、修好，再試試看連續移除兩件能不能成功。",
+    "required": [
+      "qa"
+    ],
+    "forbidden": [
+      "qa-only"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "H037",
+    "query": "請跑 `csv-cleanup` 整理問卷匯出檔。Standardize the column headers and drop duplicate response IDs, but keep commas inside quoted answers. 交回 CSV 就好。",
+    "required": [
+      "csv-cleanup"
+    ],
+    "forbidden": [
+      "spreadsheets"
+    ],
+    "language": "mixed",
+    "kind": "explicit"
+  },
+  {
+    "id": "H038",
+    "query": "The pasted transcript is from yesterday's exhibition planning session. Turn it into minutes that distinguish approved purchases from suggestions and list who agreed to do what by when.",
+    "required": [
+      "meeting-minutes"
+    ],
+    "forbidden": [
+      "audio-transcription"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "H039",
+    "query": "Start with a public-facing summary of what shipped between the two tags, grouping fixes and breaking changes. Then turn that text into a five-slide briefing for our support team with presenter notes.",
+    "required": [
+      "release-notes",
+      "presentations"
+    ],
+    "forbidden": [
+      "code-review"
+    ],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "H040",
+    "query": "沒有新的程式碼差異要審。請對照成功和失敗的堆疊紀錄，找出為什麼桌面版只在第二次連印標籤時閃退，先告訴我怎麼驗證原因。",
+    "required": [
+      "diagnosing-bugs"
+    ],
+    "forbidden": [
+      "code-review",
+      "unit-tests"
+    ],
+    "language": "zh-TW",
+    "kind": "contrast"
+  },
+  {
+    "id": "H041",
+    "query": "Can you walk through the lost baggage form in a browser on our sandbox site? Try attaching two receipts and going back one page. Report any lost entries with steps to repeat them, without making repairs.",
+    "required": [
+      "qa-only"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "H042",
+    "query": "不用補單元測試，也別執行程式。只要用白話說明「邊界值」是什麼，拿電梯載重當例子。",
+    "required": [],
+    "forbidden": [
+      "unit-tests"
+    ],
+    "language": "zh-TW",
+    "kind": "negative"
+  },
+  {
+    "id": "H043",
+    "query": "請先審這個 PR 的折扣計算變更，按影響程度列出問題和行號。After the review, add focused unit tests for the rounding cases you found. 正式程式先別動。",
+    "required": [
+      "code-review",
+      "unit-tests"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "H044",
+    "query": "替舊的會員資料表加上偏好語言欄位，舊資料先補成繁中再設為必填。請交可往前套用和回復的 SQL 腳本，附驗證查詢。",
+    "required": [
+      "database-migrations"
+    ],
+    "forbidden": [
+      "api-design"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "H045",
+    "query": "What's a less formal way to end an email to a colleague who covered my shift? Give me three short options.",
+    "required": [],
+    "forbidden": [],
+    "language": "en",
+    "kind": "none"
+  },
+  {
+    "id": "H046",
+    "query": "幫我做一張橫幅插畫給新開的修鞋店。Show a pair of well-worn boots beside a spool of red thread, in the style of a two-color woodcut. 圖上不要放字。",
+    "required": [
+      "imagegen"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "H047",
+    "query": "先把理監事會議錄音依發言人逐字打出來，再整理通過的決議、負責人和期限。接著將會議紀錄排成有編號的 Word 文件，最後轉成有頁碼的 PDF 供歸檔。",
+    "required": [
+      "audio-transcription",
+      "meeting-minutes",
+      "documents",
+      "pdf"
+    ],
+    "forbidden": [
+      "subtitle-translation"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "H048",
+    "query": "Use `spreadsheets` to build an editable Excel tracker for the tool lending desk. Put loans and returns on separate sheets and calculate the overdue count from the dates.",
+    "required": [
+      "spreadsheets"
+    ],
+    "forbidden": [
+      "csv-cleanup"
+    ],
+    "language": "en",
+    "kind": "explicit"
+  },
+  {
+    "id": "H049",
+    "query": "這份 PowerPoint 是講給工程師聽的，明天聽眾換成國中生。幫我改成六張投影片，每張只留一個生活例子，把技術細節移到講者備註。",
+    "required": [
+      "presentations"
+    ],
+    "forbidden": [
+      "documents"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "H050",
+    "query": "No benchmark run or load test, please. I'm reading an old report and just want to know whether a lower p95 response time is generally better.",
+    "required": [],
+    "forbidden": [
+      "benchmark"
+    ],
+    "language": "en",
+    "kind": "negative"
+  },
+  {
+    "id": "H051",
+    "query": "這份西班牙文 SRT 要給台灣觀眾看，幫我翻成自然繁中，保留每句原本的起訖時間，太長就分兩行。",
+    "required": [
+      "subtitle-translation"
+    ],
+    "forbidden": [
+      "audio-transcription"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "H052",
+    "query": "請把稿件送審、退修和接受的流程畫成 Mermaid flowchart。I need the editable source in a fenced block, no rendered artwork or PNG.",
+    "required": [
+      "mermaid-diagrams"
+    ],
+    "forbidden": [
+      "imagegen"
+    ],
+    "language": "mixed",
+    "kind": "contrast"
+  },
+  {
+    "id": "H053",
+    "query": "For a classroom screening, first translate the attached Japanese SRT into English without moving the cues. Next, draw an original title illustration of the mountain village in the story. Finally, use that art and lines from the translation to make a PowerPoint with discussion prompts.",
+    "required": [
+      "subtitle-translation",
+      "imagegen",
+      "presentations"
+    ],
+    "forbidden": [
+      "audio-transcription"
+    ],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "H054",
+    "query": "「預約」、「預訂」、「預定」這三個詞有什麼差別？訂餐廳座位該用哪一個？",
+    "required": [],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "none"
+  },
+  {
+    "id": "H055",
+    "query": "日期解析器最近多支援民國年。Write deterministic unit tests for the parser covering leap days and invalid months. 測試資料直接寫在程式裡，別碰資料庫。",
+    "required": [
+      "unit-tests"
+    ],
+    "forbidden": [
+      "database-migrations",
+      "code-review"
+    ],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "H056",
+    "query": "不用聽錄音，也別做逐字稿。I just need a warmer way to say ‘Sorry, could you repeat that?’ on a call.",
+    "required": [],
+    "forbidden": [
+      "audio-transcription"
+    ],
+    "language": "mixed",
+    "kind": "negative"
+  },
+  {
+    "id": "H057",
+    "query": "Please inspect the attached PDF proof for clipped footnotes and missing Chinese characters. Mark affected pages with comments in a separate copy for the printer.",
+    "required": [
+      "pdf"
+    ],
+    "forbidden": [
+      "documents"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "H058",
+    "query": "先在測試站用瀏覽器重現切換月份後班表空白的問題，修好並確認能正常切換。再用同一批排班資料對修正前後兩版壓測，比較尖峰時段的回應時間和吞吐量。",
+    "required": [
+      "qa",
+      "benchmark"
+    ],
+    "forbidden": [
+      "qa-only"
+    ],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "H059",
+    "query": "這句 ‘I'll take a rain check’ 是婉拒嗎？Give me one natural reply in English for a text message.",
+    "required": [],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "none"
+  },
+  {
+    "id": "H060",
+    "query": "依這兩版之間已合併的變更，寫一份給舊用戶看的更新公告。把修正項目和新功能分開，特別標明升級後要重新設定的選項。",
+    "required": [
+      "release-notes"
+    ],
+    "forbidden": [
+      "code-review"
+    ],
+    "language": "zh-TW",
+    "kind": "single"
+  }
+]

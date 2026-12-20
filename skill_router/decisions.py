@@ -133,7 +133,8 @@ def route(
 
             review(router, query, config, items, result, pool)
     if old:
-        rejected = {i["id"] for i in result["excluded"]}
+        # An unrelated addition need not repeat a previous repair request.
+        rejected = {i["id"] for i in result["excluded"] if i["reasons"] != ["repair_not_requested"]}
         kept = [s for s in old["steps"] if s["id"] not in rejected]
         result["steps"] = list({s["id"]: s for s in [*kept, *result["steps"]]}.values())
         result["removed"] = [s["id"] for s in old["steps"] if s["id"] in rejected]

@@ -12,10 +12,13 @@ def test_labels_and_disjoint_prompts():
     allowed = {i["name"] for i in _load("skills")}
     assert len(allowed) == 20
     prompts, ids = set(), set()
-    for which, size in (("tuning", 30), ("evaluation", 100)):
+    for which, size in (("tuning", 30), ("evaluation", 100), ("holdout", 60)):
         cases = _load(which)
         assert len(cases) == size
+        assert {skill for case in cases for skill in case["required"]} == allowed
         for case in cases:
+            assert case["language"] in {"zh-TW", "en", "mixed"}
+            assert case["kind"] in {"single", "contrast", "multi", "explicit", "negative", "none"}
             key = re.sub(r"[\W_]", "", normalize(case["query"]))
             assert key and key not in prompts and case["id"] not in ids
             prompts.add(key)

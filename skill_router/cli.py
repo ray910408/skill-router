@@ -55,7 +55,9 @@ def arguments(argv):
     scan = commands.add_parser("scan", help="replace one project snapshot")
     bench = commands.add_parser("benchmark", help="score the built-in synthetic cases offline")
     options(bench)
-    bench.add_argument("--dataset", choices=("tuning", "evaluation"), default="evaluation")
+    bench.add_argument(
+        "--dataset", choices=("tuning", "evaluation", "holdout"), default="evaluation"
+    )
     bench.add_argument(
         "--models",
         nargs="+",

@@ -11,12 +11,15 @@ Each skill name appears once in the catalog. These cases measure which skills th
 3. Freeze the settings and code revision before running [evaluation.json](../skill_router/data/evaluation.json) once as a held-out test. Only the scorer can read the labels. Search and routing receive the current query and the shared catalog.
 4. Record the actual backend, model revision, timeouts, fallback reasons and failed case IDs for each mode. If you change rules after inspecting evaluation errors, report subsequent runs as regression tests. Use a new held-out set to estimate performance on unseen cases.
 
+After the first evaluation, the 100 cases became a regression suite. A separate author prepared [60 fresh requests](../skill_router/data/holdout.json) from the shared catalog and labeling instructions without seeing the router, evaluation queries or scores. The author used a tuning example for the file format. Use `--dataset holdout` to reproduce this second comparison.
+
 ## Dataset composition
 
 | Set | Cases | Traditional Chinese | English | Mixed | 0 skills | 1 skill | 2 skills | 3 skills | 4 skills |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Tuning | 30 | 12 | 11 | 7 | 5 | 22 | 2 | 1 | 0 |
 | Evaluation | 100 | 40 | 37 | 23 | 24 | 58 | 10 | 6 | 2 |
+| Holdout | 60 | 24 | 22 | 14 | 14 | 34 | 7 | 4 | 1 |
 
 | Kind | Tuning | Evaluation | Labeling rule |
 | --- | ---: | ---: | --- |
@@ -27,7 +30,7 @@ Each skill name appears once in the catalog. These cases measure which skills th
 | `negative` | 3 | 14 | A skill or domain appears in the request, but the user explicitly declines that workflow. |
 | `none` | 2 | 10 | An ordinary question or simple text operation requiring no specialist skill. |
 
-Both sets cover all 20 skills. The `language` field uses `zh-TW`, `en` or `mixed`. A Traditional Chinese sentence can retain its `zh-TW` label when it includes a product name, filename, format or skill ID.
+All three sets cover all 20 skills. The holdout includes 24 single tasks, 6 contrasts, 4 explicit selections, 12 multi-step tasks, 8 negatives and 6 ordinary requests. It has 64 required steps and 48 cases with forbidden labels. The `language` field uses `zh-TW`, `en` or `mixed`. A Traditional Chinese sentence can retain its `zh-TW` label when it includes a product name, filename, format or skill ID.
 
 The evaluation set has 104 required steps. In 65 cases the labels also identify forbidden skills. The mix of case types helps expose changes in behavior. It cannot predict the distribution of real user requests.
 
@@ -41,3 +44,5 @@ The evaluation set has 104 required steps. In 65 cases the labels also identify 
 ## Data checks
 
 The initial checks covered all 130 case IDs and requests. They verified uniqueness, valid skill names, disjoint required and forbidden labels, step counts by case type and consistency with explicit mentions. The two sets had no duplicate requests after Unicode NFKC normalization, case folding and removal of punctuation and whitespace. These checks establish dataset consistency. They did not run the router or include independent human relabeling.
+
+The automated tests check all 190 requests together for unique IDs, normalized prompt duplication, valid labels, coverage and disjoint required and forbidden sets. All requests and labels are synthetic.

@@ -36,6 +36,32 @@ def r(tmp_path):
         ("只看網站，列問題就好，先別修", ["qa-only"]),
         ("檢查網站，只回報問題，跑壓測並輸出 PDF", ["qa-only", "benchmark", "pdf"]),
         ("修好網站，test the site and fix the issues", ["qa"]),
+        ("Open the shop in a browser and list problems", ["qa-only"]),
+        ("Check the site. Leave the code untouched even if a fix seems easy.", ["qa-only"]),
+        ("Inspect the website without edits and export a PDF", ["qa-only", "pdf"]),
+        ("Test the site but don't fix anything", ["qa-only"]),
+        ("Test the site and tell me how to fix any bugs", ["qa-only"]),
+        ("檢查網頁，先別動，只給修復建議", ["qa-only"]),
+        ("瀏覽器操作註冊流程，發現錯誤請順手修掉", ["qa"]),
+        ("Check the site and patch broken controls", ["qa"]),
+        ("$qa", ["qa"]),
+        ("請用$qa檢查網站", ["qa"]),
+        ("$qa check the website", ["qa"]),
+        ("$qa-only check the website and suggest fixes", ["qa-only"]),
+        ("Check the site then fix the PDF annotations", ["qa-only", "pdf"]),
+        ("Inspect the site in a browser and recommend a repair", ["qa-only"]),
+        ("Do not run a benchmark. Export a PDF instead.", ["pdf"]),
+        ("取消 $qa，改用 $qa-only", ["qa-only"]),
+        ("先檢查網站，然後修正 PDF 的頁碼", ["qa-only", "pdf"]),
+        ("Check the website and suggest how to repair the form", ["qa-only"]),
+        ("Check the website, please don't make any repairs.", ["qa-only"]),
+        ("Use $qa but make no changes", []),
+        ("只想知道 PDF 和壓測報告的差別", []),
+        ("Do not call $benchmark. Make the name uppercase.", []),
+        ("I have a question. Explain what a benchmark is.", []),
+        ("What is PDF? Then run a benchmark.", ["benchmark"]),
+        ("不要跑壓測，改成 PDF", ["pdf"]),
+        ("先別做 PDF。接著測試網站，列出問題", ["qa-only"]),
         ("$qa-only and benchmark, no PDF", ["qa-only", "benchmark"]),
         ("Press $benchmark then $pdf", ["benchmark", "pdf"]),
         ("幫我解釋「壓測」這個詞，不用執行", []),
@@ -66,6 +92,35 @@ def test_manual_only_and_unavailable_are_distinct(r):
         r.read_skill(item["id"], item["fingerprint"], plan_id=plan["plan_id"])
     with pytest.raises(ValueError):
         r.route("benchmark", explicit=r.search("never")["items"][0]["id"])
+
+
+def test_repair_requires_intent_before_semantic_or_jev_ranking(r, monkeypatch):
+    qa = r.search("qa")["items"][0]["id"]
+    assert r.route("Open the shop", explicit=qa)["steps"][0]["name"] == "qa"
+    with pytest.raises(ValueError, match="unavailable"):
+        r.route("Check the site in read-only mode", explicit=qa)
+
+    def rank(query, docs, config, cache):
+        assert qa not in docs
+        return [], {"model": "minilm", "space": None, "fallback": None}
+
+    def remote(router, query, config, items, result, pool):
+        assert qa not in {s["id"] for s in pool}
+        result["requests"] = 1
+
+    monkeypatch.setattr("skill_router.routing.semantic_search", rank)
+    monkeypatch.setattr("skill_router.external.review", remote)
+    r.allow_external = True
+    assert r.route("Check the website", mode="jev")["requests"] == 1
+    assert r.route("Any problems with this cart?", mode="jev")["requests"] == 1
+
+
+def test_unrelated_addition_retains_repair_but_revocation_removes_it(r):
+    initial = r.route("test the site and fix issues")
+    amended = r.route("also prepare a PDF", previous=initial["plan_id"])
+    assert [s["name"] for s in amended["steps"]] == ["qa", "pdf"]
+    revoked = r.route("No changes, report only", previous=amended["plan_id"])
+    assert revoked["removed"] == [initial["steps"][0]["id"]]
 
 
 def test_quality_native_and_order_with_scope(tmp_path, monkeypatch):
