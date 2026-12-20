@@ -31,7 +31,19 @@ def adapter(router, *, mcp_only=False, admin=False):
     for tool in sorted(router.tools):
         common.extend(["--tool", tool])
     base = ["-I", "-m", "skill_router"]
-    mcp = {"command": exe, "args": [*base, "mcp", *common, *(["--admin"] if admin else [])]}
+    external = []
+    if router.allow_external:
+        external = [
+            "--allow-external",
+            "--mode",
+            router.external_mode,
+            "--privacy",
+            router.external_privacy,
+        ]
+    hook_enabled = not mcp_only and router.agent in ("codex", "claude")
+    # Give at most one transport permission to bill a new submission.
+    mcp_args = [*base, "mcp", *common, *([] if hook_enabled else external)]
+    mcp = {"command": exe, "args": [*mcp_args, *(["--admin"] if admin else [])]}
     result = {"agent": router.agent, "mode": "mcp", "mcp": {"mcpServers": {"skill_router": mcp}}}
     if router.agent == "codex":
         result["mcp"] = (
@@ -40,8 +52,8 @@ def adapter(router, *, mcp_only=False, admin=False):
             + "\nargs = "
             + json.dumps(mcp["args"], ensure_ascii=False)
         )
-    if not mcp_only and router.agent in ("codex", "claude"):
-        args = [*base, "hook", *common]
+    if hook_enabled:
+        args = [*base, "hook", *common, *external]
         handler = {"type": "command", "timeout": 4}
         if router.agent == "claude":
             handler.update(command=exe, args=args)
@@ -100,6 +112,9 @@ def run_hook(args, raw: bytes) -> dict:
                 "db": str(args.db.resolve()),
                 "agent": args.agent,
                 "tools": args.tool,
+                "mode": args.mode,
+                "privacy": args.privacy,
+                "allow_external": args.allow_external,
                 "timeout": max(0.05, args.deadline - 0.45),
             }
         )
@@ -123,6 +138,14 @@ def _worker():
     from .service import Router
 
     data = json.load(sys.stdin.buffer)
-    router = Router(Path(data["db"]), Path(data["project"]), data["agent"], data["tools"])
+    router = Router(
+        Path(data["db"]),
+        Path(data["project"]),
+        data["agent"],
+        data["tools"],
+        allow_external=data["allow_external"],
+        external_mode=data["mode"],
+        external_privacy=data["privacy"],
+    )
     plan = router.route(data["prompt"], timeout=data["timeout"])
     print(json.dumps(response(plan)))

@@ -73,6 +73,14 @@ def arguments(argv):
     route.add_argument("--plan-id")
     route.add_argument("--previous")
     route.add_argument("--simulate", action="store_true")
+    for interface in (route, hook, mcp, setup):
+        interface.add_argument("--mode", choices=("local", "hybrid", "jev"))
+        interface.add_argument("--privacy", choices=("minimal", "redacted", "full"))
+        interface.add_argument(
+            "--allow-external",
+            action="store_true",
+            help="authorize Jev calls for this invocation. Requires explicit mode and privacy",
+        )
     read = commands.add_parser("read", help="read one approved skill at the given fingerprint")
     options(read)
     read.add_argument("id")
@@ -101,7 +109,12 @@ def arguments(argv):
     review.add_argument("--set-category")
     review.add_argument("--add", action="append", default=[])
     review.add_argument("--remove", action="append", default=[])
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if getattr(args, "allow_external", False) and (
+        args.mode not in ("hybrid", "jev") or not args.privacy
+    ):
+        parser.error("--allow-external requires --mode hybrid|jev and --privacy")
+    return args
 
 
 def _json(value):
@@ -113,7 +126,15 @@ def _json(value):
 def command(args):
     from .service import Router
 
-    router = Router(args.db, args.project, args.agent, args.tool)
+    router = Router(
+        args.db,
+        args.project,
+        args.agent,
+        args.tool,
+        allow_external=getattr(args, "allow_external", False),
+        external_mode=getattr(args, "mode", None),
+        external_privacy=getattr(args, "privacy", None),
+    )
     if args.command == "dashboard":
         if not 0 <= args.port <= 65535:
             raise ValueError("invalid port")

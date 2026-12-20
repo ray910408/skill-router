@@ -76,7 +76,15 @@ def _custom(config: dict, project: Path) -> list[Source]:
 
 class Router:
     def __init__(
-        self, database: Path, project: Path, agent: str = "codex", tools=(), *, allow_external=False
+        self,
+        database: Path,
+        project: Path,
+        agent: str = "codex",
+        tools=(),
+        *,
+        allow_external=False,
+        external_mode=None,
+        external_privacy=None,
     ):
         if agent not in AGENT_NAMES:
             raise ValueError("unknown agent")
@@ -84,7 +92,9 @@ class Router:
         self.project = project.resolve()
         self.agent = agent
         self.tools = frozenset(tools)
-        self.allow_external = allow_external
+        self.allow_external = allow_external is True
+        self.external_mode = external_mode
+        self.external_privacy = external_privacy
 
     def projects(self) -> list[str]:
         with connect(self.database) as db:

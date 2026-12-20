@@ -247,6 +247,8 @@ def local(query, items, config, overrides, lexical, quality, agent, cache, *, ex
         "steps": [],
         "excluded": excluded,
         "candidates": [],
+        "_pool": [],
+        "_uncertain": False,
         "abstained": abstain,
         "semantic": {"model": config["model"], "space": None, "cache_hits": 0, "fallback": None},
     }
@@ -299,6 +301,9 @@ def local(query, items, config, overrides, lexical, quality, agent, cache, *, ex
         for i, _, _ in ranked
         if i["id"] in evidence or i["id"] in lex_rank or i["id"] in semantic
     ]
+    # Keep one eligible version per name for Jev even when lexical recall is empty.
+    # Do not persist the inventory in a resumable plan.
+    result["_pool"] = [_step(i, "jev", strategy, origin) for i, strategy, origin in ranked]
     matches = []
     for item, strategy, origin in ranked:
         key = item["id"]
@@ -329,4 +334,5 @@ def local(query, items, config, overrides, lexical, quality, agent, cache, *, ex
                     _step(item, "bm25" if lexical_ok else "semantic", strategy, origin)
                 )
                 break
+    result["_uncertain"] = not matches or len(matches) > len(result["steps"])
     return result

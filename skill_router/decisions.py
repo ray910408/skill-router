@@ -83,8 +83,8 @@ def route(
         baseline = effective(db, router.project)["values"]
         config = baseline.copy()
         for key, value in [
-            ("mode", mode),
-            ("privacy", privacy),
+            ("mode", router.external_mode or mode),
+            ("privacy", router.external_privacy or privacy),
             ("model", model),
             ("timeout", timeout),
         ]:
@@ -109,6 +109,8 @@ def route(
         router.database.with_suffix(".vectors.sqlite"),
         explicit=explicit,
     )
+    pool = match.pop("_pool")
+    uncertain = match.pop("_uncertain")
     semantic = match["semantic"]
     result = {
         **match,
@@ -123,8 +125,13 @@ def route(
         "simulate": simulate,
         "plan_id": None,
     }
-    if config["mode"] != "local":
-        result["fallback"] = "simulation" if simulate else "external_not_authorized"
+    if config["mode"] != "local" and not explicit and not match["abstained"] and pool:
+        if simulate or not router.allow_external:
+            result["fallback"] = "simulation" if simulate else "external_not_authorized"
+        elif config["mode"] == "jev" or uncertain:
+            from .external import review
+
+            review(router, query, config, items, result, pool)
     if old:
         rejected = {i["id"] for i in result["excluded"]}
         kept = [s for s in old["steps"] if s["id"] not in rejected]
