@@ -463,9 +463,12 @@ def test_resident_ipc_handles_concurrency_external_changes_and_restart(tmp_path,
     assert sent_documents == [True, False, False]
 
     # A different cache path receives its own population even for the same catalog.
+    # Both catalogs stay resident, so returning to the first sends only its digest.
     assert search(docs["pdf"], tmp_path / "other.sqlite")[1]["cache_hits"] == 0
     assert search(docs["pdf"])[0] == baseline
-    assert sent_documents[-2:] == [True, True]
+    assert sent_documents[-2:] == [True, False]
+    assert search(docs["pdf"], tmp_path / "other.sqlite")[0] == baseline
+    assert sent_documents[-1] is False
 
     with closing(sqlite3.connect(cache)) as db, db:
         column = db.execute(

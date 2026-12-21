@@ -108,7 +108,18 @@ A separate in-process check scored synthetic 384-dimensional vectors from a warm
 | 2,048 | 66.9 | 45.8 | 1.55 |
 | 4,096 | 127.1 | 95.7 | 4.8 |
 
-Reading the vectors from SQLite dominates, so residency matters more than NumPy. Catalogs above the resident limits still use NumPy instead of the Python loop. The default sizes of `scripts/measure_vectors.py` include 4,096 documents to check the raised limit with a real model.
+Reading the vectors from SQLite dominates, so residency matters more than NumPy. Catalogs above the resident limits still use NumPy instead of the Python loop.
+
+With the pinned MiniLM files on the same Linux container, `scripts/measure_vectors.py` compared the single 1,024-entry catalog with the four-catalog, 4,096-entry limits. Timings include query encoding and worker IPC.
+
+| Documents | 1,024-entry limit p50 / p95 (ms) | 4,096-entry limit p50 / p95 (ms) |
+| ---: | ---: | ---: |
+| 20 | 9.52 / 13.38 | 9.07 / 12.36 |
+| 256 | 8.97 / 14.51 | 9.51 / 13.24 |
+| 1,024 | 11.42 / 15.20 | 11.33 / 14.44 |
+| 4,096 | 164.50 / 226.81 | 19.70 / 24.53 |
+
+The ranking digests matched at every size. The default sizes of the script now include 4,096 documents.
 
 ### Effect labels
 
