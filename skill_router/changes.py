@@ -9,7 +9,7 @@ from .store import (
     Conflict,
     canonical,
     encode,
-    index_words,
+    index_facets,
     materialize,
     read_checked,
     revision,
@@ -241,7 +241,7 @@ def apply(db, project: Path, operation: str) -> dict:
                 item, old, rowid = _current(db, project, key)
                 data = _merge(old, delta["after"])
                 db.execute("UPDATE decisions SET data=? WHERE id=?", (encode(data), key))
-                index_words(db, rowid, materialize(item, data))
+                index_facets(db, rowid, materialize(item, data))
         db.execute(
             "UPDATE revisions SET settings=settings+?, review=review+?",
             (int("config" in kinds), int("review" in kinds)),

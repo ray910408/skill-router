@@ -65,6 +65,18 @@ Each operation takes effect once. If you lose a response, check `python -m skill
 
 Check the preview and run `skill-router review apply OP` with the operation ID it returns. Accepting or editing a category records the reviewer's choice. Clearing a category leaves tags and aliases in place and survives a rebuild. A later conflicting suggestion reopens review while keeping the active category. An undo preview has its own ID. A later edit to the same field can block an undo. If the catalog or another revision changes before you apply a preview, reload the current state and preview again.
 
+## Search and ranking
+
+`search` looks up categories and tags as well as skill names, descriptions and user aliases.
+`recall` uses the author's name and description fields and your aliases. Editing a management
+label changes catalog search without adding evidence for a task. Use a configured alias if
+you want a phrase to retrieve a skill.
+
+On the first open of an older catalog, schema version 4 rebuilds the two search indexes in
+one transaction. It preserves records, reviews, settings, plans and feedback. Use the updated
+package for all clients that share this database. Older writers expect the previous index
+columns.
+
 ## Suggest categories for unfamiliar skills
 
 The default `classification` setting is `semantic`. A scan sends the name and description of every skill to the local embedding worker of the project's `model`. It compares them with one short description of each of the 22 built-in categories and with two descriptions of Read-only and Modifying work. No keyword or phrase rule takes part, in any language. Install a [pinned model](models.md) first, then save this example as `classifier.json`.

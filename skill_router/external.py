@@ -26,7 +26,7 @@ def _payload(router, item, include_snippet, native):
         raise Conflict("candidate changed")
     if item.get("inventory") and (record.path, source.key) not in native:
         raise Conflict("native source changed")
-    payload = {k: item[k] for k in ("id", "name", "description", "tags")}
+    payload = {k: item[k] for k in ("id", "name", "description")}
     if include_snippet:
         body = read_checked(item).replace("\r\n", "\n")
         if body.startswith("---\n"):

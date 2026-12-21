@@ -181,6 +181,9 @@ def test_versions_follow_strategy_quality_and_pin(tmp_path, monkeypatch):
         r.feedback(native["id"], native["fingerprint"], False)
         r.feedback(other["id"], other["fingerprint"], True)
     assert pick()["source"] == "custom:demo"
+    op = r.preview([{"action": "edit", "id": other["id"], "category": "Reviewed/Archive"}])
+    r.apply(op["operation"])
+    assert pick()["source"] == "custom:demo"
     op = r.preview([{"action": "config", "name": "pdf", "values": {"pin": native["id"]}}])
     r.apply(op["operation"])
     assert pick()["source"] == "codex"

@@ -1,6 +1,7 @@
 """Shared operations. No connection, model or external client is opened on import."""
 
 import json
+import math
 import re
 from dataclasses import replace
 from pathlib import Path
@@ -56,34 +57,42 @@ def eligibility(item: dict, agent: str, tools, manual=False) -> list[str]:
     return reasons
 
 
-def lexical(db, project, query: str, items: list[dict]) -> dict[str, float]:
-    """FTS operators are never supplied by the caller. Also match short CJK fragments."""
+def lexical(db, project, query: str, items: list[dict], *, catalog=False) -> dict[str, float]:
+    """Rank author metadata with BM25. Only catalog search includes management labels."""
     q = normalize(query)
     tokens = list(dict.fromkeys(re.findall(r"[^\W_]+", segment(query))))[:64]
     score = {}
     if tokens:
         terms = " OR ".join(f'"{token}"' for token in tokens)
+        params = (terms, canonical(project))
         # Keep MATCH as the outer scan. Starting from project_records instead runs
         # the full-text query once for every row in the project.
         rows = db.execute(
-            "SELECT r.id,bm25(words,8,1,5,2) FROM words CROSS JOIN records r ON r.rowid=words.rowid "
+            "SELECT r.id,bm25(words) FROM words CROSS JOIN records r ON r.rowid=words.rowid "
             "WHERE words MATCH ? AND r.project=?",
-            (terms, canonical(project)),
+            params,
         )
-        # Equal BM25 scores share a rank, so identical Versions stay equally relevant.
-        costs = {key: round(cost, 9) for key, cost in rows}
-        weights = {cost: 1 / (1 + n) for n, cost in enumerate(sorted(set(costs.values())))}
-        score = {key: weights[cost] for key, cost in costs.items()}
+        score = {key: -cost for key, cost in rows}
+        if catalog:
+            for (key,) in db.execute(
+                "SELECT r.id FROM facets CROSS JOIN records r ON r.rowid=facets.rowid "
+                "WHERE facets MATCH ? AND r.project=?",
+                params,
+            ):
+                score.setdefault(key, 0.0)
     for item in items:
         name = normalize(item["name"])
-        if q in (name, item["id"]):
-            score[item["id"]] = 10
-        elif q in item["aliases"]:
-            score[item["id"]] = 8
-        elif q in normalize(
-            " ".join([name, item["description"], *item["aliases"], item["category"], *item["tags"]])
-        ):
-            score[item["id"]] = 3 + score.get(item["id"], 0)
+        key = item["id"]
+        if q in (name, key) or q in item["aliases"]:
+            score[key] = math.inf
+        elif key not in score:
+            # Preserve partial names, short CJK fragments and user aliases without
+            # adding an arbitrary boost to the full-text score.
+            fields = [name, item["description"], *item["aliases"]]
+            if catalog:
+                fields.extend([item["category"], *item["tags"]])
+            if q in normalize(" ".join(fields)):
+                score[key] = 0.0
     return score
 
 
@@ -319,7 +328,7 @@ class Router:
             ]
             scores = {}
             if query.strip():
-                scores = lexical(db, self.project, query, items)
+                scores = lexical(db, self.project, query, items, catalog=True)
                 items = [i for i in items if i["id"] in scores]
             items.sort(
                 key=lambda i: (
