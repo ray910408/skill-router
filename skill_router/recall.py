@@ -5,8 +5,10 @@ model reads the Recall and decides. Confidence estimates that a Version is relev
 decides how much of the Recall the host model sees.
 """
 
+import json
 import math
 from collections import defaultdict
+from pathlib import Path
 
 from .classify import normalize
 
@@ -25,11 +27,9 @@ FEATURES = ("semantic", "lexical")
 # Logistic confidence fitted on 200 synthetic requests (scripts/fit_confidence.py), written
 # the way `calibrate --prompt` asks a host model to write them. A per-catalog calibration
 # replaces these. Uncalibrated models only affect the ranking.
-DEFAULT_CALIBRATION = {
-    "minilm": {"bias": -8.172202, "semantic": 14.763064, "lexical": 3.140247},
-    "e5": {"bias": -49.793698, "semantic": 56.764477, "lexical": 3.716047},
-    "lexical": {"bias": -4.766204, "lexical": 5.700974},
-}
+DEFAULT_CALIBRATION = json.loads(
+    (Path(__file__).parent / "data" / "confidence.json").read_text(encoding="utf-8")
+)
 
 
 def _sigmoid(z: float) -> float:

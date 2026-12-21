@@ -20,9 +20,6 @@ CREATE TABLE IF NOT EXISTS records (
     id TEXT UNIQUE NOT NULL, project TEXT NOT NULL, data TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS project_records ON records(project);
-CREATE VIRTUAL TABLE IF NOT EXISTS words USING fts5(
-    name, description, aliases, labels, tokenize='porter unicode61'
-);
 CREATE TABLE IF NOT EXISTS decisions(id TEXT PRIMARY KEY, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS settings(scope TEXT PRIMARY KEY, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS operations(
@@ -89,30 +86,31 @@ def connect(path: Path):
             db.executescript(
                 "BEGIN IMMEDIATE;\n" + ROUTING_SCHEMA + "\nPRAGMA user_version=2;\nCOMMIT;"
             )
-        if db.execute("PRAGMA user_version").fetchone()[0] == 2:
-            _segment_words(db)
+        if db.execute("PRAGMA user_version").fetchone()[0] in (2, 3):
+            _split_indexes(db)
         yield db
     finally:
         db.close()
 
 
-def _segment_words(db):
-    """Rebuild the full-text index with CJK bigrams and English stemming."""
+def _split_indexes(db):
+    """Keep management labels out of both Recall matches and BM25 corpus statistics."""
     with db:
         db.execute("BEGIN IMMEDIATE")
-        if db.execute("PRAGMA user_version").fetchone()[0] != 2:
+        if db.execute("PRAGMA user_version").fetchone()[0] not in (2, 3):
             return
         db.execute("DROP TABLE IF EXISTS words")
+        db.execute("DROP TABLE IF EXISTS facets")
         db.execute(
-            "CREATE VIRTUAL TABLE words USING fts5("
-            "name, description, aliases, labels, tokenize='porter unicode61')"
+            "CREATE VIRTUAL TABLE words USING fts5(name, description, tokenize='porter unicode61')"
         )
+        db.execute("CREATE VIRTUAL TABLE facets USING fts5(labels, tokenize='porter unicode61')")
         rows = db.execute(
             "SELECT r.rowid, r.data, d.data FROM records r JOIN decisions d USING(id)"
-        ).fetchall()
+        )
         for rowid, data, decision in rows:
             index_words(db, rowid, materialize(json.loads(data), json.loads(decision)))
-        db.execute("PRAGMA user_version=3")
+        db.execute("PRAGMA user_version=4")
 
 
 def revision(db) -> dict:
@@ -225,17 +223,19 @@ def materialize(item: dict, decision: dict) -> dict:
 
 
 def index_words(db, rowid: int, item: dict):
-    db.execute("DELETE FROM words WHERE rowid=?", (rowid,))
     db.execute(
-        "INSERT INTO words(rowid,name,description,aliases,labels) VALUES(?,?,?,?,?)",
-        (
-            rowid,
-            segment(item["name"]),
-            segment(item["description"]),
-            segment(" ".join(item["aliases"])),
-            segment(" ".join([item["category"], *item["tags"]])),
-        ),
+        "INSERT OR REPLACE INTO words(rowid,name,description) VALUES(?,?,?)",
+        (rowid, segment(item["name"]), segment(item["description"])),
     )
+    index_facets(db, rowid, item)
+
+
+def index_facets(db, rowid: int, item: dict):
+    labels = segment(" ".join([item["category"], *item["tags"]]))
+    if labels:
+        db.execute("INSERT OR REPLACE INTO facets(rowid,labels) VALUES(?,?)", (rowid, labels))
+    else:
+        db.execute("DELETE FROM facets WHERE rowid=?", (rowid,))
 
 
 def fetch(db, project: Path) -> list[dict]:
@@ -299,6 +299,7 @@ def publish(db, project: Path, batch: dict, expected: dict, *, rebuild=False) ->
         }
         for key in existing.keys() - batch.keys():
             db.execute("DELETE FROM words WHERE rowid=?", (existing[key]["rowid"],))
+            db.execute("DELETE FROM facets WHERE rowid=?", (existing[key]["rowid"],))
             db.execute("DELETE FROM records WHERE id=?", (key,))
             removed += 1
         for key, (item, state) in batch.items():

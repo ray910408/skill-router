@@ -69,8 +69,71 @@ def test_independent_policy_and_rebuild(library):
     assert "Body" in read_checked(a)
     assert snapshot(db, project, manual, smart)["changed"] == 0
     assert snapshot(db, project, manual, smart, rebuild=True)["changed"] == 2
-    assert db.execute("SELECT count(*) FROM words WHERE words MATCH 'browser'").fetchone()[0] == 1
+    assert db.execute("SELECT count(*) FROM facets WHERE facets MATCH 'browser'").fetchone()[0] == 1
+    assert db.execute("SELECT count(*) FROM words WHERE words MATCH 'browser'").fetchone()[0] == 0
     assert fetch(db, project.parent) == []
+
+
+def test_removed_skill_cannot_leave_label_matches_for_a_reused_rowid(library):
+    db, project, manual, _ = library
+    assert snapshot(db, project)["removed"] == 2
+    assert db.execute("SELECT count(*) FROM facets").fetchone()[0] == 0
+    assert db.execute("SELECT count(*) FROM words").fetchone()[0] == 0
+    replacement = Source("replacement", manual.root, policy="manual")
+    snapshot(db, project, replacement)
+    assert db.execute("SELECT count(*) FROM facets").fetchone()[0] == 0
+    assert db.execute("SELECT count(*) FROM words").fetchone()[0] == 1
+
+
+def test_interrupted_index_upgrade_restores_the_previous_index(tmp_path, monkeypatch):
+    from skill_router import store
+
+    project = tmp_path / "project"
+    root = project / "skills"
+    seed(root)
+    path = tmp_path / "catalog.db"
+    with connect(path) as db, db:
+        snapshot(db, project, Source("smart", root))
+        db.execute("DROP TABLE words")
+        db.execute("DROP TABLE facets")
+        db.execute("CREATE VIRTUAL TABLE words USING fts5(name,description,aliases,labels)")
+        db.execute("INSERT INTO words(name,labels) VALUES('sample','previous')")
+        db.execute("PRAGMA user_version=3")
+
+    def interrupt(*args):
+        raise RuntimeError("interrupted")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(store, "index_facets", interrupt)
+        with pytest.raises(RuntimeError, match="interrupted"), connect(path):
+            pytest.fail("upgrade succeeded unexpectedly")
+    with sqlite3.connect(path) as db:
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert db.execute("SELECT labels FROM words").fetchall() == [("previous",)]
+    db.close()
+    with connect(path) as db:
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 4
+        assert db.execute("SELECT count(*) FROM words").fetchone()[0] == 1
+
+
+def test_legacy_feedback_combines_only_the_same_agent_and_fingerprint(library):
+    from skill_router.decisions import _quality
+
+    db, project, *_ = library
+    item = fetch(db, project)[0]
+    key, fp = item["id"], item["fingerprint"]
+    with db:
+        db.executemany(
+            "INSERT INTO outcomes VALUES(?,?,?,?,?,?)",
+            [
+                (key, fp, "codex", "Previous", 1, 2),
+                (key, fp, "codex", "", 1, 1),
+                (key, fp, "claude", "Previous", 0, 3),
+                (key, "different", "codex", "Previous", 0, 3),
+            ],
+        )
+    assert _quality(db, "codex", [item]) == {key: 2 / 3}
+    assert _quality(db, "claude", [item]) == {key: 0}
 
 
 def test_pending_previews_do_not_mutate_and_repeat_is_idempotent(library):

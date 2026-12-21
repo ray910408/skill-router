@@ -146,7 +146,8 @@ def test_cjk_fragments_and_english_inflections_match(tmp_path):
     assert r.search("migration")["items"][0]["name"] == "schema"
 
 
-def test_old_index_is_rebuilt_with_segmented_words(tmp_path):
+@pytest.mark.parametrize("old_version", [2, 3])
+def test_old_index_is_rebuilt_with_segmented_words(tmp_path, old_version):
     import sqlite3
 
     root = tmp_path / "skills"
@@ -154,16 +155,51 @@ def test_old_index_is_rebuilt_with_segmented_words(tmp_path):
     r = Router(tmp_path / "catalog.sqlite3", tmp_path)
     set_values(r, sources=[custom(root)])
     r.scan(only_custom=True)
+    item = r.search()["items"][0]
+    op = r.preview([{"action": "edit", "id": item["id"], "category": "legacy/notes"}])
+    r.apply(op["operation"])
+    before = r.config()["revision"]
     db = sqlite3.connect(r.database)
     with db:
         db.execute("DROP TABLE words")
+        db.execute("DROP TABLE facets")
         db.execute("CREATE VIRTUAL TABLE words USING fts5(name, description, aliases, labels)")
-        db.execute("PRAGMA user_version=2")
+        db.execute(f"PRAGMA user_version={old_version}")
     db.close()
     assert r.search("幫我做網站測試")["items"][0]["name"] == "site-check"
+    assert r.search("notes")["items"][0]["id"] == item["id"]
+    assert r.recall("notes", model="off")["items"] == []
+    assert r.config()["revision"] == before
     db = sqlite3.connect(r.database)
-    assert db.execute("PRAGMA user_version").fetchone()[0] == 3
+    assert db.execute("PRAGMA user_version").fetchone()[0] == 4
     db.close()
+
+
+def test_reviewed_and_inferred_labels_only_affect_catalog_search(router):
+    matches = router.search(category="Development/Testing")
+    item = matches["items"][0]
+    assert router.search("development")["total"] == 1
+    assert router.recall("development", model="off")["items"] == []
+    before = router.recall("measure performance", model="off")["items"]
+    op = router.preview(
+        [
+            {
+                "action": "edit",
+                "id": item["id"],
+                "category": "Logistics/Dispatch",
+                "add": ["tracking", "performance " * 15 + "benchmark"],
+            }
+        ]
+    )
+    router.apply(op["operation"])
+    assert router.search("tracking")["total"] == 1
+    assert router.search("development")["total"] == 0
+    assert router.recall("tracking", model="off")["items"] == []
+    assert router.recall("measure performance", model="off")["items"] == before
+    router.apply(router.preview([], undo=op["operation"])["operation"])
+    assert router.search("tracking")["total"] == 0
+    assert router.search("development")["total"] == 1
+    assert router.recall("measure performance", model="off")["items"] == before
 
 
 @pytest.fixture

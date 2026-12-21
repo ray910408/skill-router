@@ -39,7 +39,7 @@ def feedback(router, key, fingerprint, success):
             "INSERT INTO outcomes VALUES (?,?,?,?,?,1) "
             "ON CONFLICT(skill,fingerprint,agent,category) DO UPDATE SET "
             "good=good+excluded.good,total=total+1",
-            (key, fingerprint, router.agent, item["category"], int(success)),
+            (key, fingerprint, router.agent, "", int(success)),
         )
         db.execute("UPDATE revisions SET review=review+1")
         return {"id": key, "revision": revision(db)}
@@ -47,16 +47,18 @@ def feedback(router, key, fingerprint, success):
 
 def _quality(db, agent, items):
     ratings = {
-        (r[0], r[1], r[2]): r[3] / r[4]
+        (r[0], r[1]): r[2] / r[3]
         for r in db.execute(
-            "SELECT skill,fingerprint,category,good,total FROM outcomes WHERE agent=? AND total>=3",
+            # Older databases grouped outcomes by category. Keep the evidence on relabel.
+            "SELECT skill,fingerprint,SUM(good),SUM(total) FROM outcomes WHERE agent=? "
+            "GROUP BY skill,fingerprint HAVING SUM(total)>=3",
             (agent,),
         )
     }
     return {
-        i["id"]: ratings[(i["id"], i["fingerprint"], i["category"])]
+        i["id"]: ratings[(i["id"], i["fingerprint"])]
         for i in items
-        if (i["id"], i["fingerprint"], i["category"]) in ratings
+        if (i["id"], i["fingerprint"]) in ratings
     }
 
 
@@ -104,7 +106,8 @@ def recall(
             vectors = pool.submit(semantic_search, query, documents, config, cache)
             scores = lexical(db, router.project, query, items)
             overrides = effective_many(db, router.project, {i["name"] for i in items})
-            quality = _quality(db, router.agent, items)
+            use_quality = any(o["values"]["strategy"] == "quality" for o in overrides.values())
+            quality = _quality(db, router.agent, items) if use_quality else {}
             ranking, status = vectors.result()
     calibration = calibration or config.get("calibration") or None
     result = rank(

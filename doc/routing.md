@@ -19,9 +19,9 @@ A Recall lists the eligible Versions, most relevant first. Each entry has an ID,
 ## How a Recall is built
 
 1. **Eligibility.** A Version is dropped, with its reasons listed under `excluded`, when it is disabled, incompatible with the agent, missing a required tool or not allowed for automatic invocation.
-2. **Lexical search.** SQLite FTS5 with the `porter` stemmer ranks names, descriptions, aliases and labels. The query and the index split runs of Chinese, Japanese or Korean characters into overlapping bigrams, so short Chinese phrases match. Exact name and alias matches rank first.
+2. **Lexical search.** SQLite FTS5 uses BM25 on the skill name and description with equal field weights. The query and index split runs of Chinese, Japanese or Korean characters into overlapping bigrams. An exact name, ID or user alias gets the first lexical rank. Partial matches can supply candidates when full-text search misses. Categories and tags have a separate search index for catalog management, so changing a label cannot change the Recall score.
 3. **Vector search.** The [local model](models.md) embeds the query and ranks the same Versions by cosine similarity. It runs in parallel with the lexical query. If the model is missing or times out, the Recall uses lexical results alone and reports the reason in `fallback`.
-4. **Fusion.** Reciprocal rank fusion (constant 20) combines the two rankings. Raw BM25 and cosine scores are never compared.
+4. **Fusion.** Confidence sets the order. When confidence ties, reciprocal rank fusion (constant 20) combines the lexical and semantic ranks to break the tie.
 5. **Confidence.** A logistic function turns the semantic score and the lexical rank into a confidence. Lexical evidence alone is capped at 0.5, so it never reaches the Assist Shortlist.
 6. **Version resolution.** Versions with the same name collapse to one entry. Only Versions within 0.15 confidence of the best one compete. Among those, the first rule that applies wins: a pin, then the `order` strategy, then the `quality` strategy, then native ordering. Each entry reports the `strategy` and `origin` that chose it. See [Select a Version](#select-a-version).
 7. **Optional External rerank.** See [Jev](jev.md).
@@ -108,4 +108,4 @@ Settings take precedence in this order, starting with the highest priority.
 4. Global override for this skill
 5. Global default
 
-A per-skill setting can pin a Version with `{"pin":"ID"}`. A pin that is unavailable leaves no replacement. To record a verified outcome, use `skill-router feedback ID FINGERPRINT success` or replace `success` with `failure`. The quality strategy compares success rates only when it has at least three observations for each comparable Version in the same agent, skill and category. Feedback is tied to the Version fingerprint. Missing evidence or ties restore native ordering. Reading a skill never records a successful task.
+A per-skill setting can pin a Version with `{"pin":"ID"}`. A pin that is unavailable leaves no replacement. To record a verified outcome, use `skill-router feedback ID FINGERPRINT success` or replace `success` with `failure`. The quality strategy compares success rates when it has at least three observations per comparable Version for the current agent. It combines past categories for the same skill ID and fingerprint. A new fingerprint starts with no evidence. Missing evidence or ties restore native ordering. Reading a skill never records a successful task.

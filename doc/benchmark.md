@@ -2,7 +2,58 @@
 
 Separate experiments cover [classification and review](classification.md) and [CLI request sizes](host-measurements.md).
 
-## Recall without rules
+## Recall across catalogs
+
+The ranker now uses standard BM25 on names and descriptions. Categories and tags
+have a separate catalog index. This removes field weights and prevents an unrelated
+label edit from changing vocabulary statistics or Version selection. We refitted
+[the coefficients](../skill_router/data/confidence.json) on the same 200 synthetic
+training requests. The Role thresholds stayed fixed.
+
+The [transfer fixture](../tests/fixtures/transfer.json) has 24 new skills, 72 requests
+and 68 required steps. None of its skill names or queries occur in the training set.
+It includes 32 Traditional Chinese, 30 English and 10 mixed requests. Its canonical
+digest starts with `d66fc5947b02`. The fixture was frozen before comparison and was
+excluded from fitting. These are synthetic cases. They measure retrieval, not whether
+a host completes the task.
+
+| Transfer, baseline `497bbb7` → updated | Top three / 68 | Assist / 68 | Replace / 68 | Assist p95 (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Lexical | 34 → 35 | 0 → 0 | 21 → 21 | 5.11 → 5.80 |
+| MiniLM | 68 → 68 | 28 → 31 | 54 → 55 | 12.40 → 12.78 |
+| E5 | 66 → 66 | 17 → 18 | 29 → 28 | 14.99 → 14.24 |
+
+Assist stayed silent on all 12 requests labeled `none` in both revisions. It showed
+a forbidden skill on one E5 request and none with MiniLM. Replace remained silent
+on 11 of 12 with both models. The transfer timings are single runs on Windows x64
+with a warm model. Small differences can reflect machine load.
+
+The table below sums counts across transfer, blind, workflows, holdout and evaluation
+(372 requests, 426 required steps). Each request contributes once. The four original
+sets are regression checks. All runs used local inference with zero fallbacks.
+
+| Assist | Top three / 426 | Top five / 426 | Required steps shown / 426 | Requests showing a forbidden skill |
+| --- | ---: | ---: | ---: | ---: |
+| Lexical | 272 → 274 | 282 → 282 | 0 → 0 | 0 → 0 |
+| MiniLM | 374 → 374 | 408 → 406 | 195 → 196 | 26 → 25 |
+| E5 | 363 → 365 | 391 → 390 | 142 → 144 | 21 → 20 |
+
+MiniLM gained one top-three hit on workflows and lost one on evaluation. E5 showed
+one additional forbidden skill on blind. These small changes do not establish a
+general accuracy improvement. The main benefit is that managing the catalog no
+longer changes retrieval evidence.
+
+```console
+python scripts/measure_transfer.py --role assist
+python scripts/measure_transfer.py --role replace
+python scripts/fit_confidence.py --dataset synthetic
+```
+
+The fit command prints the bundled JSON values. To evaluate the baseline, use this
+same measurement script and fixture against that checkout. Use `skill-router benchmark`
+with each original dataset for the remaining counts.
+
+## Earlier Recall without rules
 
 **Without hand-written rules, the router recalls fewer of the needed skills than the tuned rules did.** On 80 blind requests, the needed skill was in the top three for 85% of steps with MiniLM and 88% with E5. The rule-based router reached 95% and 96%. The rules are gone because they matched only the phrasings they were tuned on (see [ADR 0001](adr/0001-router-recalls-host-model-plans.md)). A cross-encoder rerank did not close the gap and was not adopted; see [below](#cross-encoder-rerank-not-adopted).
 
@@ -165,7 +216,7 @@ Effect suggestions matched the hand labels for 16 of the 20 fixture skills with 
 
 ```powershell
 $env:SKILL_ROUTER_MODELS = (Resolve-Path '.local/models').Path
-python scripts/fit_confidence.py  # prints DEFAULT_CALIBRATION for skill_router/recall.py
+python scripts/fit_confidence.py  # prints the bundled confidence parameters
 skill-router benchmark --db "$env:TEMP\bench.sqlite3" --dataset blind --models off minilm e5 --role assist --hook-samples 50
 skill-router benchmark --db "$env:TEMP\bench.sqlite3" --dataset blind --models off minilm e5 --role replace
 ```

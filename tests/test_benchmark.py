@@ -1,11 +1,29 @@
 import json
 import re
+from pathlib import Path
 
 import pytest
 
 from skill_router.benchmark import _counter, _latencies, _load, effect_accuracy, evaluate, score
 from skill_router.classify import normalize
 from skill_router.service import Router
+from skill_router.store import digest
+
+
+def test_transfer_fixture_is_disjoint_and_frozen():
+    path = Path(__file__).parent / "fixtures" / "transfer.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert digest(data) == "d66fc5947b021f5ef8165f91d4e4a72cb661adf8390a5b696c9cb836d1f3a75d"
+    skills = {s["name"] for s in data["skills"]}
+    assert len(skills) == 24 and skills.isdisjoint(s["name"] for s in _load("skills"))
+    cases = data["cases"]
+    assert len(cases) == len({c["id"] for c in cases}) == len({c["query"] for c in cases}) == 72
+    training = {normalize(c["query"]) for c in _load("synthetic")}
+    assert training.isdisjoint(normalize(c["query"]) for c in cases)
+    assert {key for c in cases for key in c["required"]} == skills
+    for case in cases:
+        assert set(case["forbidden"]) <= skills
+        assert set(case["required"]).isdisjoint(case["forbidden"])
 
 
 def test_labels_and_disjoint_prompts():
