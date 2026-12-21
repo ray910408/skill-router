@@ -37,18 +37,15 @@ def _payload(router, item, include_snippet, native):
     return payload
 
 
-def review(router, query, config, items, result, pool):
-    if not router.allow_external or result["simulate"] or config["mode"] not in {"hybrid", "jev"}:
-        raise PermissionError("external review unavailable")
+def rerank(router, query, config, items, result):
+    """Reorder the leading Recall by external scores. Never add, select or drop a Version."""
+    if not router.allow_external or config["mode"] not in {"hybrid", "jev"}:
+        raise PermissionError("external rerank unavailable")
     by_id = {item["id"]: item for item in items}
-    # Prioritize sentence order before the rest of the resolved inventory.
-    priority = {step["id"]: n for n, step in enumerate(result["steps"])}
-    ordered = sorted(pool, key=lambda step: priority.get(step["id"], len(priority)))
-    if config["mode"] == "hybrid":
-        ordered = ordered[: max(24, len(priority))]
+    leading = result["items"][:24]
     try:
         native = set()
-        if any(by_id[step["id"]].get("inventory") for step in ordered):
+        if any(by_id[entry["id"]].get("inventory") for entry in leading):
             from .probes.codex import list_skills
             from .sources import from_codex
 
@@ -58,16 +55,11 @@ def review(router, query, config, items, result, pool):
                 for r in rows
                 if r.enabled and r.automatic and set(r.requires) <= router.tools
             }
-        # Only the leading plausible matches with short descriptions need extra evidence.
-        requested = set(result["candidates"][:5]) | set(priority)
+        # Only the five leading matches with short descriptions need extra evidence.
         payloads = []
-        for step in ordered:
-            item = by_id[step["id"]]
-            excerpt = (
-                config["privacy"] == "full"
-                and item["id"] in requested
-                and len(item["description"]) < 128
-            )
+        for n, entry in enumerate(leading):
+            item = by_id[entry["id"]]
+            excerpt = config["privacy"] == "full" and n < 5 and len(item["description"]) < 128
             payloads.append(_payload(router, item, excerpt, native))
         with connect(router.database) as db:
             if revision(db) != result["revision"]:
@@ -75,15 +67,19 @@ def review(router, query, config, items, result, pool):
     except (ValueError, OSError, RuntimeError):
         result["fallback"] = "candidate_changed"
         return
-    decision = jev.decide(query, payloads, config["privacy"], timeout=config["timeout"])
-    result["requests"] = decision["requests"]
+    answer = jev.rerank(query, payloads, config["privacy"], timeout=config["timeout"])
+    result["requests"] = answer["requests"]
     result["provider"] = {
-        k: decision[k]
-        for k in ("model", "input_tokens", "output_tokens", "cost", "staged", "error")
+        k: answer[k] for k in ("model", "input_tokens", "output_tokens", "cost", "error")
     }
-    if decision["error"]:
-        result["fallback"] = decision["error"]
+    if answer["error"]:
+        result["fallback"] = answer["error"]
         return
-    result["steps"] = [s for s in ordered if s["id"] in decision["selected"]]
+    scores = answer["scores"]
+    for entry in leading:
+        entry["external"] = round(scores[entry["id"]], 4)
+        entry["confidence"] = entry["external"]
+    leading.sort(key=lambda e: -e["external"])
+    result["items"][: len(leading)] = leading
     result["actual_mode"] = config["mode"]
     result["fallback"] = None

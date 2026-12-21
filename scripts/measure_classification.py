@@ -73,9 +73,9 @@ def measure_policy(workspace: Path, rows: list[dict], policy: str, *, model="off
         "policies": {SOURCE: policy},
         "model": model,
         "mode": "local",
+        "classification": "semantic",
+        "timeout": 20,
     }
-    if model != "off":
-        settings.update(classification="semantic", timeout=20)
     config = router.preview([{"action": "config", "values": settings}])
     router.apply(config["operation"])
 
@@ -111,7 +111,10 @@ def measure_policy(workspace: Path, rows: list[dict], policy: str, *, model="off
     if any(rebuilt[name]["fingerprint"] == item["fingerprint"] for name, item in initial.items()):
         raise RuntimeError("Classification rebuild did not read the updated fixtures")
 
+    proposed = sum(item["proposal"]["category"] == expected[name] for name, item in initial.items())
     metrics = {
+        "accuracy": rate(len(rows) - len(needed), len(rows)),
+        "proposal_accuracy": rate(proposed, len(rows)),
         "automatic": len(assigned),
         "automatic_rate": rate(len(assigned), len(rows)),
         "pending": pending,

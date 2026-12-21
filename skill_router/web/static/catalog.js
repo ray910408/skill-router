@@ -1,4 +1,4 @@
-import { $, api, button, category, dialog, el, empty, icon, info, label, page, preview, rev, run, selectOptions } from "./ui.js";
+import { $, api, button, category, dialog, effect, el, empty, icon, info, label, page, preview, rev, run, selectOptions } from "./ui.js";
 
 const status = item => item.unavailable.length ?
   el("span", "badge blocked", label(item.unavailable[0])) : el("span", "badge", "可用");
@@ -12,8 +12,11 @@ function classification(item, proposal = false) {
     ? el("span", "hint", label(value.model) + " · 相似度 " + value.similarity.toFixed(3) +
       " · 領先次名 " + value.margin.toFixed(3))
     : null;
+  const basis = proposal && value.effect_reason ? " · " + label(value.effect_reason) +
+    (value.effect_reason === "semantic" ? " " + value.effect_margin.toFixed(3) : "") : "";
   return el("div", "stack compact", el("span", "muted", proposal ?
-    "建議 · " + label(value.reason) : "目前"), category(value.category), pills(value.tags), score);
+    "建議 · " + label(value.reason) : "目前"), category(value.category), pills(value.tags), score,
+    el("span", "hint", "影響 · " + effect(value.effect) + basis));
 }
 
 function editor(item, initial) {
@@ -32,20 +35,29 @@ function editor(item, initial) {
   clear.addEventListener("change", () => {
     if (!tagsEdited) tagInput.value = (clear.checked ? item.tags : initial.tags).join(", ");
   });
+  const impact = el("select");
+  selectOptions(impact, ["", "read-only", "modifying"], initial.effect || "", effect);
+  // An author's declaration is final and cannot be reviewed.
+  impact.disabled = item.declared_effect != null;
+  if (impact.disabled) impact.title = "技能作者已宣告影響";
   const form = el("div", "edit-fields",
     el("div", "stack compact", el("label", null, "主分類", field),
-      el("label", "check", clear, "設為未分類")), el("label", null, "標籤", tagInput));
+      el("label", "check", clear, "設為未分類")), el("label", null, "標籤", tagInput),
+    el("label", null, "影響", impact));
   function change() {
     const next = tags(tagInput.value);
     const add = next.filter(tag => !item.tags.includes(tag));
     const remove = item.tags.filter(tag => !next.includes(tag));
     const value = field.value.trim();
-    if (clear.checked) return { id: item.id, action: "edit", clear_category: true, add, remove };
-    if (!value && !add.length && !remove.length) {
+    const chosen = impact.value;
+    const effects = impact.disabled || chosen === (item.effect || "") ? {} :
+      chosen ? { effect: chosen } : { clear_effect: true };
+    if (clear.checked) return { id: item.id, action: "edit", clear_category: true, ...effects, add, remove };
+    if (!value && !add.length && !remove.length && !Object.keys(effects).length) {
       field.focus();
-      throw new Error("請填寫主分類或修改標籤。");
+      throw new Error("請填寫主分類、修改標籤或影響。");
     }
-    return { id: item.id, action: "edit", ...(value ? { category: value } : {}), add, remove };
+    return { id: item.id, action: "edit", ...(value ? { category: value } : {}), ...effects, add, remove };
   }
   return { form, change };
 }
@@ -100,7 +112,7 @@ function showDetail(item, focus = false) {
   if (read.disabled) read.title = "此技能不允許目前 Agent 手動開啟";
   const change = button("修改分類", "secondary", () => {
     const { form, change } = editor(item, item);
-    dialog(item.name + " · 修改分類", form, button("預覽變更", "primary", () => preview([change()])));
+    dialog(item.name + " · 修改分類與影響", form, button("預覽變更", "primary", () => preview([change()])));
   });
   panel.replaceChildren(
     el("div", "panel-head", el("h2", null, "技能詳情"), status(item)),
@@ -108,6 +120,7 @@ function showDetail(item, focus = false) {
       el("div", "stack compact", el("h3", "skill-title", item.name), el("p", "description", item.description)),
       info([["版本來源", item.source], ["版本", item.version || "未標示"], ["識別碼", el("code", null, item.id)],
         ["主分類", category(item.category)], ["標籤", item.tags.length ? pills(item.tags) : "—"],
+        ["影響", effect(item.effect) + (item.declared_effect ? "（作者宣告）" : "")],
         ["判斷依據", item.unavailable.map(label).join("、") || "符合目前 Agent 條件"],
         ["必要工具", item.requires.join("、") || "未指定"], ["手動點名", item.manual ? "允許" : "不允許"]]),
       item.proposal.reason === "semantic" ? classification(item, true) : null,

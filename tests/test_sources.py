@@ -274,3 +274,28 @@ def test_policy_refresh_checks_boundary_and_sidecar_independently(tmp_path):
     for invalid in (skill(tmp_path / "outside"), tmp_path / "absent", sidecar):
         with pytest.raises(ValueError, match="cannot validate"):
             check_policy(source, invalid)
+
+
+@pytest.mark.parametrize(
+    ("extra", "effect", "tools"),
+    [
+        ("effect: read-only\n", "read-only", ()),
+        ("metadata:\n  effect: modifying\n", "modifying", ()),
+        ("effect: modifying\nmetadata:\n  effect: read-only\n", "modifying", ()),
+        ("effect: Read-Only\n", None, ()),
+        ("effect:\n  value: read-only\n", None, ()),
+        ("allowed-tools: Read, Grep Glob\n", None, ("Read", "Grep", "Glob")),
+        (
+            "allowed-tools: Bash(git add:*), Bash(git diff, git log) Edit\n",
+            None,
+            ("Bash(git add:*)", "Bash(git diff, git log)", "Edit"),
+        ),
+        ("allowed-tools:\n  - Read\n  - ' WebFetch '\n", None, ("Read", "WebFetch")),
+        ("allowed-tools:\n  - Read\n  - Write: yes\n", None, ()),
+    ],
+)
+def test_declared_effect_and_allowed_tools_metadata(tmp_path, extra, effect, tools):
+    skill(tmp_path, extra=extra)
+    (record,), errors = scan_source(Source("custom:test", tmp_path))
+    assert not errors
+    assert record.effect == effect and record.tools == tools

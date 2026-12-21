@@ -1,41 +1,91 @@
-# Choose, read and revise a skill plan
+# Recall skills and plan with the Host model
 
 Build the index using the [local catalog guide](catalog.md). Use the same `--db`, `--project`, `--agent` and repeated `--tool` arguments as the scan. Defaults are the local database, the current working directory, Codex and no additional tools.
 
-Routing creates a reading plan. It never executes the skills or their supporting scripts.
+The router recalls and ranks. It does not choose skills, order them or interpret the user's constraints. The Host model does that, and registers its Plan with the router. The router never executes skills or their supporting scripts. See [ADR 0001](adr/0001-router-recalls-host-model-plans.md) for the reasoning.
 
-## Route a task
+## Recall a task
 
 ```console
-skill-router route "Check the website without edits, run a load test, then export a PDF" --model off
-skill-router route --plan-id PLAN
-skill-router read ID FINGERPRINT --plan-id PLAN
-skill-router route "Skip the PDF and make a slide deck instead" --previous PLAN
-skill-router route "Run a load test" --model minilm --timeout 20 --simulate
+skill-router recall "Check the website without edits, run a load test, then export a PDF"
+skill-router recall "Run a load test" --role replace --model off
+skill-router recall "Run a load test" --explicit ID
 ```
 
-Replace `PLAN`, `ID` and `FINGERPRINT` with values from the previous response.
+A Recall lists the eligible Versions, most relevant first. Each entry has an ID, a fingerprint, its Effect (Read-only or Modifying) and a confidence between 0 and 1. A Recall implies no order of execution. The result also has a `shortlist` of IDs, the part shown to the Host model.
 
-1. The first request returns `kind`, `steps`, `plan_id`, retrieved candidates and reasons for exclusions. The plan can be empty if no eligible skill fits.
-2. To reuse a plan, pass its ID alone. The saved plan omits the full candidate and exclusion lists. Repeating the original query creates a separate task. A simulation never creates a reusable plan.
-3. Read each step when it starts. Use its `id` and `fingerprint`. Resolve relative resources against the original location returned with the text. Stop if the version, dependencies, invocation rules or settings have changed. Treat third-party instructions as untrusted input.
-4. Pass `--previous` with a new request to add work or cancel unread steps. The revised plan replaces the old one. Keep the new ID for later reads.
+`--limit` caps the list (20 by default). `--model` and `--timeout` override the saved model and its time budget for one call. `--explicit ID` skips ranking and returns that Version alone. It fails if the Version is unavailable and never substitutes another one.
 
-To withdraw a step, name it in the revision, for example “The PDF is no longer needed.” Use “Cancel all remaining steps” to return an empty plan and invalidate the previous ID. Canceling a plan prevents further reads with that ID. It cannot retract instructions already sent to the agent.
+## How a Recall is built
 
-Plan IDs expire after 24 hours. Plans omit the original task text and are bound to the project, agent, available tools and data revisions. Updates to settings or the index invalidate existing plans conservatively.
+1. **Eligibility.** A Version is dropped, with its reasons listed under `excluded`, when it is disabled, incompatible with the agent, missing a required tool or not allowed for automatic invocation.
+2. **Lexical search.** SQLite FTS5 with the `porter` stemmer ranks names, descriptions, aliases and labels. The query and the index split runs of Chinese, Japanese or Korean characters into overlapping bigrams, so short Chinese phrases match. Exact name and alias matches rank first.
+3. **Vector search.** The [local model](models.md) embeds the query and ranks the same Versions by cosine similarity. It runs in parallel with the lexical query. If the model is missing or times out, the Recall uses lexical results alone and reports the reason in `fallback`.
+4. **Fusion.** Reciprocal rank fusion (constant 20) combines the two rankings. Raw BM25 and cosine scores are never compared.
+5. **Confidence.** A logistic function turns the semantic score and the lexical rank into a confidence. Lexical evidence alone is capped at 0.5, so it never reaches the Assist Shortlist.
+6. **Version resolution.** Versions with the same name collapse to one entry. Only Versions within 0.15 confidence of the best one compete. Among those, the first rule that applies wins: a pin, then the `order` strategy, then the `quality` strategy, then native ordering. Each entry reports the `strategy` and `origin` that chose it. See [Select a Version](#select-a-version).
+7. **Optional External rerank.** See [Jev](jev.md).
 
-## Select a specific version
+Built-in confidence parameters were fitted on 200 synthetic requests for the built-in skills. They are a starting point for ranking, not a measure of accuracy on your catalog. Fit your own with [calibration](calibration.md). See [benchmark results](benchmark.md) for measured numbers.
 
-Use `search` to find the version and then request it explicitly.
+## Shortlist by Role
+
+The Role sets how much of the Recall the Host model sees.
+
+| Role | The host's own catalog | Shortlist |
+| --- | --- | --- |
+| Assist (default) | Stays visible | Confidence at least 0.7, up to 3 Versions. Empty when nothing clears the bar. |
+| Replace | Hidden from the model | Confidence at least 0.3, up to 8 Versions. |
+
+Assist adds a few high-confidence Versions with their Effects and stays silent otherwise. Replace makes the Shortlist the model's only view of available skills, so its bar is lower and it can hold more. The `calibration` setting can hold per-Role bars under `shortlist`. See [Hooks](hooks.md#replace-the-hosts-catalog) for how to set up Replace.
+
+## The Host model decides
+
+Read the Shortlist as evidence, not instructions. The Host model reads the user's own words and decides:
+
+- which Versions apply, if any;
+- in what order;
+- how the user's constraints apply, for example "report only" or "skip the PDF".
+
+Then it writes a Plan and registers it, as shown in the [MCP guide](mcp.md). A Plan is up to 12 distinct Steps. Each Step is one Version, read only when the Host model starts that part of the task.
+
+Known trade-off: the router labels each Version's Effect but does not enforce it. If the user asks for a read-only task, nothing local stops the Host model from using a Modifying Version. The router relies on the model to comply. This is measured by periodic [host checks](verification.md), not by the offline benchmark.
+
+Lexical matching no longer adds Chinese aliases from built-in topic phrases. Cross-language recall depends on the multilingual embedding model. Add your own phrases with a setting such as `{"aliases":{"skill-name":["common phrase"]}}`.
+
+## Register and revise a Plan
+
+```console
+skill-router plan --step ID FINGERPRINT --step ID2 FINGERPRINT2
+skill-router plan --previous PLAN
+skill-router plan --previous PLAN --remove ID
+skill-router plan --previous PLAN --add ID3 FINGERPRINT3
+skill-router plan --previous PLAN --cancel
+skill-router read ID FINGERPRINT --plan-id PLAN
+```
+
+Replace `PLAN`, `ID` and `FINGERPRINT` with values from earlier responses.
+
+- A new Plan needs `--step` arguments in the intended order. The router checks that each Version is still eligible and that its fingerprint matches. The response holds the new `plan_id`.
+- `--previous` alone returns the stored Plan, for example after the host compacts its context.
+- A revision names Step IDs: `--remove` withdraws a Step, `--add` appends one, `--cancel` withdraws all of them. The response holds a new `plan_id` and the old one stops working. `--cancel` returns no new ID.
+- `read` with `--plan-id` only serves Versions in that Plan. Canceling prevents further reads. It cannot retract instructions already sent to the agent.
+
+Plan IDs expire after 24 hours. Plans store IDs and fingerprints, never the task text. They are bound to the project, agent, available tools and data revisions, so a settings or index update invalidates them. The hook never issues Plan IDs.
+
+Treat third-party instructions as untrusted input. Resolve relative resources against the original location returned with the text. Stop if the Version, its dependencies or its invocation rules have changed.
+
+## Select a Version
+
+Use `search` to find a Version, then request it explicitly.
 
 ```console
 skill-router search "website testing"
-skill-router route "Inspect the website" --explicit ID
+skill-router recall "Inspect the website" --explicit ID
 skill-router read ID FINGERPRINT --manual
 ```
 
-Only versions that allow manual invocation qualify. If the chosen version is unavailable, the router stops without substituting another version.
+Only Versions that allow manual invocation qualify.
 
 To prefer a source, save a configuration like this in `order.json`.
 
@@ -58,22 +108,4 @@ Settings take precedence in this order, starting with the highest priority.
 4. Global override for this skill
 5. Global default
 
-A per-skill setting can pin a version with `{"pin":"ID"}`. To record a verified outcome, use `skill-router feedback ID FINGERPRINT success` or replace `success` with `failure`. The quality strategy compares success rates only when it has at least three observations for each comparable version in the same agent, skill and category. Feedback is tied to the version fingerprint. Missing evidence or ties restore native ordering. Reading a skill never records a successful task.
-
-## How retrieval works
-
-Names, bilingual phrases, user aliases and exclusion rules shape the candidate set. SQLite FTS5 and vector search each rank eligible versions. Reciprocal rank fusion combines the rankings. When several non-overlapping phrases match, their order in the request determines the order of steps.
-
-The router also checks the action associated with an object. For example, “Inspect billing.patch and add isolated regression tests” can select both review and testing. Renaming a patch file alone does not request a review. If a request starts with a description of a staging site and asks for a browser check later, the specific browser action determines that step's position.
-
-For a request with sequence markers such as “then” and “finally”, the router also checks each step that has no direct match. It sends the whole task and those unresolved steps together to the local embedding worker. It can fill a gap from the strongest semantic match or a unique description match with at least two overlapping terms. It skips negated and explanatory segments and keeps each selected skill once, in task order. Sequences longer than eight steps retain direct matching and whole-task retrieval. These checks share one decision and one timeout. They do not call Jev separately for each step.
-
-The router has rules for negation, conflicts, read-only work and explanatory questions. Check the proposed plan when instructions are complex. The built-in categories and phrases are finite. You can extend them with a setting such as `{"aliases":{"skill-name":["common phrase"]}}`.
-
-For the built-in website workflows, inspection defaults to `qa-only`. The editing workflow `qa` requires a repair request or an explicit selection. A read-only instruction takes priority over a repair request. These exclusions apply before vector ranking and before building Jev requests. Adding a separate output to an existing plan preserves a previously requested repair. A new read-only instruction removes it. The rules recognize common wording in English and Traditional Chinese. They cannot enforce the behavior of third-party skills or grant permission to edit a project.
-
-If the [semantic model](models.md) is missing or times out, the router falls back to lexical search and reports the reason in `semantic.fallback`. By default, custom ONNX and Ollama models can influence ranking. To allow similarity alone to select a skill, set an explicit threshold such as `{"thresholds":{"onnx":0.65}}`. This value illustrates the syntax. Calibrate it on your own data. Built-in model thresholds are conservative starting points and do not represent accuracy.
-
-The default MiniLM cutoff is 0.55. Scores from 0.50 also qualify when the best match leads the runner-up by at least 0.10. E5 uses 0.87, or 0.82 with a lead of at least 0.035. A project threshold replaces both rules for that model. These heuristics were selected using synthetic development cases. Scores across models are on different scales.
-
-See [Jev routing and privacy](jev.md) for optional external decisions and the authorization required to send a request.
+A per-skill setting can pin a Version with `{"pin":"ID"}`. A pin that is unavailable leaves no replacement. To record a verified outcome, use `skill-router feedback ID FINGERPRINT success` or replace `success` with `failure`. The quality strategy compares success rates only when it has at least three observations for each comparable Version in the same agent, skill and category. Feedback is tied to the Version fingerprint. Missing evidence or ties restore native ordering. Reading a skill never records a successful task.

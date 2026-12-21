@@ -141,10 +141,19 @@ def test_malformed_and_oversized_requests(router):
         )
 
 
+def review(post, **change):
+    batch = post("preview", changes=[change], revision=post("config").json()["revision"]).json()
+    assert post("apply", operation=batch["operation"]).status_code == 200
+    return batch
+
+
 def test_search_views_and_versioned_read(router, post):
     assert post("context").json()["projects"] == [str(router.project)]
+    (benchmark,) = post("search", query="benchmark").json()["items"]
+    category = "Development/Testing/Performance"
+    review(post, id=benchmark["id"], action="edit", category=category, add=["performance"])
     data = post(
-        "search", query="壓測", category="Development", source="custom:test", tag="performance"
+        "search", query="bench", category="Development", source="custom:test", tag="performance"
     ).json()
     assert data["total"] == 1
     assert data["items"][0]["name"] == "benchmark"
@@ -226,19 +235,46 @@ def test_restricted_source_disabling_and_config(router, post):
     assert all("disabled" in item["unavailable"] for item in router.search()["items"])
 
 
-def test_classification_selector_allows_local_suggestions_with_preview_and_undo(post):
+def test_catalog_effect_edit_clear_and_undo(router, post):
+    def find():
+        items = post("search", query="review-test").json()["items"]
+        return next(i for i in items if i["name"] == "review-test")
+
+    item = find()
+    assert item["effect"] is None and item["declared_effect"] is None
+    edited = review(post, id=item["id"], action="edit", effect="modifying")
+    (diff,) = edited["changes"]
+    assert (diff["before"]["effect"], diff["after"]["effect"]) == (None, "modifying")
+    assert find()["effect"] == "modifying"
+    cleared = review(post, id=item["id"], action="edit", clear_effect=True)
+    assert cleared["changes"][0]["after"]["effect"] is None
+    bad = {"id": item["id"], "action": "edit", "effect": "unsafe"}
+    assert (
+        post("preview", changes=[bad], revision=post("config").json()["revision"]).status_code
+        == 400
+    )
+    undo = post("preview", undo=cleared["operation"], revision=post("config").json()["revision"])
+    assert undo.json()["changes"][0]["after"]["effect"] == "modifying"
+    assert post("apply", operation=undo.json()["operation"]).status_code == 200
+    assert find()["effect"] == "modifying"
+
+
+def test_classification_selector_allows_manual_review_with_preview_and_undo(post):
     initial = post("config").json()
-    assert initial["values"]["classification"] == "rules"
-    change = {"action": "config", "values": {"classification": "semantic"}}
+    assert initial["values"]["classification"] == "semantic"
+    change = {"action": "config", "values": {"classification": "manual"}}
     preview = post("preview", changes=[change], revision=initial["revision"]).json()
     assert post("config").json() == initial
     assert post("apply", operation=preview["operation"]).status_code == 200
     selected = post("config").json()
-    assert selected["values"]["classification"] == "semantic"
+    assert selected["values"]["classification"] == "manual"
     assert selected["values"]["model"] == "off"
     undo = post("preview", undo=preview["operation"], revision=selected["revision"]).json()
     assert post("apply", operation=undo["operation"]).status_code == 200
-    assert post("config").json()["values"]["classification"] == "rules"
+    assert post("config").json()["values"]["classification"] == "semantic"
+    rules = {"action": "config", "values": {"classification": "rules"}}
+    revision = post("config").json()["revision"]
+    assert post("preview", changes=[rules], revision=revision).status_code == 400
 
 
 def test_model_check_only_uses_saved_local_settings(router, post):
@@ -262,27 +298,31 @@ def test_model_check_rejects_stale_settings(router, post, monkeypatch):
 
 
 def test_simulation_and_benchmark_are_read_only(router, post, monkeypatch):
-    original = Router.route
+    original = Router.recall
     calls = []
 
-    def route(self, query, **kwargs):
+    def recall(self, query, **kwargs):
         calls.append((self.allow_external, kwargs))
         return original(self, query, **kwargs)
 
-    monkeypatch.setattr(Router, "route", route)
+    monkeypatch.setattr(Router, "recall", recall)
+    before = router.database.read_bytes()
     data = post(
         "route",
         query="壓測，輸出 PDF",
         mode="jev",
         privacy="full",
         model="off",
-        simulate=False,
+        role="replace",
         allow_external=True,
     ).json()
-    assert data["simulate"] and data["requests"] == 0 and data["plan_id"] is None
-    assert [s["name"] for s in data["steps"]] == ["benchmark", "pdf"]
-    assert data["ranked"]
-    assert calls == [(False, {"mode": "jev", "privacy": "full", "model": "off", "simulate": True})]
+    assert data["requests"] == 0 and data["role"] == "replace"
+    assert data["items"] and set(data["shortlist"]) <= {i["id"] for i in data["items"]}
+    assert not {"steps", "kind", "candidates"} & set(data)
+    assert calls == [(False, {"mode": "jev", "privacy": "full", "model": "off", "role": "replace"})]
+    assert router.database.read_bytes() == before
+    assert "壓測，輸出 PDF".encode() not in router.database.read_bytes()
+    assert post("route", query="x", privacy="minimal").status_code == 400
     assert post("benchmark").json() == {}
     report = {"runs": [{"model": "off", "cases": 10, "failures": []}], "note": "local"}
     router.database.with_suffix(".benchmark.json").write_text(json.dumps(report), encoding="utf-8")

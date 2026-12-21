@@ -7,7 +7,7 @@ Each skill name appears once in the catalog. These cases measure which skills th
 ## Run an evaluation
 
 1. Build the same candidate catalog from [skills.json](../skill_router/data/skills.json) for every run. It contains 20 skills with English names, descriptions and instructions. Descriptions range from 184 to 220 characters. The benchmark never executes the instructions.
-2. Use only [tuning.json](../skill_router/data/tuning.json) to compare parameters, build aliases, calibrate thresholds and select model settings.
+2. Use only [tuning.json](../skill_router/data/tuning.json) and [synthetic.json](../skill_router/data/synthetic.json) to compare parameters, calibrate confidence and select model settings. The 200 synthetic requests were written by a model that read only the `calibrate --prompt` output for the built-in skills; they have no ID, language or kind labels.
 3. Freeze the settings and code revision before running [evaluation.json](../skill_router/data/evaluation.json) once as a held-out test. Only the scorer can read the labels. Search and routing receive the current query and the shared catalog.
 4. Record the actual backend, model revision, timeouts, fallback reasons and failed case IDs for each mode. If you change rules after inspecting evaluation errors, report subsequent runs as regression tests. Use a new held-out set to estimate performance on unseen cases.
 

@@ -6,11 +6,11 @@ export const agents = { codex: "Codex", claude: "Claude Code", cursor: "Cursor" 
 export const fields = {
   mode: "路由模式", privacy: "隱私模式", model: "語意模型", strategy: "同名選版",
   order: "來源順序", pin: "固定技能代號", policies: "分類策略", sources: "自訂來源",
-  category: "主分類", tags: "標籤", pending: "待確認",
+  category: "主分類", tags: "標籤", pending: "待確認", effect: "影響",
   classification: "分類方式",
 };
 export const labels = {
-  local: "本機", hybrid: "混合", jev: "Jev 主導", minimal: "最小化",
+  local: "本機", hybrid: "混合", jev: "Jev 主導",
   redacted: "脫敏", full: "完整語意", minilm: "Multilingual MiniLM", e5: "Multilingual E5",
   onnx: "自訂 ONNX", ollama: "本機 Ollama", off: "關閉語意搜尋", native: "原生優先",
   quality: "依品質", order: "自訂來源順序", smart: "依信心分流", auto: "完全自動",
@@ -29,11 +29,14 @@ export const labels = {
   repair_not_requested: "未要求修復網站",
   context: "動作與對象相符",
   cancelled: "已取消任務",
-  rules: "只用規則",
+  "read-only": "唯讀", modifying: "會修改", declared: "作者宣告", tools: "依允許工具判斷",
+  uncertain: "語意信心不足", no_model: "未產生建議（模型關閉或無法使用）",
 };
 export const label = v => Object.hasOwn(labels, v) ? labels[v] : String(v ?? "—");
-export const optionLabel = (key, value) => key === "classification" && value === "semantic"
-  ? "規則優先，缺少分類時用本機語意建議" : label(value);
+export const optionLabel = (key, value) => key !== "classification" ? label(value)
+  : value === "semantic" ? "本機語意建議，依分類策略套用" : value === "manual" ? "不產生建議，全部人工分類"
+  : label(value);
+export const effect = value => value ? label(value) : "未知";
 export const category = s => s ? s.split("/").join(" › ") : "未分類";
 export function el(tag, cls, ...children) {
   const x = document.createElement(tag);
@@ -152,7 +155,7 @@ function renderDiff(batch) {
       change.name ? el("small", "muted", title) : null);
     for (const key of Object.keys(change.after)) {
       const field = fields[key] || key;
-      const format = key === "category" ? category : value =>
+      const format = key === "category" ? category : key === "effect" ? effect : value =>
         key === "classification" && value != null ? optionLabel(key, value) : summary(value);
       const oldValue = format(change.before[key]), newValue = format(change.after[key]);
       node.append(el("div", "comparison", el("strong", null, field),

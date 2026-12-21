@@ -5,6 +5,7 @@ import pytest
 from skill_router.cli import main
 from skill_router.service import Router
 from skill_router.store import Conflict
+from skill_router.topic_review import propose as model_propose
 
 
 def skill(root, name, description, extra="", body="Test content."):
@@ -25,8 +26,44 @@ def custom(root, key="custom:demo"):
     return {"key": key, "root": str(root), "compatible": ["codex", "claude"]}
 
 
+def proposal(category, tags, effect="read-only", high=True):
+    return {
+        "category": category,
+        "tags": tags,
+        "reason": "semantic",
+        "high": high,
+        "model": "minilm",
+        "space": "a" * 64,
+        "similarity": 0.8,
+        "margin": 0.3,
+        "effect": effect,
+        "effect_reason": "semantic",
+        "effect_high": True,
+        "effect_margin": 0.3 if effect == "read-only" else -0.3,
+    }
+
+
+BENCHMARK = proposal("Development/Testing/Performance", ["performance", "measurement"])
+
+
+def fake_propose(answers):
+    """Stand in for the local model: suggest a proposal for names in answers only."""
+
+    def propose(items, config, cache):
+        found = {
+            key: dict(answers[text.partition(":")[0]])
+            for key, text in items.items()
+            if text.partition(":")[0] in answers
+        }
+        summary = {"model": config["model"], "space": "a" * 64, "fallback": None}
+        return found, {**summary, "evaluated": len(items), "suggested": len(found), "cache_hits": 0}
+
+    return propose
+
+
 @pytest.fixture
-def router(tmp_path):
+def router(tmp_path, monkeypatch):
+    monkeypatch.setattr("skill_router.topic_review.propose", fake_propose({"benchmark": BENCHMARK}))
     root = tmp_path / "技能 目錄"
     skill(root, "benchmark", "Measure performance")
     skill(root, "other", "Test odd phrases", "requires: [calc]\n")
@@ -37,40 +74,69 @@ def router(tmp_path):
     return r
 
 
-def test_bilingual_search_and_limits(router):
-    assert router.search("壓測")["items"][0]["name"] == "benchmark"
-    assert router.search("Measure")["items"][0]["name"] == "benchmark"
+def test_search_filters_effect_and_user_aliases(router):
+    benchmark = router.search("Measure")["items"][0]
+    assert benchmark["name"] == "benchmark" and benchmark["effect"] == "read-only"
     assert router.search(category="Development/Testing")["total"] == 1
     assert router.search(limit=1, offset=1)["items"][0]["name"] == "other"
     assert router.search('" AND )--')["total"] == 0
     assert router.search(pending=True)["total"] == 2
     assert router.search("other")["items"][0]["unavailable"] == ["missing_tools"]
-    set_values(router, aliases={"other": ["對照表"]})
+    assert router.search("other")["items"][0]["effect"] is None
+    # The taxonomy no longer adds aliases. Only the user's aliases setting does.
+    assert router.search("壓測")["total"] == 0
+    set_values(router, aliases={"benchmark": ["壓測"], "other": ["對照表"]})
+    assert router.search("壓測")["items"][0]["name"] == "benchmark"
     assert router.search("對照表")["total"] == 1
+
+
+def test_cjk_fragments_and_english_inflections_match(tmp_path):
+    root = tmp_path / "skills"
+    skill(root, "site-check", "網站測試工具，回報錯誤")
+    skill(root, "schema", "Write reversible migrations for tables")
+    r = Router(tmp_path / "catalog.sqlite3", tmp_path)
+    set_values(r, sources=[custom(root)])
+    r.scan(only_custom=True)
+    for query in ("網站", "測試", "幫我做網站測試"):
+        assert r.search(query)["items"][0]["name"] == "site-check"
+    assert r.search("migration")["items"][0]["name"] == "schema"
+
+
+def test_old_index_is_rebuilt_with_segmented_words(tmp_path):
+    import sqlite3
+
+    root = tmp_path / "skills"
+    skill(root, "site-check", "網站測試工具")
+    r = Router(tmp_path / "catalog.sqlite3", tmp_path)
+    set_values(r, sources=[custom(root)])
+    r.scan(only_custom=True)
+    db = sqlite3.connect(r.database)
+    with db:
+        db.execute("DROP TABLE words")
+        db.execute("CREATE VIRTUAL TABLE words USING fts5(name, description, aliases, labels)")
+        db.execute("PRAGMA user_version=2")
+    db.close()
+    assert r.search("幫我做網站測試")["items"][0]["name"] == "site-check"
+    db = sqlite3.connect(r.database)
+    assert db.execute("PRAGMA user_version").fetchone()[0] == 3
+    db.close()
 
 
 @pytest.fixture
 def semantic_scan(router, monkeypatch):
     calls = []
-    answer = {
-        "category": "Documents/Minutes",
-        "tags": ["meeting", "writing"],
-        "aliases": ["meeting notes", "會議紀錄"],
-        "reason": "semantic",
-        "high": False,
-        "model": "minilm",
-        "space": "a" * 64,
-        "similarity": 0.72,
-        "margin": 0.16,
-    }
+    answer = proposal("Documents/Minutes", ["meeting", "writing"], "modifying", high=False)
     state = {"fallback": None}
 
     def propose(items, config, cache):
         calls.append(items)
         assert set(config) == {"model", "model_dir", "timeout"}
         assert cache == router.database.with_suffix(".vectors.sqlite")
+        answers = {"report": answer, "benchmark": BENCHMARK}
         suggestions = {
-            key: dict(answer) for key, value in items.items() if value.startswith("report: ")
+            key: dict(answers[value.partition(":")[0]])
+            for key, value in items.items()
+            if value.partition(":")[0] in answers
         }
         if state["fallback"]:
             return {}, {"model": config["model"], "evaluated": 0, "suggested": 0, **state}
@@ -86,23 +152,29 @@ def semantic_scan(router, monkeypatch):
 
 
 @pytest.mark.parametrize("policy", ["smart", "auto", "manual"])
-def test_scan_classifies_only_unknown_metadata_and_respects_policy(router, semantic_scan, policy):
+def test_scan_classifies_every_skill_and_respects_policy(router, semantic_scan, policy):
     calls, answer, _ = semantic_scan
-    assert "classification" not in router.scan(only_custom=True)
+    set_values(router, classification="manual")
+    assert "classification" not in router.scan(only_custom=True, reevaluate=True)
     assert not calls
+    assert router.search("report")["items"][0]["proposal"]["reason"] == "manual"
     set_values(router, classification="semantic", policies={"custom:demo": policy}, mode="jev")
     result = router.scan(only_custom=True, reevaluate=True)
-    assert result["classification"]["suggested"] == 1
+    assert result["classification"]["suggested"] == 2
     assert len(calls) == 1
-    assert sorted(calls[0].values()) == ["other: Test odd phrases", "report: Manual reports"]
+    assert sorted(calls[0].values()) == [
+        "benchmark: Measure performance",
+        "other: Test odd phrases",
+        "report: Manual reports",
+    ]
     item = router.search("report")["items"][0]
     assert item["proposal"] == answer
     assert item["pending"] == (policy != "auto")
     assert item["category"] == (answer["category"] if policy == "auto" else "")
-    assert ("會議紀錄" in item["aliases"]) == (policy == "auto")
-    assert item["unavailable"] == ["not_automatic"]
+    assert item["effect"] == ("modifying" if policy == "auto" else None)
+    assert item["aliases"] == [] and item["unavailable"] == ["not_automatic"]
     assert router.scan(only_custom=True)["changed"] == 0
-    assert router.search("benchmark")["items"][0]["proposal"]["reason"] == "name"
+    assert router.search("other")["items"][0]["proposal"]["reason"] == "no_model"
 
 
 def test_accepted_category_survives_model_switch_failure_and_conflicting_update(
@@ -113,7 +185,7 @@ def test_accepted_category_survives_model_switch_failure_and_conflicting_update(
     router.scan(only_custom=True)
     item = router.search("report")["items"][0]
     router.apply(router.preview([{"action": "accept", "id": item["id"]}])["operation"])
-    assert router.search("會議紀錄")["total"] == 1
+    assert router.search(category="Documents/Minutes")["total"] == 1
     state["fallback"] = "timeout"
     result = router.scan(only_custom=True)
     assert result["classification"]["fallback"] == "timeout" and result["changed"] == 0
@@ -149,7 +221,7 @@ def test_auto_keeps_active_label_when_updated_content_has_no_match(router, seman
     router.scan(only_custom=True)
     item = router.search("report")["items"][0]
     assert item["category"] == "Documents/Minutes" and item["pending"]
-    assert item["proposal"]["reason"] == "no_rule"
+    assert item["proposal"]["reason"] == "no_model" and item["effect"] == "modifying"
 
 
 @pytest.mark.parametrize("change", ["file", "settings"])
@@ -161,7 +233,7 @@ def test_semantic_scan_never_publishes_over_newer_changes(router, monkeypatch, c
         if change == "file":
             skill(router.project / "技能 目錄", "benchmark", "Changed while ranking")
         else:
-            set_values(router, classification="rules")
+            set_values(router, classification="manual")
         return {}, {"evaluated": len(items), "fallback": None}
 
     monkeypatch.setattr("skill_router.topic_review.propose", concurrent_change)
@@ -175,23 +247,18 @@ def test_no_semantic_inference_when_model_is_disabled(router, monkeypatch):
     def unexpected(*args):
         pytest.fail("model should be disabled")
 
+    monkeypatch.setattr("skill_router.topic_review.propose", model_propose)
     monkeypatch.setattr("skill_router.topic_review.semantic_search_many", unexpected)
     set_values(router, classification="semantic", model="off")
     summary = router.scan(only_custom=True)["classification"]
     assert summary["model"] == "off" and summary["evaluated"] == 0
     assert not summary["fallback"] and not summary["suggested"]
+    # Without a model nothing is suggested; even the earlier category waits for a reviewer.
+    items = router.search()["items"]
+    assert all(i["pending"] and i["proposal"]["reason"] == "no_model" for i in items)
+    assert router.search("benchmark")["items"][0]["category"] == BENCHMARK["category"]
     with pytest.raises(ValueError):
         set_values(router, classification="external")
-
-
-def test_deferred_task_is_searchable_but_does_not_become_a_category(router, semantic_scan):
-    calls, _, _ = semantic_scan
-    skill(router.project / "技能 目錄", "report", "Keep a log. PDF reports are handled separately.")
-    set_values(router, classification="semantic", policies={"custom:demo": "auto"})
-    router.scan(only_custom=True, reevaluate=True)
-    assert list(calls[0].values()) == ["other: Test odd phrases"]
-    item = router.search("PDF")["items"][0]
-    assert not item["category"] and item["proposal"]["reason"] == "excluded"
 
 
 def test_context_and_policy_recheck(router):
@@ -248,7 +315,9 @@ def test_clear_category_requires_an_explicit_edit(router, fields):
         router.preview([{"action": "edit", "id": item["id"], **fields}])
 
 
-def test_command_round_trip(tmp_path, capsys):
+def test_command_round_trip(tmp_path, capsys, monkeypatch):
+    qa = proposal("Development/Testing/QA", ["browser", "test"])
+    monkeypatch.setattr("skill_router.topic_review.propose", fake_propose({"qa-only": qa}))
     root = tmp_path / "source"
     skill(root, "qa-only", "Website checks")
     base = ["--project", str(tmp_path), "--db", str(tmp_path / "db.sqlite3")]
@@ -289,3 +358,18 @@ def test_command_round_trip(tmp_path, capsys):
         == 2
     )
     assert "error" in json.loads(capsys.readouterr().err)
+
+
+def test_cli_review_edit_sets_and_clears_effect(router, capsys):
+    key = router.search("benchmark")["items"][0]["id"]
+    base = ["--db", str(router.database), "--project", str(router.project)]
+    assert main(["review", "edit", key, "--set-effect", "read-only", *base]) == 0
+    preview = json.loads(capsys.readouterr().out)
+    assert preview["changes"][0]["after"]["effect"] == "read-only"
+    router.apply(preview["operation"])
+    assert router.search("benchmark")["items"][0]["effect"] == "read-only"
+    assert main(["review", "edit", key, "--clear-effect", *base]) == 0
+    router.apply(json.loads(capsys.readouterr().out)["operation"])
+    assert router.search("benchmark")["items"][0]["effect"] is None
+    with pytest.raises(SystemExit):
+        main(["review", "accept", key, "--set-effect", "modifying", *base])

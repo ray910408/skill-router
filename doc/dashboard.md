@@ -26,9 +26,11 @@ The interface uses Traditional Chinese. The English descriptions below follow th
 
 The library fetches a skill's full text only when you request a manual preview. The router checks the identifier, fingerprint, and permissions. It displays the text literally and refuses a changed or restricted version.
 
-In Settings, choose rules alone or [local semantic suggestions](catalog.md#suggest-categories-for-unfamiliar-skills) for unmatched skills. Confirm the preview and run a CLI scan with your usual source flags. The library and review queue show the model, similarity and lead over the next category. Check the source policy before scanning. An `auto` source can apply these suggestions immediately.
+In Settings, choose [local semantic suggestions](catalog.md#suggest-categories-for-unfamiliar-skills), the default, or manual classification without suggestions. Confirm the preview and run a CLI scan with your usual source flags. The library and review queue show the model, similarity, lead over the next category and the suggested Effect. Check the source policy before scanning. An `auto` source can apply these suggestions immediately.
 
 Use the CLI to add or re-enable sources, choose model paths, or change a local inference service address. Changing a routing or privacy setting in the browser grants no permission to contact an external service or incur charges.
+
+Use the [model check](models.md#check-the-saved-model) in Settings to run a small local inference against the saved model. Unsaved selections have no effect. A successful check displays the backend and vector dimension. A disabled or unavailable model leaves keyword routing available.
 
 ## Navigate by keyboard
 
@@ -38,7 +40,7 @@ Use the top bar to switch between indexed projects and agents or toggle the ligh
 
 A preview belongs to the current dashboard session, project, and agent. Before applying it, the router checks the catalog, review, and settings revisions. If another client has changed any of them, refresh the page, select the items again, and review a fresh preview. Each batch applies atomically. A lost connection never triggers an automatic write retry.
 
-In the classification editor, check the option to leave the skill uncategorized to clear its primary category. The preview shows the resulting category and tags. Clearing the category preserves existing tags unless you edit them too.
+In the classification editor, check the option to leave the skill uncategorized to clear its primary category. Choose an Effect, or unknown to clear a reviewed one. An Effect declared by the skill author cannot be changed. The preview shows the resulting category, tags and Effect. Clearing the category preserves existing tags unless you edit them too.
 
 Open the change history to inspect recent operations submitted from this tab. You can also enter an operation ID from another client. To reverse an applied review or an allowed settings change, preview the reversal before confirming it. A later edit to the same field blocks the reversal. Use the CLI for operations beyond the dashboard's permissions, including changes to source paths or reactivating a source.
 

@@ -1,0 +1,667 @@
+{
+ "note": "Rule-based router at HEAD a7666af plus the CJK bigram index, scored with the order-free metrics.",
+ "blind": {
+  "dataset": "blind",
+  "fixture_hash": "41f62874955fd2b1b6bb8f05929a0c6701a5f40dc8b0eea1e265c30e971d4282",
+  "agent": "codex",
+  "environment": {
+   "python": "3.13.9",
+   "sqlite": "3.51.0",
+   "os": "Windows",
+   "arch": "AMD64"
+  },
+  "tokenizer": null,
+  "timeout": 20,
+  "effect": null,
+  "runs": [
+   {
+    "cases": 80,
+    "positive_cases": 62,
+    "negative_cases": 18,
+    "required_steps": 80,
+    "recall_at_1": 0.7,
+    "recall_at_3": 0.9375,
+    "recall_at_5": 0.95,
+    "complete_at_1": 0.6452,
+    "complete_at_3": 0.9194,
+    "complete_at_5": 0.9355,
+    "shortlist_recall": 0.725,
+    "shortlist_complete": 0.6613,
+    "mean_shortlist": 0.762,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 0.8,
+    "forbidden_listed": 3,
+    "calibration": null,
+    "exact": 0.7125,
+    "breakdown": {
+     "en": {
+      "cases": 28,
+      "correct": 24
+     },
+     "negative": {
+      "cases": 10,
+      "correct": 10
+     },
+     "zh-TW": {
+      "cases": 32,
+      "correct": 32
+     },
+     "single": {
+      "cases": 28,
+      "correct": 27
+     },
+     "multi": {
+      "cases": 16,
+      "correct": 13
+     },
+     "contrast": {
+      "cases": 12,
+      "correct": 11
+     },
+     "none": {
+      "cases": 8,
+      "correct": 8
+     },
+     "explicit": {
+      "cases": 6,
+      "correct": 6
+     },
+     "mixed": {
+      "cases": 20,
+      "correct": 19
+     }
+    },
+    "failures": [
+     {
+      "id": "B013",
+      "expected": [
+       "mermaid-diagrams"
+      ],
+      "ranked": [
+       "imagegen"
+      ],
+      "shortlist": [
+       "imagegen"
+      ]
+     },
+     {
+      "id": "B025",
+      "expected": [
+       "qa-only",
+       "qa"
+      ],
+      "ranked": [
+       "qa",
+       "diagnosing-bugs",
+       "spreadsheets",
+       "pdf",
+       "release-notes"
+      ],
+      "shortlist": [
+       "qa"
+      ]
+     },
+     {
+      "id": "B031",
+      "expected": [
+       "code-review",
+       "unit-tests"
+      ],
+      "ranked": [
+       "code-review",
+       "qa-only",
+       "presentations",
+       "database-migrations",
+       "unit-tests"
+      ],
+      "shortlist": [
+       "code-review"
+      ]
+     },
+     {
+      "id": "B048",
+      "expected": [
+       "api-design",
+       "mermaid-diagrams",
+       "documents"
+      ],
+      "ranked": [
+       "api-design",
+       "mermaid-diagrams",
+       "presentations",
+       "subtitle-translation",
+       "qa-only"
+      ],
+      "shortlist": [
+       "api-design",
+       "mermaid-diagrams"
+      ]
+     },
+     {
+      "id": "B079",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [
+       "qa-only",
+       "diagnosing-bugs",
+       "release-notes",
+       "database-migrations",
+       "imagegen"
+      ],
+      "shortlist": []
+     }
+    ],
+    "samples": 80,
+    "p50_ms": 15.059,
+    "p95_ms": 18.425,
+    "model": "off",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 11.994,
+    "cache_hits": 0,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 80,
+     "p50_ms": 24.173,
+     "p95_ms": 34.441
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   },
+   {
+    "cases": 80,
+    "positive_cases": 62,
+    "negative_cases": 18,
+    "required_steps": 80,
+    "recall_at_1": 0.75,
+    "recall_at_3": 0.95,
+    "recall_at_5": 0.975,
+    "complete_at_1": 0.7097,
+    "complete_at_3": 0.9355,
+    "complete_at_5": 0.9677,
+    "shortlist_recall": 0.75,
+    "shortlist_complete": 0.6935,
+    "mean_shortlist": 0.787,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 0.8,
+    "forbidden_listed": 3,
+    "calibration": null,
+    "exact": 0.7375,
+    "breakdown": {
+     "en": {
+      "cases": 28,
+      "correct": 25
+     },
+     "negative": {
+      "cases": 10,
+      "correct": 10
+     },
+     "zh-TW": {
+      "cases": 32,
+      "correct": 31
+     },
+     "single": {
+      "cases": 28,
+      "correct": 27
+     },
+     "multi": {
+      "cases": 16,
+      "correct": 13
+     },
+     "contrast": {
+      "cases": 12,
+      "correct": 12
+     },
+     "none": {
+      "cases": 8,
+      "correct": 8
+     },
+     "explicit": {
+      "cases": 6,
+      "correct": 6
+     },
+     "mixed": {
+      "cases": 20,
+      "correct": 20
+     }
+    },
+    "failures": [
+     {
+      "id": "B025",
+      "expected": [
+       "qa-only",
+       "qa"
+      ],
+      "ranked": [
+       "qa",
+       "diagnosing-bugs",
+       "release-notes",
+       "spreadsheets",
+       "unit-tests"
+      ],
+      "shortlist": [
+       "qa"
+      ]
+     },
+     {
+      "id": "B048",
+      "expected": [
+       "api-design",
+       "mermaid-diagrams",
+       "documents"
+      ],
+      "ranked": [
+       "api-design",
+       "mermaid-diagrams",
+       "presentations",
+       "documents",
+       "audio-transcription"
+      ],
+      "shortlist": [
+       "api-design",
+       "mermaid-diagrams"
+      ]
+     },
+     {
+      "id": "B054",
+      "expected": [
+       "diagnosing-bugs",
+       "database-migrations"
+      ],
+      "ranked": [
+       "database-migrations",
+       "api-design",
+       "qa-only",
+       "diagnosing-bugs",
+       "release-notes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B079",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [
+       "database-migrations",
+       "diagnosing-bugs",
+       "release-notes",
+       "benchmark",
+       "qa-only"
+      ],
+      "shortlist": []
+     }
+    ],
+    "samples": 80,
+    "p50_ms": 24.749,
+    "p95_ms": 29.03,
+    "model": "minilm",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 1590.649,
+    "cache_hits": 1456,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 80,
+     "p50_ms": 34.164,
+     "p95_ms": 46.395
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   },
+   {
+    "cases": 80,
+    "positive_cases": 62,
+    "negative_cases": 18,
+    "required_steps": 80,
+    "recall_at_1": 0.7125,
+    "recall_at_3": 0.9625,
+    "recall_at_5": 0.975,
+    "complete_at_1": 0.6613,
+    "complete_at_3": 0.9516,
+    "complete_at_5": 0.9677,
+    "shortlist_recall": 0.725,
+    "shortlist_complete": 0.6613,
+    "mean_shortlist": 0.762,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 0.8,
+    "forbidden_listed": 3,
+    "calibration": null,
+    "exact": 0.7125,
+    "breakdown": {
+     "en": {
+      "cases": 28,
+      "correct": 25
+     },
+     "negative": {
+      "cases": 10,
+      "correct": 10
+     },
+     "zh-TW": {
+      "cases": 32,
+      "correct": 32
+     },
+     "single": {
+      "cases": 28,
+      "correct": 27
+     },
+     "multi": {
+      "cases": 16,
+      "correct": 14
+     },
+     "contrast": {
+      "cases": 12,
+      "correct": 12
+     },
+     "none": {
+      "cases": 8,
+      "correct": 8
+     },
+     "explicit": {
+      "cases": 6,
+      "correct": 6
+     },
+     "mixed": {
+      "cases": 20,
+      "correct": 20
+     }
+    },
+    "failures": [
+     {
+      "id": "B025",
+      "expected": [
+       "qa-only",
+       "qa"
+      ],
+      "ranked": [
+       "qa",
+       "diagnosing-bugs",
+       "release-notes",
+       "pdf",
+       "unit-tests"
+      ],
+      "shortlist": [
+       "qa"
+      ]
+     },
+     {
+      "id": "B048",
+      "expected": [
+       "api-design",
+       "mermaid-diagrams",
+       "documents"
+      ],
+      "ranked": [
+       "api-design",
+       "mermaid-diagrams",
+       "presentations",
+       "documents",
+       "diagnosing-bugs"
+      ],
+      "shortlist": [
+       "api-design",
+       "mermaid-diagrams"
+      ]
+     },
+     {
+      "id": "B079",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [
+       "qa-only",
+       "diagnosing-bugs",
+       "release-notes",
+       "database-migrations",
+       "benchmark"
+      ],
+      "shortlist": []
+     }
+    ],
+    "samples": 80,
+    "p50_ms": 26.442,
+    "p95_ms": 32.132,
+    "model": "e5",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 1992.383,
+    "cache_hits": 1456,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 80,
+     "p50_ms": 35.509,
+     "p95_ms": 48.243
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   }
+  ],
+  "note": "Offline fixture. Order-free recall of required skills, shortlist shown to the host and silence on no-skill cases. Warm route latencies in ms; hook latency includes startup. Context estimates include the hook hint and shortlisted skill bodies only. Host prompts, tool schemas, caching and task completion are unmeasured."
+ },
+ "evaluation": {
+  "runs": [
+   {
+    "model": "off",
+    "recall_at_1": 0.7308,
+    "recall_at_3": 0.9808,
+    "recall_at_5": 1.0,
+    "complete_at_3": 0.9737,
+    "shortlist_recall": 1.0,
+    "shortlist_complete": 1.0,
+    "mean_shortlist": 1.04,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 1.0,
+    "forbidden_listed": 0,
+    "exact": 1.0,
+    "p50_ms": 14.841,
+    "p95_ms": 17.559,
+    "cold_ms": 12.404,
+    "fallback": null,
+    "hook": {
+     "samples": 50,
+     "p50_ms": 317.462,
+     "p95_ms": 339.336,
+     "max_ms": 342.236,
+     "answered": 37
+    },
+    "calibration": null
+   },
+   {
+    "model": "minilm",
+    "recall_at_1": 0.7308,
+    "recall_at_3": 0.9808,
+    "recall_at_5": 1.0,
+    "complete_at_3": 0.9737,
+    "shortlist_recall": 1.0,
+    "shortlist_complete": 1.0,
+    "mean_shortlist": 1.04,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 1.0,
+    "forbidden_listed": 0,
+    "exact": 1.0,
+    "p50_ms": 23.339,
+    "p95_ms": 26.985,
+    "cold_ms": 1457.032,
+    "fallback": null,
+    "hook": {
+     "samples": 50,
+     "p50_ms": 1592.02,
+     "p95_ms": 1837.352,
+     "max_ms": 2177.067,
+     "answered": 37
+    },
+    "calibration": null
+   },
+   {
+    "model": "e5",
+    "recall_at_1": 0.7308,
+    "recall_at_3": 0.9808,
+    "recall_at_5": 1.0,
+    "complete_at_3": 0.9737,
+    "shortlist_recall": 1.0,
+    "shortlist_complete": 1.0,
+    "mean_shortlist": 1.04,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 1.0,
+    "forbidden_listed": 0,
+    "exact": 1.0,
+    "p50_ms": 26.004,
+    "p95_ms": 30.571,
+    "cold_ms": 1941.685,
+    "fallback": null,
+    "hook": {
+     "samples": 50,
+     "p50_ms": 2052.497,
+     "p95_ms": 2304.46,
+     "max_ms": 2379.204,
+     "answered": 37
+    },
+    "calibration": null
+   }
+  ],
+  "effect": null
+ },
+ "holdout": {
+  "runs": [
+   {
+    "model": "off",
+    "recall_at_1": 0.7188,
+    "recall_at_3": 0.9844,
+    "recall_at_5": 1.0,
+    "complete_at_3": 0.9783,
+    "shortlist_recall": 1.0,
+    "shortlist_complete": 1.0,
+    "mean_shortlist": 1.067,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 1.0,
+    "forbidden_listed": 0,
+    "exact": 1.0,
+    "p50_ms": 19.346,
+    "p95_ms": 23.894,
+    "cold_ms": 7.632,
+    "fallback": null,
+    "hook": null,
+    "calibration": null
+   },
+   {
+    "model": "minilm",
+    "recall_at_1": 0.7188,
+    "recall_at_3": 0.9844,
+    "recall_at_5": 1.0,
+    "complete_at_3": 0.9783,
+    "shortlist_recall": 1.0,
+    "shortlist_complete": 1.0,
+    "mean_shortlist": 1.067,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 1.0,
+    "forbidden_listed": 0,
+    "exact": 1.0,
+    "p50_ms": 30.286,
+    "p95_ms": 38.604,
+    "cold_ms": 1388.109,
+    "fallback": null,
+    "hook": null,
+    "calibration": null
+   },
+   {
+    "model": "e5",
+    "recall_at_1": 0.7188,
+    "recall_at_3": 0.9844,
+    "recall_at_5": 1.0,
+    "complete_at_3": 0.9783,
+    "shortlist_recall": 1.0,
+    "shortlist_complete": 1.0,
+    "mean_shortlist": 1.067,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 1.0,
+    "forbidden_listed": 0,
+    "exact": 1.0,
+    "p50_ms": 32.462,
+    "p95_ms": 42.119,
+    "cold_ms": 1912.233,
+    "fallback": null,
+    "hook": null,
+    "calibration": null
+   }
+  ],
+  "effect": null
+ },
+ "workflows": {
+  "runs": [
+   {
+    "model": "off",
+    "recall_at_1": 0.4545,
+    "recall_at_3": 0.9636,
+    "recall_at_5": 1.0,
+    "complete_at_3": 0.92,
+    "shortlist_recall": 1.0,
+    "shortlist_complete": 1.0,
+    "mean_shortlist": 1.833,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 1.0,
+    "forbidden_listed": 0,
+    "exact": 1.0,
+    "p50_ms": 22.542,
+    "p95_ms": 28.429,
+    "cold_ms": 7.642,
+    "fallback": null,
+    "hook": null,
+    "calibration": null
+   },
+   {
+    "model": "minilm",
+    "recall_at_1": 0.4545,
+    "recall_at_3": 0.9636,
+    "recall_at_5": 1.0,
+    "complete_at_3": 0.92,
+    "shortlist_recall": 1.0,
+    "shortlist_complete": 1.0,
+    "mean_shortlist": 1.833,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 1.0,
+    "forbidden_listed": 0,
+    "exact": 1.0,
+    "p50_ms": 37.393,
+    "p95_ms": 52.15,
+    "cold_ms": 1400.693,
+    "fallback": null,
+    "hook": null,
+    "calibration": null
+   },
+   {
+    "model": "e5",
+    "recall_at_1": 0.4545,
+    "recall_at_3": 0.9636,
+    "recall_at_5": 1.0,
+    "complete_at_3": 0.92,
+    "shortlist_recall": 1.0,
+    "shortlist_complete": 1.0,
+    "mean_shortlist": 1.833,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 1.0,
+    "forbidden_listed": 0,
+    "exact": 1.0,
+    "p50_ms": 39.305,
+    "p95_ms": 47.011,
+    "cold_ms": 1790.01,
+    "fallback": null,
+    "hook": null,
+    "calibration": null
+   }
+  ],
+  "effect": null
+ }
+}

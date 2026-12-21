@@ -38,7 +38,7 @@ def record(calls, **overrides):
     return client
 
 
-@pytest.mark.parametrize("privacy", ["minimal", "redacted", "full"])
+@pytest.mark.parametrize("privacy", ["redacted", "full"])
 def test_projection_by_privacy_and_sensitive_fields(privacy):
     calls = []
     task = (
@@ -52,11 +52,10 @@ def test_projection_by_privacy_and_sensitive_fields(privacy):
         description="PDF report\npassword='do-not-copy'\n/Users/Private Person/report",
         snippet="Keep line endings. Avoid page breaks.\nCookie: do-not-copy",
     )
-    result = jev.decide(task, [row], privacy, client=record(calls))
-    assert result["selected"] == [row["id"]]
+    result = jev.rerank(task, [row], privacy, client=record(calls))
+    assert result["scores"] == {row["id"]: 0.9}
     assert result["error"] is None
     assert result["requests"] == 1 and result["cost"] is None
-    assert result["staged"] is False
     (payload,) = calls
     assert payload["model"] == jev.MODEL and 0 < payload["timeout"] <= 5
     raw = json.dumps(payload)
@@ -75,50 +74,27 @@ def test_projection_by_privacy_and_sensitive_fields(privacy):
     ):
         assert word not in raw
     profile = payload["questions"]["s0"]["instructions"]["skill"]
-    if privacy == "minimal":
-        assert profile == {"tags": ["document", "pdf"]}
-        assert "North Hub" not in raw
-        assert "request" not in payload["state"]
-    else:
-        assert profile["name"] == row["name"]
-        assert "PDF report" in profile["description"]
-        assert "North Hub" in payload["state"]["request"]
-        assert "tags" not in profile
+    assert profile["name"] == row["name"]
+    assert "PDF report" in profile["description"]
+    assert "North Hub" in payload["state"]["request"]
+    assert "tags" not in profile
     assert ("Keep line endings." in raw) == (privacy == "full")
     assert ("snippet" in profile) == (privacy == "full")
 
 
-def test_minimal_summary_preserves_order_negation_and_read_only():
+def test_only_candidate_questions_are_sent_and_scores_map_every_id():
     calls = []
-    result = jev.decide(
-        "先檢查網站，只回報，再壓測，不用 PDF",
-        [candidate()],
-        "minimal",
-        client=record(calls, s0=0.01),
-    )
-    assert result["selected"] == []
-    summary = calls[0]["state"]["request_summary"]
-    assert summary["intent"] == ["read_only"]
-    assert summary["topics"] == [
-        {"topic": "Development/Testing/QA", "excluded": False},
-        {"topic": "Development/Testing/Performance", "excluded": False},
-        {"topic": "Documents/PDF", "excluded": True},
-    ]
-
-
-def test_unknown_tags_never_used_as_evidence_or_forwarded():
-    calls = []
-    rows = [candidate(tags=["private-topic"]), candidate(id="second")]
-    result = jev.decide("export PDF", rows, "minimal", client=record(calls))
-    assert result["selected"] == ["second"]
-    assert set(calls[0]["questions"]) == {"needs", "staged", "s1"}
-    assert "private-topic" not in json.dumps(calls)
+    rows = [candidate(id=k) for k in ("b", "a", "c")]
+    result = jev.rerank("make pdf", rows, "full", client=record(calls, s0=0.8, s1=0.2, s2=0.99))
+    assert result["scores"] == {"b": 0.8, "a": 0.2, "c": 0.99}
+    assert len(calls) == 1 and set(calls[0]["questions"]) == {"s0", "s1", "s2"}
+    assert all(item["type"] == "noul" for item in calls[0]["questions"].values())
 
 
 def test_full_mode_scrubs_multiline_content_before_truncating():
     raw = "x " * 248 + ' key="first\nsecond"\ntrailing'
     calls = []
-    jev.decide("make PDF", [candidate(snippet=raw)], "full", client=record(calls))
+    jev.rerank("make PDF", [candidate(snippet=raw)], "full", client=record(calls))
     snippet = calls[0]["questions"]["s0"]["instructions"]["skill"]["snippet"]
     assert "first" not in snippet and "second" not in snippet and "trailing" not in snippet
     assert len(snippet) <= 512
@@ -127,22 +103,21 @@ def test_full_mode_scrubs_multiline_content_before_truncating():
 @pytest.mark.parametrize(
     "query,row,privacy",
     [
-        ("private-task", candidate(), "minimal"),
-        ("export PDF", candidate(tags=["confidential"]), "minimal"),
+        ("export PDF", candidate(description="token:\nhidden"), "redacted"),
         ("secret: hidden", candidate(), "redacted"),
         ("export PDF", candidate(name="-----BEGIN PRIVATE KEY-----"), "redacted"),
         ("export PDF", candidate(snippet="api_key=\nprivate"), "full"),
     ],
 )
 def test_projection_failures_stop_before_any_key_lookup(query, row, privacy):
-    result = jev.decide(query, [row], privacy)
+    result = jev.rerank(query, [row], privacy)
     assert result["requests"] == 0 and result["error"] == "privacy_blocked"
 
 
 def test_all_batches_validated_before_call(monkeypatch):
     monkeypatch.setattr(jev, "_MAX_BATCH_SKILLS", 1)
     first, second = candidate(), candidate(id="other", snippet="-----BEGIN PRIVATE KEY-----")
-    result = jev.decide("export PDF", [first, second], "full")
+    result = jev.rerank("export PDF", [first, second], "full")
     assert result["requests"] == 0 and result["error"] == "privacy_blocked"
 
 
@@ -182,24 +157,15 @@ def test_sensitive_markers_removed(value):
     ],
 )
 def test_malformed_inputs_do_not_request(rows, timeout):
-    result = jev.decide("task", rows, "full", timeout=timeout)
+    result = jev.rerank("task", rows, "full", timeout=timeout)
     assert result["error"] == "invalid_input" and not result["requests"]
 
 
 def test_empty_or_unknown_privacy():
-    assert jev.decide("task", [], "full")["selected"] == []
-    assert jev.decide("task", [candidate()], "other")["error"] == "invalid_input"
-
-
-def test_multiple_matches_preserve_order_and_no_vote_forces_selection():
-    calls = []
-    rows = [candidate(id=k) for k in ("b", "a", "c")]
-    result = jev.decide("make pdf", rows, "full", client=record(calls, s0=0.8, s1=0.2, s2=0.99))
-    assert result["selected"] == ["b", "c"] and result["staged"]
-    assert len(calls) == 1 and set(calls[0]["questions"]) == {"needs", "staged", "s0", "s1", "s2"}
-    assert all(item["type"] == "noul" for item in calls[0]["questions"].values())
-    rejected = jev.decide("explain PDF", rows, "minimal", client=record([], needs=0.1))
-    assert rejected["selected"] == [] and rejected["staged"] is False
+    assert jev.rerank("task", [], "full")["scores"] == {}
+    for privacy in ("other", "minimal"):
+        result = jev.rerank("task", [candidate()], privacy)
+        assert result["error"] == "invalid_input" and result["requests"] == 0
 
 
 def test_batching_does_not_resend_questions_and_honors_byte_limit():
@@ -207,50 +173,38 @@ def test_batching_does_not_resend_questions_and_honors_byte_limit():
         candidate(id=str(i), description="說明" * 350, snippet="範例" * 256) for i in range(130)
     ]
     calls = []
-    result = jev.decide("export PDF", rows, "full", client=record(calls))
-    assert result["selected"] == [row["id"] for row in rows]
+    result = jev.rerank("export PDF", rows, "full", client=record(calls))
+    assert list(result["scores"]) == [row["id"] for row in rows]
     assert result["requests"] == len(calls) > 2
     assert all(jev._size(call) <= jev._MAX_BATCH_BYTES for call in calls)
-    assert [k for call in calls for k in call["questions"]] == [
-        "needs",
-        "staged",
-        *(f"s{i}" for i in range(130)),
-    ]
-
-
-def test_rejection_stops_before_later_batches(monkeypatch):
-    monkeypatch.setattr(jev, "_MAX_BATCH_SKILLS", 1)
-    calls = []
-    result = jev.decide(
-        "pdf", [candidate(), candidate(id="second")], "minimal", client=record(calls, needs=0.01)
-    )
-    assert result["requests"] == len(calls) == 1
-    assert result["selected"] == [] and result["error"] is None
+    assert [k for call in calls for k in call["questions"]] == [f"s{i}" for i in range(130)]
 
 
 @pytest.mark.parametrize(
     "bad",
     [
         None,
-        {"needs": 1},
+        {},
         {"bad": 0.9},
-        {"needs": 1, "staged": 0, "s0": True},
-        {"needs": 1, "staged": 0, "s0": float("nan")},
-        {"needs": 1, "staged": 0, "s0": -1},
+        {"s0": 0.5, "extra": 0.5},
+        {"s0": True},
+        {"s0": float("nan")},
+        {"s0": -1},
+        {"s0": 1.5},
     ],
 )
-def test_invalid_answers_never_choose_skill(bad):
-    result = jev.decide("make PDF", [candidate()], "full", client=lambda **kwargs: bad)
-    assert result["selected"] == [] and result["error"] == "invalid_response"
+def test_invalid_answers_never_produce_scores(bad):
+    result = jev.rerank("make PDF", [candidate()], "full", client=lambda **kwargs: bad)
+    assert result["scores"] == {} and result["error"] == "invalid_response"
 
 
 @pytest.mark.parametrize("exc,error", [(TimeoutError, "timeout"), (RuntimeError, "unavailable")])
-def test_error_never_retries_and_discards_partial_selection(monkeypatch, exc, error):
+def test_error_never_retries_and_discards_partial_scores(monkeypatch, exc, error):
     monkeypatch.setattr(jev, "_MAX_BATCH_SKILLS", 1)
-    client = Mock(side_effect=[{"needs": 1, "staged": 1, "s0": 1}, exc("sensitive remote message")])
-    result = jev.decide("export PDF", [candidate(id=k) for k in "abc"], "full", client=client)
+    client = Mock(side_effect=[{"s0": 1}, exc("sensitive remote message")])
+    result = jev.rerank("export PDF", [candidate(id=k) for k in "abc"], "full", client=client)
     assert result["requests"] == client.call_count == 2
-    assert result["selected"] == [] and result["error"] == error
+    assert result["scores"] == {} and result["error"] == error
     assert "sensitive" not in json.dumps(result)
 
 
@@ -258,9 +212,9 @@ def test_elapsed_timeout_prevents_accepting_a_late_response(monkeypatch):
     clock = Mock(side_effect=[0.0, 0.1, 2.0])
     monkeypatch.setattr(jev, "time", SimpleNamespace(monotonic=clock))
     calls = []
-    result = jev.decide("PDF", [candidate()], "minimal", client=record(calls), timeout=1)
+    result = jev.rerank("PDF", [candidate()], "redacted", client=record(calls), timeout=1)
     assert calls[0]["timeout"] == pytest.approx(0.9)
-    assert result["selected"] == [] and result["error"] == "timeout"
+    assert result["scores"] == {} and result["error"] == "timeout"
 
 
 def test_credential_and_optional_dependency_failures(monkeypatch):
@@ -272,7 +226,7 @@ def test_credential_and_optional_dependency_failures(monkeypatch):
         ("report-formatter", "privacy_blocked"),
     ]:
         monkeypatch.setattr(jev, "_api_key", Mock(return_value=key))
-        result = jev.decide("make PDF", [candidate()], "redacted")
+        result = jev.rerank("make PDF", [candidate()], "redacted")
         assert result["error"] == expected and result["requests"] == 0
 
 
@@ -324,7 +278,7 @@ def test_official_sdk_without_network(monkeypatch, caplog, status, expected):
     monkeypatch.setattr(httpx2, "Client", intercepted)
     monkeypatch.setattr(jev, "_api_key", lambda: "synthetic-placeholder")
     caplog.set_level(logging.DEBUG)
-    result = jev.decide("make PDF project-canary", [candidate()], "redacted")
+    result = jev.rerank("make PDF project-canary", [candidate()], "redacted")
     assert result["requests"] == len(calls) == 1
     assert result["error"] == expected
     assert str(calls[0].url) == "https://api.typesafe.ai/v1/systemone"
@@ -334,7 +288,7 @@ def test_official_sdk_without_network(monkeypatch, caplog, status, expected):
         assert private not in json.dumps(result)
         assert private not in caplog.text
     if status == 200:
-        assert result["selected"] == ["private-id"]
+        assert result["scores"] == {"private-id": 0.99}
         assert (result["input_tokens"], result["output_tokens"]) == (98, 4)
     else:
-        assert result["selected"] == []
+        assert result["scores"] == {}

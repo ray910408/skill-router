@@ -126,23 +126,12 @@ def _execute(base, action, data, previews, lock):
             option = data.get(field)
             _check(option is None or _text(option) in ENUMS[field])
             options[field] = option
+        role = data.get("role", "assist")
+        _check(role in ("assist", "replace"))
         task = _text(data["query"], 8192).strip()
         _check(task)
-        decision = router.route(task, **options, simulate=True)
-        # Display a short ranked list, never retain a copy of the submitted task.
-        candidates = decision.get("candidates", [])[:12]
-        if candidates:
-            catalog = router.search(limit=500)
-            if catalog["revision"] != decision["revision"]:
-                raise Conflict("catalog changed during simulation")
-            matches = {i["id"]: i for i in catalog["items"]}
-            decision["ranked"] = [
-                {"id": key, "name": matches[key]["name"], "source": matches[key]["source"]}
-                if key in matches
-                else {"id": key}
-                for key in candidates
-            ]
-        return decision
+        # A Recall never stores the submitted task.
+        return router.recall(task, **options, role=role)
     if action == "config":
         return router.config(_text(data.get("name", "")))
     if action == "model-check":

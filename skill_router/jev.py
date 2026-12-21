@@ -1,4 +1,4 @@
-"""Opt-in Jev decisions. Call only after the caller authorizes external routing."""
+"""Opt-in Jev rerank. Call only after the caller authorizes the external request."""
 
 import json
 import logging
@@ -8,30 +8,12 @@ import re
 import threading
 import time
 import unicodedata
-from collections import Counter
 from collections.abc import Callable
 from contextlib import contextmanager, nullcontext
-
-from .classify import READ_ONLY, TOPICS, contains, normalize
 
 MODEL = "jev-1.16.0"
 _MAX_BATCH_BYTES = 48_000
 _MAX_BATCH_SKILLS = 96
-# Initial decision thresholds, not calibrated accuracy estimates.
-_NEEDS = 0.60
-_FIT = 0.70
-_STAGED = 0.60
-_FREQUENCIES = Counter(tag for topic in TOPICS for tag in topic.tags)
-_TAGS = set(_FREQUENCIES) | {"report", "qa", "testing", "benchmark"}
-_DENY = re.compile(r"(?:不要|不用|別|不做|略過|排除|skip|without|exclude|do not|don't|no)\s*$")
-_INTENTS = (
-    ("read_only", READ_ONLY),
-    ("explain", ("explain", "meaning of", "解釋", "是什麼", "意思")),
-    ("no_execution", ("do not run", "don't run", "不用執行", "不要執行")),
-    ("create", ("make", "generate", "create", "export", "產生", "輸出", "建立", "製作")),
-    ("compare", ("compare", "比較", "對比")),
-    ("repair", ("repair", "fix", "修正", "修復", "修好")),
-)
 # Ambiguous multiline content must not leave the machine, even in full mode.
 _KEY_WORDS = (
     r"(?:password|passwd|passphrase|pwd|secret|api[_ -]?key|access[_ -]?key|private[_ -]?key|"
@@ -78,37 +60,7 @@ def _text(value: str) -> str:
     return _PRIVATE.sub("[hidden]", value).strip()
 
 
-def _summary(query: str) -> dict:
-    """Only emit fixed vocabulary. Neither arbitrary user text nor custom tags are copied."""
-    text = normalize(query)
-    topics = {}
-    for topic in TOPICS:
-        unique_tags = (tag for tag in topic.tags if _FREQUENCIES[tag] == 1)
-        for word in (*topic.phrases, *topic.names, *unique_tags):
-            if contains(text, word):
-                index = text.find(word)
-                topics.setdefault(topic.category, index)
-                topics[topic.category] = min(topics[topic.category], index)
-    actions = [
-        {"topic": key, "excluded": bool(_DENY.search(text[:pos]))}
-        for key, pos in sorted(topics.items(), key=lambda item: item[1])
-    ]
-    intents = [
-        key
-        for key, words in _INTENTS
-        if any(contains(text, word) and not _DENY.search(text[: text.find(word)]) for word in words)
-    ]
-    if not actions:
-        raise _Blocked
-    return {"topics": actions, "intent": intents}
-
-
 def _skill(candidate: dict, privacy: str) -> dict:
-    if privacy == "minimal":
-        tags = candidate.get("tags", [])
-        if not isinstance(tags, list) or any(not isinstance(x, str) for x in tags):
-            raise ValueError
-        return {"tags": sorted(_TAGS.intersection(tags))}
     skill = {
         "name": _text(candidate["name"])[:128],
         "description": _text(candidate["description"])[:700],
@@ -130,35 +82,24 @@ def _prepare(query, candidates, privacy):
     # Prepare and check every batch before allowing even the first external call.
     if not isinstance(query, str) or not query.strip() or len(query.encode("utf-8")) > 8192:
         raise ValueError
-    if privacy not in ("minimal", "redacted", "full") or not isinstance(candidates, list):
+    if privacy not in ("redacted", "full") or not isinstance(candidates, list):
         raise ValueError
     ids = [item["id"] for item in candidates]
     if not all(isinstance(key, str) and key.strip() for key in ids) or len(set(ids)) != len(ids):
         raise ValueError
     if not ids:
         return [], {}, []
-    if privacy == "minimal":
-        state = {"request_summary": _summary(_text(query))}
-    else:
-        task = _text(query)
-        if not task.replace("[hidden]", "").strip():
-            raise _Blocked
-        state = {"request": task}
-    questions = {
-        "needs": _noul(
-            "Does this request call for a specialized skill, beyond a simple explanation?"
-        ),
-        "staged": _noul("Does the task require multiple distinct steps to be performed in order?"),
-    }
+    task = _text(query)
+    if not task.replace("[hidden]", "").strip():
+        raise _Blocked
+    state = {"request": task}
+    questions = {}
     batches = []
     overhead = _size(state) + 512
     size = overhead + _size(questions)
     count = 0
     for i, candidate in enumerate(candidates):
         skill = _skill(candidate, privacy)
-        if privacy == "minimal" and not skill["tags"]:
-            # There is no permitted evidence on which to select this candidate.
-            continue
         key = f"s{i}"
         question = _noul(
             {
@@ -260,7 +201,7 @@ def _validate(answers, questions):
         raise _BadResponse
 
 
-def decide(
+def rerank(
     query: str,
     candidates: list[dict],
     privacy: str,
@@ -268,15 +209,14 @@ def decide(
     client: Callable | None = None,
     timeout: float = 5.0,
 ) -> dict:
-    """Select from authorized, already eligible candidates, preserving their execution order.
+    """Score authorized, already eligible candidates. The caller only reorders its Recall.
 
     A supplied callable receives sanitized state/questions plus model and timeout, and returns
     a dict mapping Noul question IDs to probabilities. This path neither imports the SDK nor
-    looks up credentials. Failures discard all partial decisions without retrying.
+    looks up credentials. Failures discard all partial scores without retrying.
     """
     result = {
-        "selected": [],
-        "staged": False,
+        "scores": {},
         "requests": 0,
         "error": None,
         "model": MODEL,
@@ -320,12 +260,7 @@ def decide(
                     raise TimeoutError
                 _validate(answers, questions)
                 decisions.update(answers)
-                if decisions["needs"] < _NEEDS:
-                    return result
-        selected = [key for i, key in enumerate(ids) if decisions.get(f"s{i}", 0) >= _FIT]
-        result.update(
-            selected=selected, staged=len(selected) > 1 and decisions["staged"] >= _STAGED
-        )
+        result["scores"] = {key: decisions[f"s{i}"] for i, key in enumerate(ids)}
     except ImportError:
         result["error"] = "missing_sdk"
     except TimeoutError:

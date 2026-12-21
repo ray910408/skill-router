@@ -1,0 +1,1189 @@
+[
+  {
+    "query": "Can you check our marketing site at localhost:3000 for screen reader problems? Our biggest customer is a government agency and they flagged us for WCAG 2.1 AA.",
+    "required": [
+      "accessibility-audit"
+    ]
+  },
+  {
+    "query": "結帳頁的表單用 Tab 鍵跳來跳去順序很亂，幫我整頁檢查一下無障礙的問題，列出哪些地方要改、怎麼改。",
+    "required": [
+      "accessibility-audit"
+    ]
+  },
+  {
+    "query": "我們的 dark mode 文字顏色好像太淡，幫我跑一輪 contrast 跟 keyboard nav 的檢查，給我一份要修的清單。",
+    "required": [
+      "accessibility-audit"
+    ]
+  },
+  {
+    "query": "Before we ship the new onboarding modal, audit it: focus trap, aria labels on the icon-only buttons, heading levels. Just tell me what's broken and how to fix it.",
+    "required": [
+      "accessibility-audit"
+    ]
+  },
+  {
+    "query": "有視障使用者反映用 NVDA 讀不到我們 dashboard 的圖表說明，可以幫忙評估整個 dashboard 是否符合無障礙規範嗎？",
+    "required": [
+      "accessibility-audit"
+    ]
+  },
+  {
+    "query": "幫我對 docs 網站（docs/ 資料夾，用 vite 跑在 5173）做一次 WCAG 檢查，問題依嚴重程度排序。",
+    "required": [
+      "accessibility-audit"
+    ]
+  },
+  {
+    "query": "設計師說 button 只用顏色區分 disabled 狀態，這樣 a11y 會不會有問題？幫我把 settings page 整個 audit 一遍。",
+    "required": [
+      "accessibility-audit"
+    ]
+  },
+  {
+    "query": "We need a REST endpoint for team invitations — create, list, revoke, accept. Draft the OpenAPI spec first so mobile and backend can agree before anyone writes code.",
+    "required": [
+      "api-design"
+    ]
+  },
+  {
+    "query": "訂單查詢的 API 要支援分頁跟篩選，幫我先把 request/response 的格式、錯誤碼定義好，寫成 openapi.yaml。",
+    "required": [
+      "api-design"
+    ]
+  },
+  {
+    "query": "我們要從 v1 升到 v2，breaking change 很多，幫我規劃 versioning 策略跟新的資源結構，先不要動 code。",
+    "required": [
+      "api-design"
+    ]
+  },
+  {
+    "query": "What should the error response body look like across our public API? Right now every handler returns something different. Propose a standard shape and which status code goes with each case.",
+    "required": [
+      "api-design"
+    ]
+  },
+  {
+    "query": "幫我設計一套給第三方合作夥伴用的 webhook 訂閱 API，包含註冊、驗證簽章、重送機制的欄位規格。",
+    "required": [
+      "api-design"
+    ]
+  },
+  {
+    "query": "前端跟後端一直在吵 user profile 的 PATCH 要怎麼送，可以幫忙定一份 contract 嗎？包含 partial update 跟 validation error 的格式。",
+    "required": [
+      "api-design"
+    ]
+  },
+  {
+    "query": "I've got a 45-minute customer interview recording (interview_0312.m4a). Need a word-for-word transcript with who said what.",
+    "required": [
+      "audio-transcription"
+    ]
+  },
+  {
+    "query": "這個 podcast 錄音 ep42.mp3 幫我轉成逐字稿，要標出主持人跟來賓，每段加上時間碼。",
+    "required": [
+      "audio-transcription"
+    ]
+  },
+  {
+    "query": "conference talk 的錄影我已經把 audio 抽出來了 (talk.wav)，幫我 transcribe 成文字，speaker 只有一個，加 timestamps 就好。",
+    "required": [
+      "audio-transcription"
+    ]
+  },
+  {
+    "query": "客服電話錄音 call_0915.wav 要留存當證據，需要一字不漏的文字紀錄，請區分客服和客戶。",
+    "required": [
+      "audio-transcription"
+    ]
+  },
+  {
+    "query": "usability test 有三段錄音在 research/audio/，幫我轉成 transcript，參與者用 P1/P2/P3 標記，分析我之後自己做。",
+    "required": [
+      "audio-transcription"
+    ]
+  },
+  {
+    "query": "How many requests per second can the /search endpoint handle before p99 goes over 500ms? Run a load test with k6 at 10, 50 and 100 concurrent users.",
+    "required": [
+      "benchmark"
+    ]
+  },
+  {
+    "query": "升級 Node 22 之後感覺變慢了，幫我用同一組 workload 比較舊版跟新版 build 的回應時間跟記憶體用量。",
+    "required": [
+      "benchmark"
+    ]
+  },
+  {
+    "query": "幫我量一下 image resize service 的 throughput，用 wrk 打，報告 p50/p95/p99，還有 CPU usage。",
+    "required": [
+      "benchmark"
+    ]
+  },
+  {
+    "query": "Compare the JSON serializer we use now against orjson on our real payloads — median and tail latency, plus how noisy the numbers are.",
+    "required": [
+      "benchmark"
+    ]
+  },
+  {
+    "query": "這次 PR 改了快取策略，請在 main 跟 feature branch 各跑一次壓測，看有沒有效能退步。",
+    "required": [
+      "benchmark"
+    ]
+  },
+  {
+    "query": "資料庫連線池大小從 10 調到 50，到底有沒有比較快？幫我設計一個可重複的測量並跑出數據。",
+    "required": [
+      "benchmark"
+    ]
+  },
+  {
+    "query": "Review PR #482 before I merge — it touches the auth middleware. Look for edge cases and missing tests, don't change anything.",
+    "required": [
+      "code-review"
+    ]
+  },
+  {
+    "query": "幫我看一下這個 diff（git diff main...feature/payment-retry），有沒有邏輯錯誤或相容性問題，列出來就好，不用改。",
+    "required": [
+      "code-review"
+    ]
+  },
+  {
+    "query": "同事送了一個 refactor 的 PR，把 UserService 拆成三個 class，幫我 review 一下有沒有 break backward compatibility。",
+    "required": [
+      "code-review"
+    ]
+  },
+  {
+    "query": "Go through my staged changes and tell me what's wrong, most serious first, pointing at the exact lines.",
+    "required": [
+      "code-review"
+    ]
+  },
+  {
+    "query": "這個 PR 改了 retry 邏輯跟 timeout 設定，請用 reviewer 的角度給意見，依嚴重程度排序。",
+    "required": [
+      "code-review"
+    ]
+  },
+  {
+    "query": "這個分支把日期處理從 moment 換成 date-fns，幫我再看一遍有沒有漏掉的地方，只要列出問題就好。",
+    "required": [
+      "code-review"
+    ]
+  },
+  {
+    "query": "customers_export.csv has duplicate rows, dates in three different formats, and some zip codes lost their leading zeros. Clean it up and give me a normalized file.",
+    "required": [
+      "csv-cleanup"
+    ]
+  },
+  {
+    "query": "這份從舊系統匯出的 TSV 欄位名稱大小寫跟空格都不一致，幫我統一成 snake_case，重複的列刪掉，員工編號前面的 0 要保留。",
+    "required": [
+      "csv-cleanup"
+    ]
+  },
+  {
+    "query": "vendor 給的 product list 是 semicolon 分隔，有些欄位裡面又有逗號跟引號，幫我轉成乾淨的 CSV，SKU 不要被改掉。",
+    "required": [
+      "csv-cleanup"
+    ]
+  },
+  {
+    "query": "Dedupe signups.csv by email (case-insensitive) and standardize created_at to ISO 8601.",
+    "required": [
+      "csv-cleanup"
+    ]
+  },
+  {
+    "query": "問卷結果的 csv 裡日期有民國年也有西元年，幫我全部轉成 YYYY-MM-DD，然後輸出一份新的檔案。",
+    "required": [
+      "csv-cleanup"
+    ]
+  },
+  {
+    "query": "data/raw/orders_2024.csv 有 BOM 又有尾端空白，column header 一半中文一半英文，幫我 normalize 一下再給 pipeline 用。",
+    "required": [
+      "csv-cleanup"
+    ]
+  },
+  {
+    "query": "Write a migration that adds a non-null tenant_id to the invoices table with a backfill from accounts, plus the down migration. Postgres 15. Don't run it.",
+    "required": [
+      "database-migrations"
+    ]
+  },
+  {
+    "query": "users 表要加 email 的 unique index，但線上已經有重複資料，幫我寫可回滾的 migration 跟處理步驟。",
+    "required": [
+      "database-migrations"
+    ]
+  },
+  {
+    "query": "我要把 orders.status 從 varchar 改成 enum，幫我寫 migration，含 rollback 跟上線前的驗證 SQL，先不要套用到 DB。",
+    "required": [
+      "database-migrations"
+    ]
+  },
+  {
+    "query": "Plan the schema change to split address out into its own table (one customer, many addresses). I want up/down scripts and a query to check the data moved correctly.",
+    "required": [
+      "database-migrations"
+    ]
+  },
+  {
+    "query": "幫我產生新增 audit_logs 資料表的 SQL migration，要有 created_at 索引跟外鍵，也要能 down 回去。",
+    "required": [
+      "database-migrations"
+    ]
+  },
+  {
+    "query": "products.price 要改名成 unit_price_cents 並轉成整數，幫我規劃 MySQL 8 不停機的 migration。",
+    "required": [
+      "database-migrations"
+    ]
+  },
+  {
+    "query": "The app crashes on startup with `TypeError: Cannot read properties of undefined (reading 'map')`, but only in production builds. Stack trace is in crash.log. Figure out why.",
+    "required": [
+      "diagnosing-bugs"
+    ]
+  },
+  {
+    "query": "匯出報表的時候金額偶爾會少一分錢，可以重現，幫我找出根本原因，先別急著改。",
+    "required": [
+      "diagnosing-bugs"
+    ]
+  },
+  {
+    "query": "worker 每隔幾小時就 OOM 被 kill，log 在 logs/worker-2024-11.log，幫我 trace 一下是哪裡 leak。",
+    "required": [
+      "diagnosing-bugs"
+    ]
+  },
+  {
+    "query": "Users in UTC+13 see tomorrow's date on the calendar view. I can reproduce it with TZ=Pacific/Tongatapu. Track down the cause and how I'd confirm a fix actually works.",
+    "required": [
+      "diagnosing-bugs"
+    ]
+  },
+  {
+    "query": "pytest 在 CI 上偶發失敗，本機都過，錯誤訊息是 sqlite database is locked，幫我查是什麼原因。",
+    "required": [
+      "diagnosing-bugs"
+    ]
+  },
+  {
+    "query": "登入後 redirect 回首頁會無限 loop，只有 Safari 會發生，幫我 debug 找出 root cause。",
+    "required": [
+      "diagnosing-bugs"
+    ]
+  },
+  {
+    "query": "Write up the Q3 architecture proposal as a Word doc using templates/proposal.dotx — numbered sections, proper heading styles.",
+    "required": [
+      "documents"
+    ]
+  },
+  {
+    "query": "幫我把這份系統設計整理成正式的 .docx 報告，章節要編號，主管會用追蹤修訂直接在上面改。",
+    "required": [
+      "documents"
+    ]
+  },
+  {
+    "query": "客戶寄回來的 SOW.docx 有 tracked changes，幫我接受格式類的修改，內容類的保留給我看。",
+    "required": [
+      "documents"
+    ]
+  },
+  {
+    "query": "I need a long-form incident postmortem in DOCX for the legal team, with consistent paragraph styles and a table of contents.",
+    "required": [
+      "documents"
+    ]
+  },
+  {
+    "query": "把 README 的安裝說明改寫成一份可以編輯的 Word 使用手冊，給不會用 git 的行政同事。",
+    "required": [
+      "documents"
+    ]
+  },
+  {
+    "query": "幫我做一個 docx template 給團隊寫 RFC 用，要有固定的 heading style 跟 numbered sections。",
+    "required": [
+      "documents"
+    ]
+  },
+  {
+    "query": "Generate a hero illustration for the landing page — a friendly robot sorting packages, flat style, brand blue #2B59FF.",
+    "required": [
+      "imagegen"
+    ]
+  },
+  {
+    "query": "幫我產一張 App Store 用的產品 mockup 圖，手機上顯示我們記帳 app 的首頁。",
+    "required": [
+      "imagegen"
+    ]
+  },
+  {
+    "query": "這張 team photo 背景太亂，幫我把背景去掉，輸出透明 PNG 給 about page 用。",
+    "required": [
+      "imagegen"
+    ]
+  },
+  {
+    "query": "Need a 404 page illustration: a lost astronaut floating next to a broken chain link. PNG, 1200x800.",
+    "required": [
+      "imagegen"
+    ]
+  },
+  {
+    "query": "幫 GitHub repo 做一張社群預覽圖，上面要有專案名稱跟簡單的插畫。",
+    "required": [
+      "imagegen"
+    ]
+  },
+  {
+    "query": "幫我生幾張 empty state 的插圖，風格要跟現有的 onboarding illustrations 一致，pastel 色系。",
+    "required": [
+      "imagegen"
+    ]
+  },
+  {
+    "query": "Here's the auto-generated transcript from today's sprint planning (notes/sprint48_transcript.txt). Turn it into proper minutes with decisions, action items, owners and due dates. Don't make up owners if nobody volunteered.",
+    "required": [
+      "meeting-minutes"
+    ]
+  },
+  {
+    "query": "我把剛剛架構會議的筆記貼在 notes.md，幫我整理成會議紀錄格式，列出決議、待辦和負責人。",
+    "required": [
+      "meeting-minutes"
+    ]
+  },
+  {
+    "query": "standup 的 Slack thread 我 copy 下來了，幫我整理成 meeting notes，action items 要有 owner 跟 deadline。",
+    "required": [
+      "meeting-minutes"
+    ]
+  },
+  {
+    "query": "這是跟客戶開會的逐字稿文字檔，幫我抓出雙方確認過的事項跟還沒定案的問題。",
+    "required": [
+      "meeting-minutes"
+    ]
+  },
+  {
+    "query": "Clean up my scribbled retro notes into minutes we can post in Confluence. Keep what was decided separate from what's still open.",
+    "required": [
+      "meeting-minutes"
+    ]
+  },
+  {
+    "query": "Add a sequence diagram to docs/auth.md showing the OAuth login flow between the browser, our API and the IdP. Mermaid please, so it diffs nicely in PRs.",
+    "required": [
+      "mermaid-diagrams"
+    ]
+  },
+  {
+    "query": "幫我用 mermaid 畫出訂單狀態機：建立、付款、出貨、完成、取消、退款。",
+    "required": [
+      "mermaid-diagrams"
+    ]
+  },
+  {
+    "query": "README 裡那個 flowchart 已經過時了，幫我更新 mermaid source，加上新的 retry queue 步驟。",
+    "required": [
+      "mermaid-diagrams"
+    ]
+  },
+  {
+    "query": "Generate an ER diagram from our Prisma schema as Mermaid so it renders on GitHub.",
+    "required": [
+      "mermaid-diagrams"
+    ]
+  },
+  {
+    "query": "把部署流程畫成流程圖，要能直接貼在 GitLab wiki 上、之後用文字改的那種。",
+    "required": [
+      "mermaid-diagrams"
+    ]
+  },
+  {
+    "query": "ADR 裡想放一張 middleware chain 的 request 生命週期圖，要文字格式可以版控的，不要 PNG。",
+    "required": [
+      "mermaid-diagrams"
+    ]
+  },
+  {
+    "query": "Merge the three signed contract PDFs in contracts/ into one file, ordered by date.",
+    "required": [
+      "pdf"
+    ]
+  },
+  {
+    "query": "這份 120 頁的規格書 PDF，幫我把第 34 到 52 頁抽出來另存一份。",
+    "required": [
+      "pdf"
+    ]
+  },
+  {
+    "query": "invoice 的 HTML template 已經做好了，幫我 export 成 PDF，A4，分頁不能把表格切一半。",
+    "required": [
+      "pdf"
+    ]
+  },
+  {
+    "query": "Read through vendor_security_questionnaire.pdf and tell me which form fields are still blank.",
+    "required": [
+      "pdf"
+    ]
+  },
+  {
+    "query": "幫我在設計稿 PDF 上加註解，標出哪幾個區塊跟實作不一致。",
+    "required": [
+      "pdf"
+    ]
+  },
+  {
+    "query": "把這份 report.pdf 拆成每章一個檔案，檔名用章節標題。",
+    "required": [
+      "pdf"
+    ]
+  },
+  {
+    "query": "I'm presenting our move to Kubernetes at the engineering all-hands next week. Make me a 12-slide deck with speaker notes; most of the audience isn't on the infra team.",
+    "required": [
+      "presentations"
+    ]
+  },
+  {
+    "query": "幫我做一份給投資人的產品 demo 簡報 .pptx，大概 10 頁，每頁都要有講者備註。",
+    "required": [
+      "presentations"
+    ]
+  },
+  {
+    "query": "tech talk 的 outline 我寫好了，幫我排成 slides，code snippet 那幾頁字要大一點。",
+    "required": [
+      "presentations"
+    ]
+  },
+  {
+    "query": "季度回顧投影片第 5 頁的數字錯了，幫我改 q3_review.pptx，再加一頁延遲趨勢的圖表。",
+    "required": [
+      "presentations"
+    ]
+  },
+  {
+    "query": "Turn this RFC into a short deck I can walk the product team through — 6 to 8 slides, minimal text.",
+    "required": [
+      "presentations"
+    ]
+  },
+  {
+    "query": "Click through signup → email verify → first project on my local build (localhost:8080), fix whatever's broken, and retest.",
+    "required": [
+      "qa"
+    ]
+  },
+  {
+    "query": "購物車加商品之後數量常常顯示錯，幫我在瀏覽器實際操作一遍，找到問題就直接修，修完再測一次。",
+    "required": [
+      "qa"
+    ]
+  },
+  {
+    "query": "幫我 QA 一下新的 settings page，跑過所有 form，有 bug 就順手 fix 掉，最後重測確認。",
+    "required": [
+      "qa"
+    ]
+  },
+  {
+    "query": "The password reset flow is flaky in the browser. Test it end to end on my dev server, patch the bugs in the code, and check the pages again after.",
+    "required": [
+      "qa"
+    ]
+  },
+  {
+    "query": "上線前把整個網站的主要流程用瀏覽器跑一輪，遇到壞掉的功能直接改 code 修好。",
+    "required": [
+      "qa"
+    ]
+  },
+  {
+    "query": "在 Chrome 裡把後台的篩選功能都操作一遍：排序、搜尋、日期區間，有異常就到 src/admin 修好，再照同樣步驟重測。",
+    "required": [
+      "qa"
+    ]
+  },
+  {
+    "query": "Walk through the checkout on localhost:3000 and write up every functional bug you hit with repro steps. Do NOT touch the code — the team will fix them.",
+    "required": [
+      "qa-only"
+    ]
+  },
+  {
+    "query": "幫我在瀏覽器點一遍新版會員中心，有問題列出重現步驟就好，不要改任何程式碼。",
+    "required": [
+      "qa-only"
+    ]
+  },
+  {
+    "query": "PM 要一份 bug report，幫我把 staging 上的 booking flow 跑一遍，只要 findings 跟 steps to reproduce，code 不要動。",
+    "required": [
+      "qa-only"
+    ]
+  },
+  {
+    "query": "I just want a read-only tour of the new reporting UI — tell me what works and what doesn't. Don't fix anything.",
+    "required": [
+      "qa-only"
+    ]
+  },
+  {
+    "query": "這週 code freeze，請在瀏覽器測試搜尋功能並回報問題，絕對不要修改專案。",
+    "required": [
+      "qa-only"
+    ]
+  },
+  {
+    "query": "幫我對 localhost:4173 的 preview 做 smoke test，列出壞掉的互動就好，repo 不要動。",
+    "required": [
+      "qa-only"
+    ]
+  },
+  {
+    "query": "Write the changelog entry for v2.4.0 from the PRs merged since the v2.3.0 tag. Group them into features, fixes and breaking changes.",
+    "required": [
+      "release-notes"
+    ]
+  },
+  {
+    "query": "幫我根據這個月 merge 的 PR 寫給使用者看的版本更新說明，要有升級注意事項。",
+    "required": [
+      "release-notes"
+    ]
+  },
+  {
+    "query": "從 git log v1.8.0..HEAD 整理出 release notes，breaking changes 放最上面，附 migration guide。",
+    "required": [
+      "release-notes"
+    ]
+  },
+  {
+    "query": "Update CHANGELOG.md for the 3.0 release. There are two breaking API changes and users need to know how to move over.",
+    "required": [
+      "release-notes"
+    ]
+  },
+  {
+    "query": "把 Jira 上這次 sprint 關掉的 issue 整理成 App 更新內容，口吻要讓一般使用者看得懂。",
+    "required": [
+      "release-notes"
+    ]
+  },
+  {
+    "query": "我們要發 v0.9.0-beta，幫我寫 GitHub release 的內容，new features / bug fixes 分開列。",
+    "required": [
+      "release-notes"
+    ]
+  },
+  {
+    "query": "Build an Excel workbook to track cloud costs per team: one sheet per month, a summary sheet with SUMIFS, and a pivot by service.",
+    "required": [
+      "spreadsheets"
+    ]
+  },
+  {
+    "query": "幫我做一個 xlsx 的專案工時表，用公式自動算每人每週總時數，再加一個長條圖。",
+    "required": [
+      "spreadsheets"
+    ]
+  },
+  {
+    "query": "budget.xlsx 的 Summary sheet 公式壞了，幫我修，然後加一個 pivot table 看各部門支出。",
+    "required": [
+      "spreadsheets"
+    ]
+  },
+  {
+    "query": "幫我做一個 SaaS pricing tiers 的 spreadsheet model，inputs 放一個 sheet，另一個 sheet 用公式算 MRR projection，全部都要能在 cell 裡改。",
+    "required": [
+      "spreadsheets"
+    ]
+  },
+  {
+    "query": "把測試覆蓋率的數據做成 Excel，每個模組一列，加條件格式標出低於 80% 的。",
+    "required": [
+      "spreadsheets"
+    ]
+  },
+  {
+    "query": "Translate our product demo captions (demo_en.srt) into Traditional Chinese. Keep the timing exactly as is.",
+    "required": [
+      "subtitle-translation"
+    ]
+  },
+  {
+    "query": "這個 WebVTT 字幕檔幫我翻成日文，時間軸跟編號不要動，每行不要太長。",
+    "required": [
+      "subtitle-translation"
+    ]
+  },
+  {
+    "query": "教學影片的 subtitles.srt 要出一個西班牙文版本，cue number 跟 timestamp 保持原樣。",
+    "required": [
+      "subtitle-translation"
+    ]
+  },
+  {
+    "query": "把 onboarding.srt 的英文字幕翻成繁中，斷行要符合字幕閱讀習慣。",
+    "required": [
+      "subtitle-translation"
+    ]
+  },
+  {
+    "query": "We have captions/keynote.vtt in English — need a Korean track for the same video.",
+    "required": [
+      "subtitle-translation"
+    ]
+  },
+  {
+    "query": "Write unit tests for utils/parseDuration.ts — cover empty strings, negative values and overflow. We use vitest.",
+    "required": [
+      "unit-tests"
+    ]
+  },
+  {
+    "query": "幫 PriceCalculator 這個 class 補單元測試，用 pytest，邊界值跟例外情況都要測到。",
+    "required": [
+      "unit-tests"
+    ]
+  },
+  {
+    "query": "slugify() 剛重寫完，幫我寫 jest tests，包含 unicode、emoji 跟空字串的 case。",
+    "required": [
+      "unit-tests"
+    ]
+  },
+  {
+    "query": "幫 validators.go 裡的每個函式寫 table-driven 的單元測試。",
+    "required": [
+      "unit-tests"
+    ]
+  },
+  {
+    "query": "retry_with_backoff 這個 function 沒有 test，幫我用 pytest 跟 mock 補上，random jitter 要固定 seed。",
+    "required": [
+      "unit-tests"
+    ]
+  },
+  {
+    "query": "這段會議錄音 standup_1121.m4a，先轉成逐字稿，再整理成會議紀錄跟待辦清單。",
+    "required": [
+      "audio-transcription",
+      "meeting-minutes"
+    ]
+  },
+  {
+    "query": "Transcribe the board call recording (board_call.mp3) and then pull the decisions and action items out into minutes.",
+    "required": [
+      "audio-transcription",
+      "meeting-minutes"
+    ]
+  },
+  {
+    "query": "customer call 的 mp3 幫我轉成文字，再整理一份 meeting minutes，我寄給 PM 之前會先看過。",
+    "required": [
+      "audio-transcription",
+      "meeting-minutes"
+    ]
+  },
+  {
+    "query": "Something in paginate() makes the last item disappear. Find out why first, then add unit tests that would have caught it.",
+    "required": [
+      "diagnosing-bugs",
+      "unit-tests"
+    ]
+  },
+  {
+    "query": "結帳金額計算錯誤，先幫我找出原因，然後補上單元測試防止再發生。",
+    "required": [
+      "diagnosing-bugs",
+      "unit-tests"
+    ]
+  },
+  {
+    "query": "Design the REST API for the new subscriptions feature and write the database migrations for the tables behind it.",
+    "required": [
+      "api-design",
+      "database-migrations"
+    ]
+  },
+  {
+    "query": "要做優惠券功能，幫我定義 API 規格，也把對應資料表的 migration 寫好（含 rollback）。",
+    "required": [
+      "api-design",
+      "database-migrations"
+    ]
+  },
+  {
+    "query": "幫我把 OpenAPI spec 寫好，順便畫一個 mermaid sequence diagram 說明 client 跟 server 怎麼互動。",
+    "required": [
+      "api-design",
+      "mermaid-diagrams"
+    ]
+  },
+  {
+    "query": "Clean up the messy sales export CSV and then build an Excel workbook from it with a monthly pivot and a chart.",
+    "required": [
+      "csv-cleanup",
+      "spreadsheets"
+    ]
+  },
+  {
+    "query": "這份會員資料 csv 先清掉重複跟統一日期格式，再做成有樞紐分析表的 Excel 報表。",
+    "required": [
+      "csv-cleanup",
+      "spreadsheets"
+    ]
+  },
+  {
+    "query": "Write release notes for v5.0 and also make a short slide deck to present the highlights at the customer webinar.",
+    "required": [
+      "release-notes",
+      "presentations"
+    ]
+  },
+  {
+    "query": "幫我寫這版的 changelog，然後另外輸出一份 PDF 版的更新說明給客戶列印。",
+    "required": [
+      "release-notes",
+      "pdf"
+    ]
+  },
+  {
+    "query": "release notes 寫完之後，幫我轉成正式的 Word 文件，套公司的 docx template。",
+    "required": [
+      "release-notes",
+      "documents"
+    ]
+  },
+  {
+    "query": "Load test the checkout service on build 1.4 vs 1.5, then put the results in a spreadsheet with charts for the perf review.",
+    "required": [
+      "benchmark",
+      "spreadsheets"
+    ]
+  },
+  {
+    "query": "壓測跑完幫我把結果做成簡報，下週要跟主管報告效能改善。",
+    "required": [
+      "benchmark",
+      "presentations"
+    ]
+  },
+  {
+    "query": "Review this PR, and wherever coverage is missing, write the unit tests in a separate commit.",
+    "required": [
+      "code-review",
+      "unit-tests"
+    ]
+  },
+  {
+    "query": "先在瀏覽器把報名表單流程測一遍並修掉 bug，再幫我檢查無障礙的部分（鍵盤操作、標籤）。",
+    "required": [
+      "qa",
+      "accessibility-audit"
+    ]
+  },
+  {
+    "query": "Do a read-only QA pass of the pricing page and an accessibility audit too — no code changes, just two reports.",
+    "required": [
+      "qa-only",
+      "accessibility-audit"
+    ]
+  },
+  {
+    "query": "幫我把 architecture review 的結果寫成 docx 報告，裡面要附 mermaid 的系統架構圖 source。",
+    "required": [
+      "documents",
+      "mermaid-diagrams"
+    ]
+  },
+  {
+    "query": "Generate a cover illustration for the annual engineering report, then assemble the report into a print-ready PDF.",
+    "required": [
+      "imagegen",
+      "pdf"
+    ]
+  },
+  {
+    "query": "幫我做技術分享的投影片，封面需要一張原創的插圖。",
+    "required": [
+      "presentations",
+      "imagegen"
+    ]
+  },
+  {
+    "query": "Two things for the launch video: we already have the English .srt, so translate it into German without touching the timings. The Q&A segment has no captions at all, so transcribe qa_segment.wav with timestamps.",
+    "required": [
+      "subtitle-translation",
+      "audio-transcription"
+    ]
+  },
+  {
+    "query": "把 schema 的 migration 寫好，再畫一張 mermaid ER 圖放在 docs 裡。",
+    "required": [
+      "database-migrations",
+      "mermaid-diagrams"
+    ]
+  },
+  {
+    "query": "Figure out why /export got 3x slower after last week's deploy, and benchmark before and after once you find it.",
+    "required": [
+      "diagnosing-bugs",
+      "benchmark"
+    ]
+  },
+  {
+    "query": "API latency 突然飆高，幫我找 root cause，然後跑 benchmark 確認修完真的有改善。",
+    "required": [
+      "diagnosing-bugs",
+      "benchmark"
+    ]
+  },
+  {
+    "query": "幫我把會議筆記整理成紀錄，再把待辦事項做成 Excel 追蹤表，要有負責人跟截止日欄位。",
+    "required": [
+      "meeting-minutes",
+      "spreadsheets"
+    ]
+  },
+  {
+    "query": "Turn these meeting notes into minutes, then make a Word doc version formatted for the steering committee.",
+    "required": [
+      "meeting-minutes",
+      "documents"
+    ]
+  },
+  {
+    "query": "把這兩份使用者研究的 PDF 合併，再做一份 5 頁的摘要簡報。",
+    "required": [
+      "pdf",
+      "presentations"
+    ]
+  },
+  {
+    "query": "幫我 review 這個 migration 的 PR，有問題的話直接重寫一版可回滾的 migration。",
+    "required": [
+      "code-review",
+      "database-migrations"
+    ]
+  },
+  {
+    "query": "Write unit tests for the new rate limiter, then benchmark it at 1k, 10k and 100k req/s to see the overhead.",
+    "required": [
+      "unit-tests",
+      "benchmark"
+    ]
+  },
+  {
+    "query": "幫我測一下網站的主要流程（只回報、不修），順便對首頁用到的 API 跑一下壓測。",
+    "required": [
+      "qa-only",
+      "benchmark"
+    ]
+  },
+  {
+    "query": "Design the pagination contract for /v2/events and write unit tests for the cursor encoding helper we already have.",
+    "required": [
+      "api-design",
+      "unit-tests"
+    ]
+  },
+  {
+    "query": "把這份 Excel 的 raw data sheet 匯出成 CSV 後幫我清理，再更新回 workbook 的 pivot。",
+    "required": [
+      "csv-cleanup",
+      "spreadsheets"
+    ]
+  },
+  {
+    "query": "For the v3 launch: write the changelog, make the announcement slide deck, and generate a banner image for the blog post.",
+    "required": [
+      "release-notes",
+      "presentations",
+      "imagegen"
+    ]
+  },
+  {
+    "query": "客戶訪談錄音先轉逐字稿，整理成會議紀錄，最後輸出成 Word 報告交給業務。",
+    "required": [
+      "audio-transcription",
+      "meeting-minutes",
+      "documents"
+    ]
+  },
+  {
+    "query": "新的 notification API 幫我先定 contract，寫 DB migration，再用 mermaid 畫一張 sequence diagram。",
+    "required": [
+      "api-design",
+      "database-migrations",
+      "mermaid-diagrams"
+    ]
+  },
+  {
+    "query": "The CSV of benchmark runs is a mess — normalize it, build a workbook with p95 charts, then drop the key charts into a presentation.",
+    "required": [
+      "csv-cleanup",
+      "spreadsheets",
+      "presentations"
+    ]
+  },
+  {
+    "query": "這個 bug 先查出根本原因，修好之後補單元測試，再幫我寫進這版的 release notes。",
+    "required": [
+      "diagnosing-bugs",
+      "unit-tests",
+      "release-notes"
+    ]
+  },
+  {
+    "query": "QA 一下 login flow，有 bug 就修，修完幫我替 validation function 補 unit tests。",
+    "required": [
+      "qa",
+      "unit-tests"
+    ]
+  },
+  {
+    "query": "Translate the tutorial's .vtt captions into French and export the accompanying handout as a PDF.",
+    "required": [
+      "subtitle-translation",
+      "pdf"
+    ]
+  },
+  {
+    "query": "幫我看這個 PR 的程式碼，另外在瀏覽器實際操作那個新頁面回報問題，兩邊都只要回報不要修。",
+    "required": [
+      "code-review",
+      "qa-only"
+    ]
+  },
+  {
+    "query": "新搜尋服務的設計文件幫我寫成 Word，另外做一份 kickoff 用的簡報版本。",
+    "required": [
+      "documents",
+      "presentations"
+    ]
+  },
+  {
+    "query": "Not asking for a full code review — just tell me what `git rebase --onto` does in plain terms.",
+    "required": []
+  },
+  {
+    "query": "不用寫測試，也不用 review，幫我把 config.ts 裡的 API_URL 改成讀環境變數就好。",
+    "required": []
+  },
+  {
+    "query": "這次先不要做 benchmark，我只是想知道 Python 的 GIL 對 threading 有什麼影響，概念上解釋一下就好。",
+    "required": []
+  },
+  {
+    "query": "I don't need release notes for this one, just bump the version in package.json to 1.2.1.",
+    "required": []
+  },
+  {
+    "query": "會議紀錄我自己會寫，你幫我把 meeting_bot.py 裡的排程時間從 9 點改成 10 點就好。",
+    "required": []
+  },
+  {
+    "query": "Skip the accessibility stuff for now — just change the primary button color in theme.css to #0F766E.",
+    "required": []
+  },
+  {
+    "query": "migration 已經寫好了不用你動，幫我解釋一下 Postgres 的 VACUUM 跟 ANALYZE 差在哪。",
+    "required": []
+  },
+  {
+    "query": "不要產生任何圖片，我只是要把 logo.svg 的 viewBox 調一下讓它置中。",
+    "required": []
+  },
+  {
+    "query": "不用畫圖，只要在狀態轉換表上面加一行註解，說明為什麼 CANCELLED 是終止狀態。",
+    "required": []
+  },
+  {
+    "query": "PDF 那邊先不管，幫我把 requirements.txt 裡的 requests 升到最新版。",
+    "required": []
+  },
+  {
+    "query": "Don't fix anything in the code — I only want a list of what's broken on the signup page, with steps to reproduce each one.",
+    "required": [
+      "qa-only"
+    ]
+  },
+  {
+    "query": "不用幫我 debug，我已經知道問題在哪了，幫我替 parse_header 補上單元測試就好。",
+    "required": [
+      "unit-tests"
+    ]
+  },
+  {
+    "query": "I don't want a review of the PR, I want tests — write unit tests for the functions it changes.",
+    "required": [
+      "unit-tests"
+    ]
+  },
+  {
+    "query": "不是要你 transcribe，逐字稿已經有了 (transcript.txt)，幫我整理成 minutes。",
+    "required": [
+      "meeting-minutes"
+    ]
+  },
+  {
+    "query": "Don't redesign the API, the contract is frozen. Just write the migration that adds the archived_at column.",
+    "required": [
+      "database-migrations"
+    ]
+  },
+  {
+    "query": "不需要 Word 檔，幫我直接把 report.md 輸出成 PDF，版面要固定。",
+    "required": [
+      "pdf"
+    ]
+  },
+  {
+    "query": "We're not translating anything — just transcribe the Spanish interview as-is, in Spanish, with speaker labels.",
+    "required": [
+      "audio-transcription"
+    ]
+  },
+  {
+    "query": "這次不要做簡報，幫我寫成一份有章節編號的 Word 報告。",
+    "required": [
+      "documents"
+    ]
+  },
+  {
+    "query": "不要 render 成 PNG，我要的是可以在 repo 裡改的 mermaid flowchart，畫 CI pipeline 的流程。",
+    "required": [
+      "mermaid-diagrams"
+    ]
+  },
+  {
+    "query": "I don't need a QA pass in the browser; just review the diff of the form validation change.",
+    "required": [
+      "code-review"
+    ]
+  },
+  {
+    "query": "不要只回報，看到 bug 就直接修掉，然後重測：會員註冊頁。",
+    "required": [
+      "qa"
+    ]
+  },
+  {
+    "query": "Not a load test — I just want to know why this one request returns 500 when the body contains an emoji.",
+    "required": [
+      "diagnosing-bugs"
+    ]
+  },
+  {
+    "query": "這不是要做 Excel，只要把 export.csv 去重、日期格式統一，輸出乾淨的 CSV 就好。",
+    "required": [
+      "csv-cleanup"
+    ]
+  },
+  {
+    "query": "Rename the `usr` variable to `user` across src/auth/*.ts.",
+    "required": []
+  },
+  {
+    "query": "幫我解釋一下這段 regex `^(?=.*\\d)(?=.*[a-z]).{8,}$` 在做什麼。",
+    "required": []
+  },
+  {
+    "query": "How do I undo my last commit but keep the changes staged?",
+    "required": []
+  },
+  {
+    "query": "把 tsconfig 的 target 改成 ES2022，然後看看 build 會不會過。",
+    "required": []
+  },
+  {
+    "query": "幫我把 utils.py 裡那個 200 行的 function 拆成幾個小 function，behavior 不要變。",
+    "required": []
+  },
+  {
+    "query": "Add a `--verbose` flag to the CLI that prints the resolved config path.",
+    "required": []
+  },
+  {
+    "query": "Dockerfile 的 image 太大了，幫我改成 multi-stage build。",
+    "required": []
+  },
+  {
+    "query": "What's the difference between useMemo and useCallback? Quick answer.",
+    "required": []
+  },
+  {
+    "query": "幫我設定 ESLint 跟 Prettier，讓 pre-commit hook 自動 format。",
+    "required": []
+  },
+  {
+    "query": "幫我把 .env.example 補上缺少的變數名稱。",
+    "required": []
+  },
+  {
+    "query": "Implement the debounce helper in src/lib/timing.ts — 300ms default, cancellable.",
+    "required": []
+  },
+  {
+    "query": "GitHub Actions 的 workflow 想加一個 Python 3.12 的 matrix，幫我改 ci.yml。",
+    "required": []
+  },
+  {
+    "query": "幫我寫一個 Python script 把 logs 資料夾裡超過 30 天的檔案壓縮起來。",
+    "required": []
+  },
+  {
+    "query": "Convert the callback-based fs code in scripts/sync.js to async/await.",
+    "required": []
+  },
+  {
+    "query": "幫我在 server.ts 加一個 /health route，回 200 跟 package.json 的版本號，很簡單直接寫就好。",
+    "required": []
+  },
+  {
+    "query": "npm install 一直噴 peer dependency conflict，說跟 react 19 不合，我有哪些選擇？",
+    "required": []
+  },
+  {
+    "query": "幫我把 README 開頭的 badge 換成新的 CI 網址。",
+    "required": []
+  },
+  {
+    "query": "我想把 project 從 npm 換成 pnpm，需要改哪些東西？幫我直接改。",
+    "required": []
+  },
+  {
+    "query": "Hook up a dark mode toggle in App.tsx that falls back to prefers-color-scheme.",
+    "required": []
+  },
+  {
+    "query": "幫我在 Makefile 加一個 target 可以一次跑 lint 跟 format。",
+    "required": []
+  }
+]

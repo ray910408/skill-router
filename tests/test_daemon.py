@@ -1,0 +1,220 @@
+import json
+import threading
+import time
+from argparse import Namespace
+
+import pytest
+
+from skill_router import daemon
+from skill_router.hooks import run_hook
+from skill_router.service import Router
+
+from .test_service import custom, set_values, skill
+
+
+@pytest.fixture
+def catalog(tmp_path):
+    root = tmp_path / "skills"
+    skill(root, "benchmark", "Measure performance")
+    skill(root, "pdf", "Create PDF files")
+    router = Router(tmp_path / "db.sqlite3", tmp_path)
+    set_values(router, sources=[custom(root)], model="off")
+    router.scan(only_custom=True)
+    return router
+
+
+@pytest.fixture
+def running():
+    thread = threading.Thread(target=daemon.main, args=([],), daemon=True)
+    thread.start()
+    deadline = time.monotonic() + 10
+    while not (daemon.home() / "daemon.json").exists():
+        assert time.monotonic() < deadline and thread.is_alive()
+        time.sleep(0.02)
+    yield thread
+    try:
+        daemon.call({"op": "stop"}, 2)
+    except daemon.Unavailable:
+        pass
+    thread.join(5)
+    assert not thread.is_alive()
+
+
+def request(router, **extra):
+    return {
+        "db": str(router.database),
+        "project": str(router.project),
+        "agent": router.agent,
+        "tools": [],
+        **extra,
+    }
+
+
+def test_daemon_answers_recall_hook_and_status(catalog, running):
+    direct = catalog.recall("Measure performance", role="replace")
+    served = daemon.call(
+        request(catalog, op="recall", query="Measure performance", role="replace"), 5
+    )
+    assert [i["id"] for i in served["items"]] == [i["id"] for i in direct["items"]]
+    hook = daemon.call(request(catalog, op="hook", query="Measure performance", role="replace"), 5)
+    assert "benchmark" in hook["hook"]["hookSpecificOutput"]["additionalContext"]
+    daemon.call(request(catalog, op="heartbeat", session="mcp-1"), 5)
+    status = daemon.call({"op": "status"}, 5)
+    # Requests without a host session id share one anonymous Session.
+    assert status["sessions"] == 2 and status["in_flight"] == 0
+    with pytest.raises(RuntimeError):
+        daemon.call(request(catalog, op="recall", query=""), 5)
+    daemon.call(request(catalog, op="recall", query="PRIVATE_TASK_4471 measure"), 5)
+    assert b"PRIVATE_TASK_4471" not in catalog.database.read_bytes()
+
+
+def test_wrong_token_and_outdated_daemon_are_unavailable(catalog, running, monkeypatch):
+    state = json.loads((daemon.home() / "daemon.json").read_text(encoding="utf-8"))
+    with pytest.raises(daemon.Unavailable):
+        daemon._exchange({**state, "token": "0" * 64}, {"op": "status"}, 5)
+    monkeypatch.setattr(daemon, "version", lambda: "other")
+    with pytest.raises(daemon.Unavailable, match="outdated"):
+        daemon.call({"op": "status"}, 5)
+    running.join(5)
+    assert not running.is_alive()
+
+
+def test_missing_state_is_unavailable():
+    with pytest.raises(daemon.Unavailable):
+        daemon.call({"op": "status"}, 1)
+
+
+def test_idle_window_per_session_agent_and_in_flight(catalog):
+    now = [0.0]
+    server = daemon.Daemon(clock=lambda: now[0], idle_default=1)
+    assert not server.idle()
+    now[0] = 61
+    assert server.idle()
+    set_values(catalog, idle_minutes={"codex": 2, "claude": 1})
+    server.touch(catalog, "a")
+    claude = Router(catalog.database, catalog.project, "claude")
+    server.touch(claude, "b")
+    now[0] = 61 + 90
+    assert not server.idle()  # the codex Session is within its 2-minute window
+    now[0] = 61 + 121
+    assert server.idle()
+    with server.busy():
+        assert not server.idle()
+    with pytest.raises(ValueError):
+        set_values(catalog, idle_minutes={"codex": 0})
+
+
+def test_hook_uses_daemon_or_starts_it_and_recalls_lexically(
+    catalog, private_daemon_state, monkeypatch
+):
+    monkeypatch.delenv("SKILL_ROUTER_DAEMON")
+    args = Namespace(
+        agent="codex",
+        db=catalog.database,
+        project=catalog.project,
+        deadline=5.0,
+        tool=[],
+        mode=None,
+        privacy=None,
+        role="replace",
+        allow_external=False,
+    )
+    event = {
+        "hook_event_name": "UserPromptSubmit",
+        "cwd": str(catalog.project),
+        "prompt": "Measure performance",
+        "session_id": "S1",
+    }
+    answer = run_hook(args, json.dumps(event).encode())
+    assert "benchmark" in answer["hookSpecificOutput"]["additionalContext"]
+    assert private_daemon_state and private_daemon_state[0]["session"] == "S1"
+    assert "prompt" not in private_daemon_state[0]
+    seen = []
+    monkeypatch.setattr(
+        daemon, "call", lambda req, timeout: seen.append(req) or {"hook": {"from": "daemon"}}
+    )
+    assert run_hook(args, json.dumps(event).encode()) == {"from": "daemon"}
+    assert seen[0]["op"] == "hook" and seen[0]["session"] == "S1"
+
+
+def test_replace_adapter_and_status_read_host_settings(tmp_path, monkeypatch):
+    from skill_router.hooks import adapter, status
+
+    home = tmp_path / "home"
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(home / ".claude"))
+    monkeypatch.setenv("CODEX_HOME", str(home / ".codex"))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.setenv("HOME", str(home))
+    skill(home / ".claude" / "skills", "notes", "Take notes")
+    router = Router(tmp_path / "db.sqlite3", tmp_path, "claude")
+    router.scan()
+    snippet = adapter(router, role="replace")["hide_native"]
+    assert snippet["json"] == {"skillOverrides": {"notes": "user-invocable-only"}}
+    before = status(router, "replace")
+    assert before["native_visible"] == ["notes"] and not before["ok"]
+    local = tmp_path / ".claude" / "settings.local.json"
+    local.parent.mkdir()
+    local.write_text(json.dumps(snippet["json"]), encoding="utf-8")
+    assert status(router, "replace")["ok"] and status(router)["ok"]
+    assert local.read_text(encoding="utf-8") == json.dumps(snippet["json"])
+
+    codex = Router(tmp_path / "db.sqlite3", tmp_path, "codex")
+    toml = adapter(codex, role="replace")["hide_native"]["toml"]
+    assert not status(codex, "replace")["ok"]
+    (home / ".codex").mkdir(parents=True, exist_ok=True)
+    (home / ".codex" / "config.toml").write_text(toml, encoding="utf-8")
+    result = status(codex, "replace")
+    assert result["ok"] and result["include_instructions"] is False and result["daemon"] is None
+
+
+def test_mcp_recall_and_activity_use_the_daemon(catalog, private_daemon_state, monkeypatch):
+    monkeypatch.delenv("SKILL_ROUTER_DAEMON")
+    set_values(catalog, model="minilm")
+    lexical = daemon.recall(catalog, "Measure performance", role="replace", session="mcp-1")
+    assert private_daemon_state[0]["session"] == "mcp-1"
+    assert lexical["model"] == "off" and lexical["items"][0]["name"] == "benchmark"
+    thread = threading.Thread(target=daemon.main, args=([],), daemon=True)
+    thread.start()
+    while not (daemon.home() / "daemon.json").exists():
+        time.sleep(0.02)
+    try:
+        set_values(catalog, model="off")
+        served = daemon.recall(catalog, "Measure performance", role="replace", session="mcp-1")
+        assert served["items"][0]["name"] == "benchmark"
+        daemon.activity(catalog, "mcp-2")
+        deadline = time.monotonic() + 5
+        while daemon.call({"op": "status"}, 2)["sessions"] < 2:
+            assert time.monotonic() < deadline
+            time.sleep(0.02)
+    finally:
+        daemon.call({"op": "stop"}, 2)
+        thread.join(5)
+
+
+def test_client_sends_nothing_but_a_nonce_to_an_impostor():
+    import socket
+
+    received = []
+    server = socket.create_server(("127.0.0.1", 0))
+
+    def impostor():
+        conn, _ = server.accept()
+        with conn:
+            received.append(conn.recv(65536))
+            conn.sendall(b'{"proof": "forged"}\n')
+            conn.settimeout(1)
+            try:
+                received.append(conn.recv(65536))
+            except OSError:
+                pass
+
+    thread = threading.Thread(target=impostor, daemon=True)
+    thread.start()
+    state = {"port": server.getsockname()[1], "token": "SECRET_TOKEN", "version": daemon.version()}
+    (daemon.home() / "daemon.json").write_text(json.dumps(state), encoding="utf-8")
+    with pytest.raises(daemon.Unavailable, match="unverified"):
+        daemon.call({"op": "recall", "query": "PRIVATE_TASK"}, 2)
+    thread.join(3)
+    server.close()
+    sent = b"".join(received)
+    assert b"nonce" in sent and b"SECRET_TOKEN" not in sent and b"PRIVATE_TASK" not in sent

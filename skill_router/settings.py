@@ -10,25 +10,26 @@ DEFAULTS = {
     "strategy": "native",
     "order": [],
     "mode": "local",
-    "privacy": "minimal",
+    "privacy": "redacted",
     "model": "minilm",
-    "classification": "rules",
+    "classification": "semantic",
     "model_dir": "",
     "timeout": 5.0,
     "ollama_model": "",
     "ollama_port": 11434,
     "policies": {},
     "pin": "",
-    "thresholds": {},
+    "calibration": {},
+    "idle_minutes": {},
     "aliases": {},
     "sources": [],
 }
 ENUMS = {
     "strategy": {"native", "quality", "order"},
     "mode": {"local", "hybrid", "jev"},
-    "privacy": {"minimal", "redacted", "full"},
+    "privacy": {"redacted", "full"},
     "model": {"minilm", "e5", "onnx", "ollama", "off"},
-    "classification": {"rules", "semantic"},
+    "classification": {"semantic", "manual"},
 }
 POLICIES = ("smart", "manual", "auto")
 AGENT_NAMES = ("codex", "claude", "cursor")
@@ -86,9 +87,19 @@ def validate(key: str, value, name=""):
             and all(_source_ok(v) for v in value)
             and len({s["key"] for s in value}) == len(value)
         )
-    elif key == "thresholds":
+    elif key == "calibration":
         valid = isinstance(value, dict) and all(
-            text(k) and type(v) in (int, float) and -1 <= v <= 1 for k, v in value.items()
+            k in ENUMS["model"] | {"lexical", "shortlist"}
+            and isinstance(v, dict)
+            and all(
+                text(name) and type(x) in (int, float) and math.isfinite(x) and abs(x) <= 1000
+                for name, x in v.items()
+            )
+            for k, v in value.items()
+        )
+    elif key == "idle_minutes":
+        valid = isinstance(value, dict) and all(
+            k in AGENT_NAMES and type(v) is int and 1 <= v <= 1440 for k, v in value.items()
         )
     elif key == "timeout":
         valid = type(value) in (float, int) and math.isfinite(value) and 0.05 <= value <= 60
@@ -123,6 +134,10 @@ def _resolve(rows, project: str, name: str) -> dict:
             overrides = rows.get((path, skill), {})
             values.update(overrides)
             origins.update(dict.fromkeys(overrides, label + (":skill" if skill else "")))
+    for key, allowed in ENUMS.items():
+        # A value saved by an older version, such as the removed minimal privacy.
+        if not isinstance(values[key], str) or values[key] not in allowed:
+            values[key], origins[key] = DEFAULTS[key], "default"
     return {"values": values, "origins": origins}
 
 

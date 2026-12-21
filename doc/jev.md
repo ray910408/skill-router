@@ -1,19 +1,33 @@
-# Jev routing and privacy
+# External rerank with Jev
 
-Use `local` to keep the router's decisions on this machine. It requires neither the TypeSafe SDK nor a key. Use `hybrid` to let Jev review uncertain local choices, or `jev` to ask Jev to select from the eligible candidates.
+Use `local` to keep every Recall on this machine. It requires neither the TypeSafe SDK nor a key. Use `hybrid` or `jev` to let an external model, [Jev](https://docs.typesafe.ai/models), score the leading Versions of a Recall.
+
+External rerank only changes the ranking. It scores Versions that are already eligible. It never selects a Version, adds one or drops one, and it does not order Steps or read the user's constraints. The Host model still decides. See [ADR 0001](adr/0001-router-recalls-host-model-plans.md).
+
+## When it runs
+
+| `mode` | When the router calls Jev |
+| --- | --- |
+| `local` | Never. |
+| `hybrid` | Only for the Replace Role, and only when the best local confidence is below 0.7. |
+| `jev` | For every Recall that has results. |
+
+A request with `--explicit` stays local. So does a Recall with no results. The router scores up to the 24 leading Versions. The external scores replace their confidence, and the Shortlist is computed from them.
+
+If the call fails or the Versions changed in the meantime, the Recall keeps its local ranking and `fallback` gives the reason. The router never retries or widens the privacy scope.
 
 ## Authorize a request
 
-The CLI requires an explicit `--mode hybrid` or `--mode jev`, an explicit `--privacy minimal`, `--privacy redacted` or `--privacy full`, and `--allow-external` together to authorize transmission. Choosing a mode or privacy level alone never authorizes an upload. Only add `--allow-external` when the user has approved sending this task and the permitted candidate data to TypeSafe. A live request can incur charges.
+The CLI requires an explicit `--mode hybrid` or `--mode jev`, an explicit `--privacy redacted` or `--privacy full`, and `--allow-external` together to authorize transmission. Choosing a mode or privacy level alone never authorizes an upload. Only add `--allow-external` when the user has approved sending this task and the permitted candidate data to TypeSafe. A live request can incur charges.
 
 These examples show separate, explicitly authorized invocations. Choose the one appropriate for the task. For an offline test, use the [replay example](#offline-replay) instead.
 
 ```console
-skill-router route "Run a load test" --mode hybrid --privacy minimal --allow-external
-skill-router route "Export a PDF" --mode jev --privacy redacted --allow-external
+skill-router recall "Run a load test" --role replace --mode hybrid --privacy redacted --allow-external
+skill-router recall "Export a PDF" --mode jev --privacy full --allow-external
 ```
 
-The lower-level `skill_router.jev.decide` function accepts a single task, an ordered list of eligible candidates and a privacy level. Its caller must obtain authorization before calling a live provider. The caller also checks permissions, compatibility, explicit requests, exclusions and version policies locally.
+Without `--allow-external`, a `hybrid` or `jev` mode runs locally and reports `external_not_authorized` in `fallback`.
 
 ## Install and test the provider
 
@@ -28,61 +42,57 @@ The tests use synthetic data and local replay. With the SDK installed, `httpx2.M
 
 ## What leaves the machine
 
-Hybrid routing keeps unambiguous matches local. For uncertain queries it considers up to 24 compatible versions plus any extra steps already selected. Jev mode considers the whole eligible inventory after resolving duplicate names. Direct overrides and recognized explanation requests stay local. In full mode the router may include short excerpts for top candidates with descriptions shorter than 128 characters. The provider applies its filters before truncating the excerpt. A stale candidate stops the external call.
-
-For each decision, the adapter represents candidates with positional IDs such as `s0` and `s1`. It omits original IDs, filesystem paths, source records, previous conversation turns and fields outside the selected privacy level. The decision function opens no skill or project files itself.
+The router sends the request and the leading candidates, and nothing else. The adapter represents candidates with positional IDs such as `s0` and `s1`. It omits original IDs, filesystem paths, source records, previous conversation turns and fields outside the selected privacy level. It opens no project files. A stale candidate stops the external call.
 
 | Privacy level | Task data | Candidate data |
 | --- | --- | --- |
-| `minimal` | Topics, order, exclusions and intent from a fixed local vocabulary | Only tags in the vocabulary. Candidates without an allowed tag are excluded from external selection. |
-| `redacted` | The current request after sensitive fields are filtered | Filtered name and description, limited to 128 and 700 characters respectively. |
-| `full` | The same filtering as `redacted` | The filtered name and description plus a necessary excerpt supplied explicitly by the caller, limited to 512 characters after filtering. |
+| `redacted` | The current request after sensitive fields are filtered. | Filtered name and description, limited to 128 and 700 characters respectively. |
+| `full` | The same filtering as `redacted`. | The same name and description, plus a filtered excerpt of the skill file of up to 512 characters. Only the five leading candidates whose description is shorter than 128 characters get an excerpt. |
 
-For example, “Run website QA, report only, then run a benchmark. No PDF.” becomes an ordered list of QA and performance topics, an exclusion for PDF and a read-only intent under `minimal`.
+The `minimal` level was removed. It depended on a fixed local vocabulary, which the router no longer has. A saved `minimal` setting falls back to the default, `redacted`.
 
-The adapter checks all batches locally before sending the first request. It returns `privacy_blocked` when it cannot produce a usable summary, every candidate lacks permitted tags, or a private key block makes the safe boundary unclear.
+The adapter checks all batches locally before sending the first request. It returns `privacy_blocked` when it cannot produce a usable summary or a private key block makes the safe boundary unclear.
 
 The filter recognizes common API keys, passwords, connection strings, private paths, URLs, email addresses, IP addresses and long numbers. A credential marker causes the rest of that field to be discarded, potentially removing part of the task. Rules can miss names, project identifiers, unusual secret formats and nuanced constraints. Keep tasks that must stay private in `local` mode.
 
-## One decision can span several requests
+## One rerank can span several requests
 
-The adapter pins [`jev-1.16.0`](https://docs.typesafe.ai/models). It places the task in a shared `state` and uses independent [Noul questions](https://docs.typesafe.ai/primitives/noul) to decide whether the task needs skills, whether to stage the work and which candidates fit. Each skill appears in its own question.
+The adapter pins [`jev-1.16.0`](https://docs.typesafe.ai/models). It places the task in a shared `state` and uses independent [Noul questions](https://docs.typesafe.ai/primitives/noul), one per candidate, each asking whether that skill directly performs a requested action. Each answer is a score from 0 to 1.
 
-1. Continue when `needs >= 0.60`. A lower score stops subsequent batches.
-2. Select candidates with `sN >= 0.70` in the caller's input order. A decision can select several skills or none.
-3. Recommend staged loading when at least two skills qualify and `staged >= 0.60`. The caller establishes the execution order in advance.
+A task can contain up to 8,192 UTF-8 bytes. A batch includes up to 96 skills and uses a conservative local estimate of about 48,000 serialized bytes. Actual limits depend on the [model context window](https://docs.typesafe.ai/models#context-length) and [service request rules](https://docs.typesafe.ai/api/errors). Each later batch repeats the same filtered task. Each candidate is evaluated once.
 
-These thresholds are initial values that need calibration. A task can contain up to 8,192 UTF-8 bytes. A batch includes up to 96 skills and uses a conservative local estimate of about 48,000 serialized bytes. Actual limits depend on the [model context window](https://docs.typesafe.ai/models#context-length) and [service request rules](https://docs.typesafe.ai/api/errors). Each later batch repeats the same filtered task. Each candidate is evaluated once.
-
-Requests use `https://api.typesafe.ai/v1/systemone`. SDK retries, environment proxies and HTTP redirects are disabled. All batches share one time budget. Each HTTP operation gets the remaining time, and late responses are discarded. The network layer can return after the deadline. A timed-out request can still be billed. If any batch fails, the adapter discards all partial selections and stops without resending the request or widening its privacy scope.
+Requests use `https://api.typesafe.ai/v1/systemone`. SDK retries, environment proxies and HTTP redirects are disabled. All batches share one time budget, the `timeout` setting. Each HTTP operation gets the remaining time, and late responses are discarded. The network layer can return after the deadline. A timed-out request can still be billed. If any batch fails, the adapter discards all partial scores and stops without resending the request or widening its privacy scope.
 
 ## Results and errors
 
 | Field | Meaning |
 | --- | --- |
-| `selected`, `staged` | Local skill IDs and the staging recommendation. An empty selection with no error means no skill qualified. |
 | `requests` | Calls started, including failures and timeouts. In replay, this counts simulated calls. |
-| `model`, `input_tokens`, `output_tokens` | The requested model and usage reported by the SDK. Token counts stay null when unavailable. |
+| `provider` | The requested `model`, `input_tokens` and `output_tokens` reported by the SDK, and `error`. Token counts stay null when unavailable. |
 | `cost` | Null because the SDK response provides no final amount charged. |
-| `error` | A short error code. Raw requests, provider responses and exception text are omitted. |
+| `external` | On each reranked entry, its external score. |
+| `fallback` | Why the local ranking was kept, if it was. |
 
-`invalid_input` and `privacy_blocked` identify failures before transmission. Check provider configuration for `missing_key`, `invalid_key` or `missing_sdk`. Other failures include `timeout`, `rate_limited`, `invalid_response` and `unavailable`. If the router falls back to local results, retain the error code and report that run separately from successful live inference.
+`invalid_input` and `privacy_blocked` identify failures before transmission. Check provider configuration for `missing_key`, `invalid_key` or `missing_sdk`. Other failures include `timeout`, `rate_limited`, `invalid_response` and `unavailable`. `candidate_changed` means a Version changed between the Recall and the call. If the router falls back to local results, retain the error code and report that run separately from successful live inference.
 
 ## Offline replay
 
-Pass a local function as `client` to exercise selection logic without loading the SDK, looking up a key or sending a network request.
+Pass a local function as `client` to exercise scoring logic without loading the SDK, looking up a key or sending a network request.
 
 ```python
-from skill_router.jev import decide
+from skill_router.jev import rerank
 
 
 def replay(*, state, questions, model, timeout):
-    expected = {"needs": 0.95, "staged": 0.1, "s0": 0.9}
+    expected = {"s0": 0.9, "s1": 0.2}
     return {key: expected[key] for key in questions}
 
 
-row = {"id": "doc-1", "name": "pdf", "description": "Export PDF", "tags": ["pdf"]}
-decision = decide("Export a PDF", [row], "minimal", client=replay)
-assert decision["selected"] == ["doc-1"]
-assert decision["requests"] == 1 and decision["error"] is None
+rows = [
+    {"id": "doc-1", "name": "pdf", "description": "Export PDF"},
+    {"id": "qa-1", "name": "qa", "description": "Test websites"},
+]
+answer = rerank("Export a PDF", rows, "redacted", client=replay)
+assert answer["scores"] == {"doc-1": 0.9, "qa-1": 0.2}
+assert answer["requests"] == 1 and answer["error"] is None
 ```

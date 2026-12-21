@@ -2,6 +2,7 @@
 
 import re
 import threading
+import uuid
 
 import anyio
 from jsonschema import Draft202012Validator
@@ -9,6 +10,8 @@ from mcp import types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
+from . import daemon
+from .hooks import _PATH, display
 from .settings import ENUMS
 from .store import Conflict, encode
 
@@ -37,6 +40,7 @@ _REVISION = _object(
     dict.fromkeys(("catalog", "review", "settings"), _NUMBER), "catalog", "review", "settings"
 )
 _TAGS = {"type": "array", "items": _TEXT, "maxItems": 16}
+_EFFECTS = ("read-only", "modifying")
 _CHANGE = {
     "oneOf": [
         _object({"action": {"enum": ["accept", "skip"]}, "id": _ID}, "action", "id"),
@@ -46,6 +50,8 @@ _CHANGE = {
                 "id": _ID,
                 "category": _TEXT,
                 "clear_category": {"const": True},
+                "effect": {"enum": list(_EFFECTS)},
+                "clear_effect": {"const": True},
                 "add": _TAGS,
                 "remove": _TAGS,
             },
@@ -65,8 +71,9 @@ _CHANGE = {
         ),
     ],
 }
+_STEP = _object({"id": _ID, "fingerprint": _ID}, "id", "fingerprint")
+_STEPS = {"type": "array", "items": _STEP, "minItems": 1, "maxItems": 12}
 _CHUNK = 16_000
-_PATH = re.compile(r"\\|(?<!\w)/|/(?:home|Users|private|etc|tmp|var|mnt)/", re.I)
 
 
 def _tools(admin):
@@ -77,10 +84,29 @@ def _tools(admin):
             _object(_FILTERS),
         ),
         (
-            "route_task",
-            "Select ordered skills once. Reuse a Hook plan_id alone, or send query with previous to amend.",
+            "recall_skills",
+            "Rank skills that may help with a task, with each Effect and a confidence. "
+            "You decide which to use and in what order.",
             _object(
-                {"query": {"type": "string", "maxLength": 8192}, "plan_id": _ID, "previous": _ID}
+                {
+                    "query": {"type": "string", "minLength": 1, "maxLength": 8192},
+                    "limit": {"type": "integer", "minimum": 1, "maximum": 8},
+                },
+                "query",
+            ),
+        ),
+        (
+            "register_plan",
+            "Register the ordered skills you chose, or revise a plan: previous with remove "
+            "(step ids), add (steps) or cancel. previous alone returns the plan.",
+            _object(
+                {
+                    "steps": _STEPS,
+                    "previous": _ID,
+                    "remove": {"type": "array", "items": _ID, "minItems": 1, "maxItems": 12},
+                    "add": _STEPS,
+                    "cancel": {"const": True},
+                }
             ),
         ),
         (
@@ -145,26 +171,20 @@ def _tools(admin):
     ]
 
 
-def _display(value, limit=96):
-    # Source labels, descriptions and custom tags are untrusted metadata.
-    if not isinstance(value, str) or _PATH.search(value):
-        return "[withheld]"
-    value = " ".join(value.split())
-    return value if len(value) <= limit else value[: limit - 1] + "…"
-
-
 def _labels(item):
+    effect = item.get("effect")
     return {
-        "category": _display(item["category"]),
-        "tags": [_display(tag, 48) for tag in item["tags"][:12]],
+        "category": display(item["category"]),
+        "tags": [display(tag, 48) for tag in item["tags"][:12]],
+        "effect": effect if effect in _EFFECTS else None,
     }
 
 
 def _identity(item):
     return {
         "id": item["id"],
-        "name": _display(item["name"]),
-        "source": _display(item["source"]),
+        "name": display(item["name"]),
+        "source": display(item["source"]),
         "fingerprint": item["fingerprint"],
     }
 
@@ -175,42 +195,70 @@ def _search(router, arguments, *, pending=False, detail=False):
     for entry in result["items"]:
         item = {
             **_identity(entry),
-            "description": _display(entry["description"], 160),
+            "description": display(entry["description"], 160),
             "unavailable": entry["unavailable"],
         }
         if detail:
             proposal = entry["proposal"]
             item.update(
                 **_labels(entry),
-                version=_display(entry["version"]),
+                version=display(entry["version"]),
                 pending=entry["pending"],
                 proposal={**_labels(proposal), "reason": proposal["reason"]},
             )
             if proposal["reason"] == "semantic":
                 item["proposal"].update({k: proposal[k] for k in ("model", "similarity", "margin")})
+            if proposal.get("effect_reason") in ("declared", "tools", "semantic"):
+                item["proposal"]["effect_reason"] = proposal["effect_reason"]
+            if proposal.get("effect_reason") == "semantic":
+                item["proposal"]["effect_margin"] = proposal["effect_margin"]
         items.append(item)
     return {"items": items, "total": result["total"], "revision": result["revision"]}
 
 
-def _route(router, args):
-    query = args.get("query", "")
-    plan = args.get("plan_id")
-    if (plan and ("previous" in args or query)) or (not plan and not query.strip()):
-        raise ValueError
-    route = router.route(query, plan_id=plan, previous=args.get("previous"), simulate=False)
+def _recall(router, args, role, session):
+    result = daemon.recall(
+        router, args["query"], role=role, limit=args.get("limit", 5), session=session
+    )
     output = {
-        "revision": route["revision"],
-        "requests": route["requests"],
-        "reused": route.get("reused", False),
+        "revision": result["revision"],
+        "requests": result["requests"],
+        "shortlist": result["shortlist"],
     }
-    if route.get("removed"):
-        output["removed"] = route["removed"]
-    for field in ("kind", "plan_id", "mode", "actual_mode", "privacy", "model", "fallback"):
-        if route.get(field):
-            output[field] = _display(route[field], 128)
-    output["steps"] = [
-        {**_identity(item), "reason": _display(item["reason"])} for item in route["steps"]
+    for field in ("mode", "actual_mode", "model", "fallback"):
+        if result.get(field):
+            output[field] = display(result[field], 128)
+    output["items"] = [
+        {
+            **_identity(item),
+            "description": display(item["description"], 160),
+            "effect": item["effect"],
+            "confidence": item["confidence"],
+        }
+        for item in result["items"]
     ]
+    return output
+
+
+def _plan(router, args):
+    if "previous" in args and "steps" in args or "previous" not in args and "steps" not in args:
+        raise ValueError
+    result = router.plan(
+        args.get("steps"),
+        previous=args.get("previous"),
+        remove=args.get("remove", ()),
+        add=args.get("add", ()),
+        cancel=args.get("cancel", False),
+    )
+    output = {
+        "plan_id": result["plan_id"],
+        "revision": result["revision"],
+        "steps": [{**_identity(step), "effect": step["effect"]} for step in result["steps"]],
+    }
+    if result.get("removed"):
+        output["removed"] = result["removed"]
+    if result.get("reused"):
+        output["reused"] = True
     return output
 
 
@@ -252,7 +300,10 @@ def _operation(value):
                 }:
                     raise PermissionError
         elif set(diff) != {"id", "name", "source", "fingerprint", "before", "after"} or any(
-            set(diff[side]) != {"category", "tags", "pending"} for side in ("before", "after")
+            # Operations saved before Effects existed have no effect field.
+            set(diff[side]) - {"effect"} != {"category", "tags", "pending"}
+            or diff[side].get("effect") not in (None, *_EFFECTS)
+            for side in ("before", "after")
         ):
             raise PermissionError
         else:
@@ -289,7 +340,18 @@ def _inspect(router, args):
     for run in router.benchmark().get("runs", [])[:20]:
         row = {
             k: run[k]
-            for k in ("cases", "exact", "recall_at_3", "context_tokens", "p50_ms", "p95_ms", "cost")
+            for k in (
+                "cases",
+                "exact",
+                "recall_at_1",
+                "recall_at_3",
+                "shortlist_recall",
+                "empty_on_none",
+                "context_tokens",
+                "p50_ms",
+                "p95_ms",
+                "cost",
+            )
             if type(run.get(k)) in (int, float)
         }
         for key in ("model", "mode", "actual_mode", "fallback"):
@@ -299,15 +361,17 @@ def _inspect(router, args):
     return {"runs": runs, "revision": config["revision"]}
 
 
-def create_server(router, *, admin=False) -> Server:
+def create_server(router, *, admin=False, role="assist") -> Server:
     """Create a single stdio session. Admin operations cannot cross this boundary."""
-    if type(admin) is not bool:
-        raise ValueError("admin must be a boolean")
+    if type(admin) is not bool or role not in ("assist", "replace"):
+        raise ValueError("admin must be a boolean and role assist or replace")
     server = Server("skill-router")
     tools = _tools(admin)
     validators = {tool.name: Draft202012Validator(tool.inputSchema) for tool in tools}
     issued = {}
     lock = threading.Lock()
+    # This connection is one Session for the daemon's Idle window.
+    session = "mcp-" + uuid.uuid4().hex
 
     @server.list_tools()
     async def list_tools():
@@ -318,10 +382,13 @@ def create_server(router, *, admin=False) -> Server:
             raise PermissionError
         if not validators[name].is_valid(args):
             raise ValueError
+        if name == "recall_skills":
+            return _recall(router, args, role, session)
+        daemon.activity(router, session)
         if name == "search_skills":
             return _search(router, args)
-        if name == "route_task":
-            return _route(router, args)
+        if name == "register_plan":
+            return _plan(router, args)
         if name == "read_skill":
             return _read(router, args)
         if not admin:
@@ -374,8 +441,8 @@ def create_server(router, *, admin=False) -> Server:
     return server
 
 
-def serve(router, *, admin=False) -> None:
-    server = create_server(router, admin=admin)
+def serve(router, *, admin=False, role="assist") -> None:
+    server = create_server(router, admin=admin, role=role)
 
     async def run():
         async with stdio_server() as (reader, writer):

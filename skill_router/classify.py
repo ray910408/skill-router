@@ -1,320 +1,154 @@
-"""Small, editable vocabulary for bilingual discovery. Scores are not probabilities."""
+"""Category taxonomy and Effect prototypes for local embedding suggestions. Data, not rules."""
 
-import re
 import unicodedata
 from dataclasses import dataclass
-
-from .action_cues import CONTEXT
 
 
 @dataclass(frozen=True)
 class Topic:
     category: str
     tags: tuple[str, ...]
-    names: tuple[str, ...]
-    phrases: tuple[str, ...]
+    description: str
 
 
+# Each description is the embedding prototype for its category.
 TOPICS = (
     Topic(
         "Development/Testing/QA",
         ("browser", "test"),
-        ("qa", "qa-only", "e2e-testing"),
-        (
-            "website testing",
-            "test a website",
-            "end-to-end",
-            "browser testing",
-            "網站檢查",
-            "網站測試",
-            "檢查網站",
-            "功能測試",
-        ),
+        "Exercise a web application's user flows in a real browser to find and confirm "
+        "functional defects.",
     ),
     Topic(
         "Development/Testing/Performance",
         ("performance", "measurement"),
-        ("benchmark", "load-test"),
-        (
-            "benchmark",
-            "load test",
-            "latency",
-            "performance regression",
-            "壓測",
-            "負載測試",
-            "效能測試",
-            "變慢",
-            "跑得比較慢",
-        ),
+        "Measure software speed, latency, throughput and resource use under a controlled load "
+        "and compare runs.",
     ),
     Topic(
         "Development/Review",
         ("code", "review"),
-        ("code-review", "review"),
-        ("review code", "code review", "pull request review", "程式碼審查", "檢查程式碼"),
+        "Examine proposed source code changes and report correctness problems, risks and "
+        "missing tests.",
     ),
     Topic(
         "Development/Debugging",
         ("code", "debug"),
-        ("diagnosing-bugs", "systematic-debugging"),
-        ("debugging", "diagnose bugs", "root cause", "除錯", "找出原因"),
+        "Investigate failing software from logs and reproductions to locate the root cause of "
+        "a defect.",
     ),
     Topic(
         "Development/Design/API",
         ("api", "design"),
-        ("api-design",),
-        ("design api", "api design", "設計 api", "介面設計"),
+        "Specify programming interfaces: endpoints, request and response schemas, errors and "
+        "versioning.",
     ),
     Topic(
         "Design/Web",
         ("web", "design"),
-        ("frontend-design", "design-html", "ui-ux-pro-max"),
-        ("web design", "landing page", "網頁設計", "設計網頁", "登陸頁"),
+        "Design the visual layout and styling of web pages and site interfaces.",
     ),
-    Topic("Documents/PDF", ("document", "pdf"), ("pdf",), ("pdf", "可攜式文件")),
+    Topic(
+        "Documents/PDF",
+        ("document", "pdf"),
+        "Create, merge, split, fill or extract content from PDF documents.",
+    ),
     Topic(
         "Documents/Spreadsheet",
         ("spreadsheet", "data"),
-        ("spreadsheets", "xlsx"),
-        ("excel", "spreadsheet", "xlsx", "試算表", "試算表格"),
+        "Build and edit spreadsheet workbooks with formulas, tables and charts.",
     ),
     Topic(
         "Documents/Presentation",
         ("slides", "presentation"),
-        ("presentations", "pptx"),
-        ("slides", "slide deck", "presentation", "pptx", "投影片", "簡報"),
+        "Prepare slide decks and presentations for an audience.",
     ),
     Topic(
         "Documents/Text",
         ("document", "writing"),
-        ("documents", "docx"),
-        ("word document", "docx", "word 文件", "文書處理"),
+        "Write and format word-processor documents such as reports, letters and proposals.",
     ),
     Topic(
         "Media/Images",
         ("image", "design"),
-        ("imagegen",),
-        ("generate images", "create an image", "生成圖片", "產圖", "畫圖"),
+        "Generate or edit pictures, illustrations and other still images.",
     ),
     Topic(
         "Media/Video",
         ("video",),
-        ("remotion", "video-editing"),
-        ("video editing", "edit video", "影片剪輯", "剪輯影片"),
+        "Cut, assemble and edit video footage into finished clips.",
     ),
     Topic(
         "Planning",
         ("planning",),
-        ("plan", "writing-plans"),
-        ("implementation plan", "project planning", "實作計畫", "專案規劃"),
+        "Break a project into phases, milestones and ordered implementation steps.",
     ),
     Topic(
         "Media/Subtitles",
         ("video", "translation"),
-        ("subtitle-translation",),
-        ("subtitle", "subtitles", "srt", "vtt", "字幕", "時間碼"),
+        "Create, translate or retime subtitle and caption files for video.",
     ),
     Topic(
         "Data/Cleaning",
         ("data", "csv"),
-        ("csv-cleanup",),
-        ("csv", "comma-separated", "清理資料", "資料清理"),
+        "Clean tabular data files by fixing formats, removing duplicates and normalizing values.",
     ),
     Topic(
         "Media/Transcription",
         ("audio", "transcription"),
-        ("audio-transcription",),
-        ("transcribe", "audio transcription", "speech to text", "錄音", "轉成逐字稿", "聽打"),
+        "Convert recorded speech or audio into a written transcript.",
     ),
     Topic(
         "Development/Release",
         ("release", "writing"),
-        ("release-notes",),
-        ("release notes", "changelog", "發行說明", "更新日誌", "版本說明", "更新公告"),
+        "Summarize the changes in a new software version as release notes or a changelog.",
     ),
     Topic(
         "Data/Migration",
         ("database", "sql"),
-        ("database-migrations",),
-        (
-            "sql migration",
-            "schema migration",
-            "database migration",
-            "資料庫遷移",
-            "遷移腳本",
-            "資料表結構",
-        ),
+        "Change a database schema with versioned migration scripts, backfills and rollbacks.",
     ),
     Topic(
         "Development/Testing/Unit",
         ("code", "test"),
-        ("unit-tests",),
-        ("unit tests", "unit test", "unit testing", "單元測試", "單測"),
+        "Write automated unit tests for individual functions and classes.",
     ),
     Topic(
         "Development/Testing/Accessibility",
         ("web", "accessibility"),
-        ("accessibility-audit",),
-        ("accessibility", "wcag", "screen reader", "無障礙", "螢幕閱讀器", "鍵盤導覽"),
+        "Audit digital interfaces for accessibility barriers against standards such as WCAG.",
     ),
     Topic(
         "Documents/Minutes",
         ("meeting", "writing"),
-        ("meeting-minutes",),
-        (
-            "meeting minutes",
-            "action items",
-            "meeting notes",
-            "會議紀錄",
-            "會議記錄",
-            "會議摘要",
-            "整理決議",
-        ),
+        "Turn meeting notes or transcripts into minutes with decisions and action items.",
     ),
     Topic(
         "Development/Diagrams",
         ("diagrams", "mermaid"),
-        ("mermaid-diagrams",),
-        ("mermaid", "sequence diagram", "循序圖", "時序圖", "流程圖"),
+        "Draw technical diagrams as text, such as flowcharts and sequence diagrams.",
     ),
 )
-READ_ONLY = (
-    "只回報",
-    "只看",
-    "只檢查",
-    "先別修",
-    "不要修",
-    "不修改",
-    "不准改",
-    "不要動",
-    "不改",
-    "不動程式",
-    "只給意見",
-    "只列問題",
-    "read only",
-    "report only",
-    "don't fix",
-    "do not fix",
-    "without fixing",
-    "不修",
-    "別改",
-    "別動",
-    "不要改",
-    "只找",
-    "只列",
-    "唯讀",
-    "維持原狀",
-    "修復建議",
-    "修正建議",
-    "read-only",
-    "no fixes",
-    "no changes",
-    "no edits",
-    "do not change",
-    "without changing",
-    "without modifying",
-    "without edits",
-    "without editing",
-    "untouched",
-    "how to fix",
-    "how to repair",
-    "suggest fixes",
-    "propose fixes",
-    "recommend changes",
-    "without repairs",
-    "no repairs",
-)
+# Embeddings largely ignore negation, so neither prototype describes what the work avoids.
+EFFECTS = {
+    "read-only": "Inspect, analyze, measure or review existing work and report findings and "
+    "recommendations.",
+    "modifying": "Create, write, edit, fix, convert or generate files, code and documents.",
+}
+# Host tool names from Claude-style allowed-tools frontmatter.
+READ_TOOLS = frozenset({"Read", "Grep", "Glob", "LS", "WebFetch", "WebSearch", "NotebookRead"})
+WRITE_TOOLS = frozenset({"Write", "Edit", "MultiEdit", "NotebookEdit"})
 
 
 def normalize(value: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
 
 
-def contains(text: str, phrase: str) -> bool:
-    if not phrase:
-        return False
-    left = r"(?<![a-z0-9])" if phrase[0].isascii() and phrase[0].isalnum() else ""
-    right = r"(?![a-z0-9])" if phrase[-1].isascii() and phrase[-1].isalnum() else ""
-    return bool(re.search(left + re.escape(phrase) + right, text))
-
-
-# Keep exclusions in the searchable description, but out of the evidence for a
-# category. The same category can occur in both positive and negative clauses.
-_CLAUSE = re.compile(r"[,.;:!?。]|\b(?:but|instead)\b|但是|而是|但(?=會|可|能|提供|支援|要)")
-_EXCLUDE = re.compile(
-    r"\b(?:not(?! only\b)|never|without|except|excluding|excludes|doesn't|don't|no|rather than)\b|"
-    r"不(?:用|要|必|會|需|做|含|直接|負責|支援|提供|產生|處理|更動|修改|編輯|執行|使用|建立|撰寫|生成|進行|包括|"
-    r"設計|審查|擬定|繪製|製作|檢查|測試|輸出|匯出|轉換|轉成|翻譯|整理|分析|新增|評估)|"
-    r"無需|排除|避免|禁止|而非"
-)
-_DEFERRED = re.compile(
-    r"(?:另行|另外|交由其他人|由別人)(?:處理|負責|製作|完成)|"
-    r"\b(?:handled separately|out of scope|handled by (?:others|another))\b"
-)
-_PHYSICAL_ACCESS = re.compile(
-    r"無障礙(?:入口(?!網站)|出入口|停車|車位|坡道|通道|電梯|廁所|座位)|"
-    r"\b(?:wheelchair|building|venue) accessibility\b"
-)
-
-
-def _purpose(text: str) -> tuple[str, str]:
-    included, excluded = [], []
-    for clause in _CLAUSE.split(text):
-        if _DEFERRED.search(clause):
-            excluded.append(clause)
-            continue
-        if match := _EXCLUDE.search(clause):
-            excluded.append(clause[match.start() :])
-            clause = clause[: match.start()]
-        for match in _PHYSICAL_ACCESS.finditer(clause):
-            excluded.append(match[0])
-        clause = _PHYSICAL_ACCESS.sub(" ", clause)
-        included.append(clause)
-    return ". ".join(included), ". ".join(excluded)
-
-
-def suggest(name: str, description: str) -> dict:
-    short = normalize(name).split(":")[-1]
-    title = re.sub(r"[-_.]+", " ", short)
-    text, exclusions = _purpose(normalize(description))
-    ranked, secondary = [], []
-    denied = False
-    for topic in TOPICS:
-        exact = short in topic.names
-        matches = [phrase for phrase in topic.phrases if contains(text, phrase)]
-        action = CONTEXT.get(topic.names[0])
-        contextual = bool(action and action.search(text))
-        if (
-            not (matches or contextual)
-            and exclusions
-            and (
-                any(contains(exclusions, p) for p in topic.phrases)
-                or action
-                and action.search(exclusions)
-            )
-        ):
-            denied = True
-            continue
-        if exact or matches:
-            ranked.append((exact, len(matches), topic, "name" if exact else "description"))
-        elif contextual or any(" " in p and contains(title, p) for p in topic.phrases):
-            secondary.append((False, int(contextual), topic, "context"))
-    # Multiword names and action-object pairs are evidence for review only.
-    # They cannot displace a direct rule or trigger smart auto-approval.
-    if not ranked:
-        ranked = secondary
-    if not ranked:
-        # Avoid having a model infer the excluded purpose from the same description.
-        reason = "excluded" if denied else "no_rule"
-        return {"category": "", "tags": [], "aliases": [], "reason": reason, "high": False}
-    ranked.sort(key=lambda item: item[:2], reverse=True)
-    exact, _, top, reason = ranked[0]
-    # Exact, curated name rules only. Statistical suggestions require separate calibration.
-    confident = exact and len(ranked) == 1
-    return {
-        "category": top.category,
-        "tags": list(top.tags) + (["report"] if short == "qa-only" else []),
-        "aliases": list(top.phrases) + (list(READ_ONLY) if short == "qa-only" else []),
-        "reason": "conflict" if len(ranked) > 1 else reason,
-        "high": confident,
-    }
+def tool_effect(tools) -> str | None:
+    """Return an Effect only when the listed host tools settle it, e.g. not for Bash alone."""
+    names = {tool.partition("(")[0].strip() for tool in tools}
+    if names & WRITE_TOOLS:
+        return "modifying"
+    if names and names <= READ_TOOLS:
+        return "read-only"
+    return None

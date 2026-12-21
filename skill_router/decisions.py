@@ -1,12 +1,15 @@
-"""Versioned decisions shared by Hook, CLI and MCP. Never store task text."""
+"""Recall and host-written Plans shared by Hook, CLI and MCP. Never store task text."""
 
 import json
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 
-from .routing import local
+from .recall import LIMIT, ROLES, SHORTLIST, rank, shortlist
 from .settings import effective, effective_many, validate
 from .store import Conflict, canonical, connect, digest, encode, revision, writing
+
+_PLAN_STEPS = 12
 
 
 def context(router, version, config):
@@ -57,31 +60,30 @@ def _quality(db, agent, items):
     }
 
 
-def route(
+def recall(
     router,
-    query="",
+    query,
     *,
+    role="assist",
     mode=None,
     privacy=None,
     model=None,
     explicit=None,
-    simulate=False,
-    plan_id=None,
-    previous=None,
     timeout=None,
+    limit=LIMIT,
+    calibration=None,
 ):
+    """Rank eligible Versions for a task. Nothing is selected, ordered or stored."""
+    from .embeddings import semantic_search
     from .service import lexical
 
-    if plan_id and (previous or query or explicit or mode or model or privacy):
-        raise ValueError("resume by plan ID alone, use previous to revise")
-    if not plan_id and (not isinstance(query, str) or not query.strip() or len(query) > 8192):
+    if not isinstance(query, str) or not query.strip() or len(query) > 8192:
         raise ValueError("supply a task of 1-8192 characters")
+    if role not in ROLES or type(limit) is not int or not 1 <= limit <= LIMIT:
+        raise ValueError("invalid role or limit")
     with connect(router.database) as db:
         db.execute("BEGIN")
-        if plan_id:
-            return {**retained(db, router, plan_id), "reused": True, "requests": 0}
-        baseline = effective(db, router.project)["values"]
-        config = baseline.copy()
+        config = effective(db, router.project)["values"].copy()
         for key, value in [
             ("mode", router.external_mode or mode),
             ("privacy", router.external_privacy or privacy),
@@ -92,67 +94,120 @@ def route(
                 validate(key, value)
                 config[key] = value
         before = revision(db)
-        old = retained(db, router, previous) if previous else None
         items = router._items(db, config, manual=bool(explicit))
-        scores = lexical(db, router.project, query, items)
-        names = {i["name"] for i in items}
-        overrides = effective_many(db, router.project, names)
-        quality = _quality(db, router.agent, items)
-    match = local(
-        query,
+        documents = {
+            i["id"]: f"{i['name']} {i['description']}"[:4096] for i in items if not i["unavailable"]
+        }
+        cache = router.database.with_suffix(".vectors.sqlite")
+        # Vector search runs beside the lexical query and the settings reads.
+        with ThreadPoolExecutor(1) as pool:
+            vectors = pool.submit(semantic_search, query, documents, config, cache)
+            scores = lexical(db, router.project, query, items)
+            overrides = effective_many(db, router.project, {i["name"] for i in items})
+            quality = _quality(db, router.agent, items)
+            ranking, status = vectors.result()
+    calibration = calibration or config.get("calibration") or None
+    result = rank(
         items,
-        config,
-        overrides,
         scores,
+        [] if explicit else ranking,
+        overrides,
         quality,
         router.agent,
-        router.database.with_suffix(".vectors.sqlite"),
+        config["model"],
         explicit=explicit,
+        calibration=calibration,
+        limit=limit,
     )
-    pool = match.pop("_pool")
-    uncertain = match.pop("_uncertain")
-    semantic = match["semantic"]
-    result = {
-        **match,
-        "mode": config["mode"],
-        "actual_mode": "local",
-        "model": config["model"],
-        "privacy": config["privacy"],
-        "requests": 0,
-        "revision": before,
-        "reused": False,
-        "fallback": semantic["fallback"],
-        "simulate": simulate,
-        "plan_id": None,
-    }
-    if config["mode"] != "local" and not explicit and not match["abstained"] and pool:
-        if simulate or not router.allow_external:
-            result["fallback"] = "simulation" if simulate else "external_not_authorized"
-        elif config["mode"] == "jev" or uncertain:
-            from .external import review
+    result.update(
+        role=role,
+        mode=config["mode"],
+        actual_mode="local",
+        model=config["model"],
+        privacy=config["privacy"],
+        requests=0,
+        revision=before,
+        fallback=status["fallback"],
+        semantic=status,
+    )
+    top = result["items"][0]["confidence"] if result["items"] else 0.0
+    # External rerank is optional and authorized per request. It only reorders the Recall.
+    uncertain = role == "replace" and top < SHORTLIST["assist"][0]
+    if (
+        not explicit
+        and result["items"]
+        and (config["mode"] == "jev" or config["mode"] == "hybrid" and uncertain)
+    ):
+        if not router.allow_external:
+            result["fallback"] = "external_not_authorized"
+        else:
+            from .external import rerank
 
-            review(router, query, config, items, result, pool)
+            rerank(router, query, config, items, result)
+    result["shortlist"] = shortlist(result["items"], role, calibration)
+    return result
+
+
+def _resolve(items, wanted):
+    by_id = {i["id"]: i for i in items}
+    steps = []
+    for ref in wanted:
+        item = by_id.get(ref["id"])
+        if not item or item["fingerprint"] != ref["fingerprint"] or item["unavailable"]:
+            raise Conflict("unknown, unavailable or changed skill")
+        steps.append(
+            {k: item[k] for k in ("id", "name", "source", "fingerprint")}
+            | {"effect": item.get("effect")}
+        )
+    return steps
+
+
+def plan(router, steps=None, *, previous=None, remove=(), add=(), cancel=False):
+    """Register the host model's ordered Plan, or revise one by Step id.
+
+    previous alone returns the stored Plan, for example after the host compacts context.
+    """
+    steps, remove, add = list(steps or []), list(remove), list(add)
+    if previous is None and (remove or add or cancel or not steps):
+        raise ValueError("supply steps for a new plan")
+    if previous is not None and (steps or cancel and (remove or add)):
+        raise ValueError("revise a plan with remove, add or cancel")
+    with connect(router.database) as db:
+        db.execute("BEGIN")
+        before = revision(db)
+        old = retained(db, router, previous) if previous else None
+        if old and not (remove or add or cancel):
+            return {"plan_id": previous, **old, "revision": before, "reused": True}
+        items = router._items(db, effective(db, router.project)["values"])
+    removed = []
     if old:
-        # An unrelated addition need not repeat a previous repair request.
-        rejected = {i["id"] for i in result["excluded"] if i["reasons"] != ["repair_not_requested"]}
-        kept = [s for s in old["steps"] if s["id"] not in rejected]
-        result["steps"] = list({s["id"]: s for s in [*kept, *result["steps"]]}.values())
-        result["removed"] = [s["id"] for s in old["steps"] if s["id"] in rejected]
-    result["kind"] = (
-        "none" if not result["steps"] else "direct" if len(result["steps"]) == 1 else "staged"
-    )
+        ids = [s["id"] for s in old["steps"]]
+        if set(remove) - set(ids):
+            raise ValueError("step not in plan")
+        removed = ids if cancel else [key for key in ids if key in remove]
+        steps = [
+            {"id": s["id"], "fingerprint": s["fingerprint"]}
+            for s in old["steps"]
+            if s["id"] not in removed
+        ] + add
+    resolved = []
+    if not cancel:
+        keys = [s["id"] for s in steps]
+        if not 1 <= len(steps) <= _PLAN_STEPS or len(set(keys)) != len(keys):
+            raise ValueError(f"a plan has 1-{_PLAN_STEPS} distinct steps")
+        resolved = _resolve(items, steps)
+    key = None
     with connect(router.database) as db, writing(db, before):
-        if not simulate:
+        now = int(time.time())
+        if previous:
+            retained(db, router, previous)
+            db.execute("UPDATE plans SET superseded=1 WHERE id=?", (previous,))
+        db.execute("DELETE FROM plans WHERE created<?", (now - 86400,))
+        if resolved:
             key = uuid.uuid4().hex
-            result["plan_id"] = key
-            compact = {k: v for k, v in result.items() if k not in ("excluded", "candidates")}
-            now = int(time.time())
-            if previous:
-                retained(db, router, previous)
-                db.execute("UPDATE plans SET superseded=1 WHERE id=?", (previous,))
-            db.execute("DELETE FROM plans WHERE created<?", (now - 86400,))
+            config = effective(db, router.project)["values"]
             db.execute(
                 "INSERT INTO plans(id,context,data,created) VALUES(?,?,?,?)",
-                (key, context(router, before, baseline), encode(compact), now),
+                (key, context(router, before, config), encode({"steps": resolved}), now),
             )
-    return result
+    return {"plan_id": key, "steps": resolved, "removed": removed, "revision": before}

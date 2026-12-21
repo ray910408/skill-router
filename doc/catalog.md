@@ -67,7 +67,7 @@ Check the preview and run `skill-router review apply OP` with the operation ID i
 
 ## Suggest categories for unfamiliar skills
 
-The default `classification` setting is `rules`. To supplement unmatched names and descriptions with local similarity, install a [pinned model](models.md) and save this example as `classifier.json`.
+The default `classification` setting is `semantic`. A scan sends the name and description of every skill to the local embedding worker of the project's `model`. It compares them with one short description of each of the 22 built-in categories and with two descriptions of Read-only and Modifying work. No keyword or phrase rule takes part, in any language. Install a [pinned model](models.md) first, then save this example as `classifier.json`.
 
 ```json
 {"classification":"semantic","model":"minilm","timeout":20}
@@ -82,27 +82,27 @@ skill-router scan --reevaluate
 skill-router review list --json
 ```
 
-The model and timeout also apply to routing. A scan sends only the name and description of skills without a rule match to the local embedding worker. It compares them with 22 built-in categories. It never asks Jev to classify skills. The vector cache stores category vectors for this operation. Each proposal includes the model, cosine similarity and the gap to the second category. Neither number represents a probability.
+The model and timeout also apply to routing. A scan never asks Jev to classify skills. The vector cache stores only the vectors of the built-in descriptions. Each proposal includes the model, the cosine similarity of the best category, its lead over the second category and the Effect lead (Read-only minus Modifying). None of these numbers is a probability. MiniLM and E5 have separate [thresholds](classification.md). Below them the proposal reason is `uncertain` and the category or Effect stays empty.
 
-| Source policy | Effect of a semantic suggestion |
+| Source policy | Effect of a suggestion |
 | --- | --- |
-| `smart` | Queue it for a reviewer. Keep automatic approval for unambiguous name rules. |
-| `manual` | Queue it along with the rule-based suggestions. |
-| `auto` | Apply a qualifying suggestion unless it conflicts with a reviewer's decision. |
+| `smart` | Apply it when the category clears the model's higher lead and the Effect is settled: declared, set by `allowed-tools`, Modifying, or Read-only with a larger lead. Queue everything else. |
+| `manual` | Queue every proposal. |
+| `auto` | Apply every proposal unless it conflicts with a reviewer's decision. |
 
-Check the scan's `classification` summary for counts and the fallback reason. MiniLM and E5 have separate [thresholds](classification.md). Setting `model` to `off` skips inference. Custom ONNX and Ollama models return `uncalibrated_model` for unmatched skills. If any batch fails or exceeds the shared timeout, the scan discards all new semantic suggestions. An unchanged skill can keep a prior review from the same model. A lost match cannot silently clear an active category.
+Check the scan's `classification` summary for counts and the fallback reason. With `model` set to `off`, a missing model or a custom ONNX or Ollama model, which returns `uncalibrated_model`, the proposal reason is `no_model` and every skill waits for a reviewer. If any batch fails or exceeds the shared timeout, the scan discards all new suggestions. An unchanged skill can keep a prior proposal from the same model. A lost match cannot silently clear an active category or Effect.
 
-Set `classification` back to `rules` and rescan to stop making semantic suggestions. This does not switch off embedding search for tasks.
+Set `classification` to `manual` and rescan to stop making suggestions. This does not switch off embedding search for tasks.
 
-The classifier distinguishes common exclusions in English and Traditional Chinese from positive descriptions. For example, “Save a meeting summary. PDF export is handled separately.” cannot assign a PDF category from the second sentence. When the only matching topic is excluded, the proposal reason is `excluded` and the scan skips semantic inference for that skill. The original description stays searchable. Review ambiguous wording manually.
+### Effect
 
-When the name and description have no direct rule match, the classifier looks for action and object pairs such as “draft an HTTP contract” and multiword terms in compound names such as `screen-reader-check`. These suggestions use the reason `context`. Under `smart` they wait for review. They cannot override a direct rule.
+Each Version's Effect is `read-only`, `modifying` or unknown. An author's frontmatter `effect: read-only` or `effect: modifying`, at the top level or under `metadata:`, takes precedence and cannot be reviewed. Otherwise a Claude-style `allowed-tools` list settles it when every listed tool is Read, Grep, Glob, LS, WebFetch, WebSearch or NotebookRead (Read-only), or when it lists Write, Edit, MultiEdit or NotebookEdit (Modifying). Any other list, such as Bash alone, leaves the Effect to the embedding proposal. To review an Effect from the CLI, preview a JSON batch such as `[{"action":"edit","id":"ID","effect":"read-only"}]`, or use `"clear_effect":true` to leave it unknown. Recall reports the declared, reviewed or applied Effect in that order.
 
 ## Select sources and scope
 
 - **Default scan.** `skill-router scan` reads the current project's and user's Codex, Claude Code, Cursor, and shared `.agents` directories, plus configured custom sources. Each scan replaces the complete snapshot for that project. Missing or unreadable skills drop out of routing. Check `diagnostics` for problems. The router stores manual decisions separately.
 - **Live Codex inventory.** `skill-router scan --native-codex` starts the installed Codex app server and uses its `skills/list` response for the project's Codex entries, including reported plugins. Run this only in a trusted project because it uses your current Codex environment. If the request fails, the previous snapshot stays in place. A regular filesystem scan skips the plugin cache.
-- **Rebuild and reclassify.** `scan --rebuild` recreates the project's index rows. `scan --reevaluate` revisits existing suggestions with the current policies. By default, a change in policy applies to subsequent skill updates. The `auto` policy applies the best available rule, `manual` queues suggestions for review, and `smart` automatically accepts unambiguous known names. Uncalibrated similarity scores cannot approve a classification.
+- **Rebuild and reclassify.** `scan --rebuild` recreates the project's index rows. `scan --reevaluate` revisits existing suggestions with the current policies. By default, a change in policy applies to subsequent skill updates. The `auto` policy applies every proposal, `manual` queues all of them for review, and `smart` applies only confident proposals. Uncalibrated models cannot approve a classification.
 - **Custom sources.** Use a key that starts with `custom:` and an absolute path. Sources without declared compatible agents are searchable only. Rescan after a source change. Use `--agent`, `--project`, and repeatable `--tool` flags to describe the execution environment. A search hit can still be ineligible for routing.
 - **Settings.** `config --scope global` changes global defaults. The default scope is the current project. Add `--name` to set a version strategy for one skill. Use JSON `null` to clear an override. Lists and dictionaries replace the entire field, so inspect `values` and `origins` in `skill-router config` first. These settings affect only Skill Router.
 

@@ -36,6 +36,8 @@ class Record:
     manual: bool
     requires: tuple[str, ...]
     version: str
+    effect: str | None = None
+    tools: tuple[str, ...] = ()
 
 
 def _link(path: Path) -> bool:
@@ -241,6 +243,16 @@ def _record(source: Source, path: Path, settings: dict, row: dict | None = None)
                     automatic = False
     if source.agent == "custom" and not source.compatible:
         automatic = False
+    # Only an exact author declaration is final. Anything else leaves the Effect to review.
+    effect = data.get("effect", metadata.get("effect"))
+    if effect not in ("read-only", "modifying"):
+        effect = None
+    allowed = data.get("allowed-tools", [])
+    if isinstance(allowed, str):
+        # Claude accepts commas or spaces; a pattern such as Bash(git add:*) stays whole.
+        allowed = re.findall(r"[^\s,(]+(?:\([^)]*\))?", allowed)
+    if not isinstance(allowed, list) or not all(isinstance(tool, str) for tool in allowed):
+        allowed = []
     enabled = source.enabled and _flag(data.get("enabled", True)) and row.get("enabled", True)
     for key in ("*", path, path.parent, name, path.parent.name):
         mode = settings.get(key, "on")
@@ -259,6 +271,8 @@ def _record(source: Source, path: Path, settings: dict, row: dict | None = None)
         enabled and manual,
         tuple(dict.fromkeys(requires)),
         version,
+        effect,
+        tuple(tool.strip() for tool in allowed if tool.strip()),
     )
 
 

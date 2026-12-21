@@ -42,10 +42,18 @@ def arguments(argv):
     )
     options(setup)
     setup.add_argument("--mcp-only", action="store_true")
+    setup.add_argument("--role", choices=("assist", "replace"), default="assist")
     setup.add_argument("--admin", action="store_true")
     hook = commands.add_parser("hook", help="handle one UserPromptSubmit event on stdin")
     options(hook)
     hook.add_argument("--deadline", type=float, default=2.5)
+    hook.add_argument("--role", choices=("assist", "replace"), default="assist")
+    check = commands.add_parser("status", help="check the host matches the role, read-only")
+    options(check)
+    check.add_argument("--role", choices=("assist", "replace"), default="assist")
+    resident = commands.add_parser("daemon", help="run, inspect or stop the shared daemon")
+    resident.add_argument("--status", action="store_true")
+    resident.add_argument("--stop", action="store_true")
     mcp = commands.add_parser("mcp", help="serve stdio MCP tools")
     options(mcp)
     mcp.add_argument("--admin", action="store_true")
@@ -58,7 +66,9 @@ def arguments(argv):
     bench = commands.add_parser("benchmark", help="score the built-in synthetic cases offline")
     options(bench)
     bench.add_argument(
-        "--dataset", choices=("tuning", "evaluation", "holdout", "workflows"), default="evaluation"
+        "--dataset",
+        choices=("tuning", "evaluation", "holdout", "workflows", "blind"),
+        default="evaluation",
     )
     bench.add_argument(
         "--models",
@@ -70,6 +80,10 @@ def arguments(argv):
     bench.add_argument("--token-table", type=Path)
     bench.add_argument("--model-dir", type=Path, help="custom ONNX directory")
     bench.add_argument("--ollama-model")
+    bench.add_argument("--role", choices=("assist", "replace"), default="assist")
+    bench.add_argument(
+        "--hook-samples", type=int, default=0, help="time the hook command N times per model"
+    )
     options(scan)
     scan.add_argument(
         "--native-codex", action="store_true", help="explicitly query live app-server inventory"
@@ -81,23 +95,37 @@ def arguments(argv):
     options(search)
     filters(search)
     search.add_argument("query", nargs="?", default="")
-    route = commands.add_parser("route", help="plan skills without executing them")
-    options(route)
-    route.add_argument("query", nargs="?", default="")
-    route.add_argument("--model", choices=("off", "minilm", "e5", "onnx", "ollama"))
-    route.add_argument("--timeout", type=float)
-    route.add_argument("--explicit", metavar="ID")
-    route.add_argument("--plan-id")
-    route.add_argument("--previous")
-    route.add_argument("--simulate", action="store_true")
-    for interface in (route, hook, mcp, setup):
+    recall = commands.add_parser("recall", help="rank skills for a task without choosing them")
+    options(recall)
+    recall.add_argument("query")
+    recall.add_argument("--model", choices=("off", "minilm", "e5", "onnx", "ollama"))
+    recall.add_argument("--timeout", type=float)
+    recall.add_argument("--explicit", metavar="ID")
+    recall.add_argument("--role", choices=("assist", "replace"), default="assist")
+    recall.add_argument("--limit", type=int, default=20)
+    plan = commands.add_parser("plan", help="register or revise the ordered skills you chose")
+    options(plan)
+    plan.add_argument("--step", nargs=2, action="append", default=[], metavar=("ID", "FINGERPRINT"))
+    plan.add_argument("--previous", metavar="PLAN_ID")
+    plan.add_argument("--remove", action="append", default=[], metavar="ID")
+    plan.add_argument("--add", nargs=2, action="append", default=[], metavar=("ID", "FINGERPRINT"))
+    plan.add_argument("--cancel", action="store_true")
+    mcp.add_argument("--role", choices=("assist", "replace"), default="assist")
+    for interface in (recall, hook, mcp, setup):
         interface.add_argument("--mode", choices=("local", "hybrid", "jev"))
-        interface.add_argument("--privacy", choices=("minimal", "redacted", "full"))
+        interface.add_argument("--privacy", choices=("redacted", "full"))
         interface.add_argument(
             "--allow-external",
             action="store_true",
             help="authorize Jev calls for this invocation. Requires explicit mode and privacy",
         )
+    calibrate = commands.add_parser(
+        "calibrate", help="fit confidence on synthetic requests written by the host model"
+    )
+    options(calibrate)
+    calibrate.add_argument("cases", nargs="?", type=Path, help="JSON array of labeled requests")
+    calibrate.add_argument("--prompt", action="store_true", help="print the request-writing prompt")
+    calibrate.add_argument("--count", type=int, default=80)
     read = commands.add_parser("read", help="read one approved skill at the given fingerprint")
     options(read)
     read.add_argument("id")
@@ -128,11 +156,15 @@ def arguments(argv):
     category.add_argument(
         "--clear-category", action="store_true", help="keep the skill uncategorized"
     )
+    effect = review.add_mutually_exclusive_group()
+    effect.add_argument("--set-effect", choices=("read-only", "modifying"))
+    effect.add_argument("--clear-effect", action="store_true", help="mark the Effect unknown")
     review.add_argument("--add", action="append", default=[])
     review.add_argument("--remove", action="append", default=[])
     args = parser.parse_args(argv)
-    if args.command == "review" and args.clear_category and args.action != "edit":
-        parser.error("--clear-category requires review edit")
+    if args.command == "review" and args.action != "edit":
+        if args.clear_category or args.set_effect or args.clear_effect:
+            parser.error("--clear-category and effect flags require review edit")
     if getattr(args, "allow_external", False) and (
         args.mode not in ("hybrid", "jev") or not args.privacy
     ):
@@ -170,6 +202,8 @@ def command(args):
             timeout=args.timeout,
             model_dir=args.model_dir,
             ollama_model=args.ollama_model,
+            hook_samples=args.hook_samples,
+            role=args.role,
         )
     if args.command == "dashboard":
         if not 0 <= args.port <= 65535:
@@ -182,23 +216,46 @@ def command(args):
     if args.command == "adapter":
         from .hooks import adapter
 
-        return adapter(router, mcp_only=args.mcp_only, admin=args.admin)
+        return adapter(router, mcp_only=args.mcp_only, admin=args.admin, role=args.role)
     if args.command == "mcp":
         try:
             from .mcp_server import serve
         except ImportError as exc:
             raise RuntimeError("install skill-router[mcp]") from exc
-        return serve(router, admin=args.admin)
-    if args.command == "route":
-        return router.route(
+        return serve(router, admin=args.admin, role=args.role)
+    if args.command == "recall":
+        return router.recall(
             args.query,
             model=args.model,
             timeout=args.timeout,
             explicit=args.explicit,
-            plan_id=args.plan_id,
-            previous=args.previous,
-            simulate=args.simulate,
+            role=args.role,
+            limit=args.limit,
         )
+    if args.command == "plan":
+
+        def pairs(values):
+            return [{"id": key, "fingerprint": fingerprint} for key, fingerprint in values]
+
+        return router.plan(
+            pairs(args.step),
+            previous=args.previous,
+            remove=args.remove,
+            add=pairs(args.add),
+            cancel=args.cancel,
+        )
+    if args.command == "status":
+        from .hooks import status
+
+        return status(router, args.role)
+    if args.command == "calibrate":
+        from .calibrate import calibrate, prompt
+
+        if args.prompt == bool(args.cases):
+            raise ValueError("use --prompt or a cases file")
+        if args.prompt:
+            return prompt(router, args.count)
+        return calibrate(router, json.loads(args.cases.read_text(encoding="utf-8")))
     if args.command == "model-check":
         return router.model_check()
     if args.command == "read":
@@ -257,6 +314,10 @@ def command(args):
                 change["category"] = args.set_category
             elif args.clear_category:
                 change["clear_category"] = True
+            if args.set_effect:
+                change["effect"] = args.set_effect
+            elif args.clear_effect:
+                change["clear_effect"] = True
         changes.append(change)
     return router.preview(changes)
 
@@ -267,6 +328,16 @@ def main(argv: list[str] | None = None) -> int:
         from .hooks import run_hook
 
         print(json.dumps(run_hook(args, sys.stdin.buffer.read(256 * 1024 + 1))))
+        return 0
+    if args.command == "daemon":
+        from . import daemon
+
+        if not (args.status or args.stop):
+            return daemon.main([])
+        try:
+            print(json.dumps(daemon.call({"op": "stop" if args.stop else "status"}, 5)))
+        except daemon.Unavailable as exc:
+            print(json.dumps({"running": False, "reason": str(exc)}))
         return 0
     if args.command == "probe":
         reports = [probe(name) for name in AGENTS if args.agent in (name, "all")]

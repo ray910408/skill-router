@@ -1,3 +1,4 @@
+import json
 import sqlite3
 
 import pytest
@@ -15,14 +16,35 @@ def seed(root, name="qa-only", description="Check a website"):
     return file
 
 
-def snapshot(db, project, *sources, **kwargs):
+PROPOSAL = {
+    "category": "Development/Testing/QA",
+    "tags": ["browser", "test"],
+    "reason": "semantic",
+    "high": True,
+    "similarity": 0.8,
+    "margin": 0.3,
+    "model": "minilm",
+    "space": "a" * 64,
+    "effect": "read-only",
+    "effect_reason": "semantic",
+    "effect_high": True,
+    "effect_margin": 0.3,
+}
+
+
+def suggest(texts, **overrides):
+    return {key: {**PROPOSAL, **overrides} for key in texts}, {"model": "minilm", "fallback": None}
+
+
+def snapshot(db, project, *sources, supplement=suggest, **kwargs):
     before = revision(db)
     records = []
     for source in sources:
         rows, errors = scan_source(source)
         assert not errors
         records.extend(rows)
-    return publish(db, project, prepare(db, project, records), before, **kwargs)
+    batch = prepare(db, project, records, supplement=supplement)
+    return publish(db, project, batch, before, **kwargs)
 
 
 @pytest.fixture
@@ -83,7 +105,7 @@ def test_skip_is_specific_to_content_and_preserved_on_policy_switch(library):
     auto = Source("hand", manual.root, policy="auto")
     snapshot(db, project, auto)
     assert fetch(db, project)[0]["pending"]
-    batch = prepare(db, project, scan_source(auto)[0], reevaluate=True)
+    batch = prepare(db, project, scan_source(auto)[0], reevaluate=True, supplement=suggest)
     publish(db, project, batch, revision(db))
     assert not fetch(db, project)[0]["pending"]
 
@@ -91,7 +113,7 @@ def test_skip_is_specific_to_content_and_preserved_on_policy_switch(library):
 def test_stale_rebuild_cannot_overwrite_human_edits(library):
     db, project, manual, smart = library
     stale = revision(db)
-    old = prepare(db, project, scan_source(smart)[0])
+    old = prepare(db, project, scan_source(smart)[0], supplement=suggest)
     key = next(s["id"] for s in fetch(db, project) if not s["pending"])
     plan = preview(
         db,
@@ -215,3 +237,108 @@ def test_changed_file_invalidates_preview_without_rescan(library):
     seed(manual.root, description="purpose changed")
     with pytest.raises(Conflict):
         apply(db, project, op["operation"])
+
+
+def effect_library(tmp_path, extra=""):
+    project = tmp_path / "project"
+    root = project / "skills"
+    file = seed(root, description="Check a website")
+    if extra:
+        text = file.read_text(encoding="utf-8")
+        file.write_text(text.replace("---\nBody", extra + "---\nBody"), encoding="utf-8")
+    return project, Source("smart", root)
+
+
+def only(db, project):
+    (item,) = fetch(db, project)
+    return item
+
+
+def test_declared_effect_wins_and_is_not_reviewable(tmp_path):
+    project, smart = effect_library(tmp_path, "metadata:\n  effect: read-only\n")
+    with connect(tmp_path / "catalog.db") as db:
+        snapshot(db, project, smart, supplement=lambda t: suggest(t, effect="modifying"))
+        item = only(db, project)
+        assert item["declared_effect"] == "read-only" and item["effect"] == "read-only"
+        assert item["proposal"]["effect_reason"] == "declared" and not item["pending"]
+        for change in ({"effect": "modifying"}, {"clear_effect": True}):
+            with pytest.raises(ValueError, match="declared"):
+                preview(db, project, [{"action": "edit", "id": item["id"], **change}])
+
+
+def test_allowed_tools_settle_the_effect_without_review(tmp_path):
+    project, smart = effect_library(tmp_path, "allowed-tools: Read, Grep, Glob\n")
+    uncertain = {"effect": None, "effect_reason": "uncertain", "effect_high": False}
+    with connect(tmp_path / "catalog.db") as db:
+        snapshot(db, project, smart, supplement=lambda t: suggest(t, **uncertain))
+        item = only(db, project)
+        assert item["allowed_tools"] == ["Read", "Grep", "Glob"] and item["effect"] == "read-only"
+        assert item["proposal"]["effect_reason"] == "tools" and not item["pending"]
+        assert "effect_margin" not in item["proposal"]
+
+
+def test_embedding_effect_stays_pending_under_smart_until_accepted(tmp_path):
+    project, smart = effect_library(tmp_path)
+    with connect(tmp_path / "catalog.db") as db:
+        snapshot(db, project, smart, supplement=lambda t: suggest(t, effect_high=False))
+        item = only(db, project)
+        assert item["pending"] and item["effect"] is None and item["category"] == ""
+        assert item["proposal"]["effect"] == "read-only"
+        plan = preview(db, project, [{"action": "accept", "id": item["id"]}])
+        assert plan["changes"][0]["after"]["effect"] == "read-only"
+        apply(db, project, plan["operation"])
+        assert only(db, project)["effect"] == "read-only"
+
+
+def test_manual_effect_edit_clear_and_undo(tmp_path):
+    project, smart = effect_library(tmp_path)
+    with connect(tmp_path / "catalog.db") as db:
+        snapshot(db, project, smart)
+        item = only(db, project)
+        assert item["effect"] == "read-only" and not item["pending"]
+        with pytest.raises(ValueError):
+            preview(db, project, [{"action": "edit", "id": item["id"], "effect": "unknown"}])
+        with pytest.raises(ValueError):
+            change = {"action": "edit", "id": item["id"], "effect": "modifying"}
+            preview(db, project, [{**change, "clear_effect": True}])
+        plan = preview(db, project, [{"action": "edit", "id": item["id"], "effect": "modifying"}])
+        (diff,) = plan["changes"]
+        assert (diff["before"]["effect"], diff["after"]["effect"]) == ("read-only", "modifying")
+        edited = apply(db, project, plan["operation"])["operation"]
+        assert only(db, project)["effect"] == "modifying"
+        clear = {"action": "edit", "id": item["id"], "clear_effect": True}
+        cleared = apply(db, project, preview(db, project, [clear])["operation"])["operation"]
+        assert only(db, project)["effect"] is None
+        snapshot(db, project, smart, rebuild=True)
+        assert only(db, project)["effect"] is None
+        with pytest.raises(Conflict):
+            preview(db, project, [], undo=edited)
+        apply(db, project, preview(db, project, [], undo=cleared)["operation"])
+        assert only(db, project)["effect"] == "modifying"
+        undo = preview(db, project, [], undo=edited)
+        assert undo["changes"][0]["after"]["effect"] == "read-only"
+        apply(db, project, undo["operation"])
+        assert only(db, project)["effect"] == "read-only"
+
+
+def test_decision_saved_without_effect_loads_and_rescan_recomputes(tmp_path):
+    project, smart = effect_library(tmp_path)
+    with connect(tmp_path / "catalog.db") as db:
+        snapshot(db, project, smart, supplement=None)
+        item = only(db, project)
+        old = {
+            "signature": "0" * 64,
+            "pending": False,
+            "category": "User",
+            "automatic": {"category": "Development/Testing/QA", "tags": ["browser"]},
+            "proposal": {"category": "x", "tags": [], "aliases": ["a"], "reason": "name"},
+        }
+        with db:
+            db.execute("UPDATE decisions SET data=? WHERE id=?", (json.dumps(old), item["id"]))
+        loaded = only(db, project)
+        assert loaded["effect"] is None and loaded["category"] == "User"
+        assert loaded["aliases"] == [] and loaded["tags"] == ["browser"]
+        snapshot(db, project, smart)
+        rescanned = only(db, project)
+        assert rescanned["proposal"]["effect"] == "read-only" and rescanned["pending"]
+        assert rescanned["category"] == "User" and rescanned["effect"] is None

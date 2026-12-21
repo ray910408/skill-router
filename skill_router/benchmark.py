@@ -7,6 +7,8 @@ import os
 import platform
 import sqlite3
 import statistics
+import subprocess
+import sys
 import tempfile
 import time
 from collections import Counter
@@ -76,50 +78,218 @@ def _fixture(root, agent, skills):
     return router
 
 
+_KS = (1, 3, 5)
+
+
+def _calibration(pairs, bins=10):
+    """Expected calibration error and Brier score over (confidence, relevant) pairs."""
+    if not pairs:
+        return None
+    error = 0.0
+    for b in range(bins):
+        group = [(c, y) for c, y in pairs if min(int(c * bins), bins - 1) == b]
+        if group:
+            gap = sum(y for _, y in group) - sum(c for c, _ in group)
+            error += abs(gap) / len(pairs)
+    brier = sum((c - y) ** 2 for c, y in pairs) / len(pairs)
+    return {"ece": round(error, 4), "brier": round(brier, 4), "items": len(pairs)}
+
+
 def score(cases, observed):
+    """Recall is order-free. The shortlist is what the host model sees."""
     total = len(cases)
     if total == 0 or total != len(observed):
         raise ValueError("invalid sample counts")
     failures = []
-    positive = top3 = complete = false_positives = forbidden = missing = steps = hits = 0
+    positive = steps = listed = listed_all = shown = forbidden = exact = 0
+    hits = dict.fromkeys(_KS, 0)
+    complete = dict.fromkeys(_KS, 0)
+    empty, unneeded = Counter(), Counter()
+    pairs = []
+    legacy = all("steps" in row for row in observed)
     breakdown = {}
     for case, result in zip(cases, observed, strict=True):
-        required = case["required"]
-        actual = result["steps"]
-        ranked = result["candidates"]
-        overlap = sorted(set(actual) & set(case["forbidden"]))
+        need = set(case["required"])
+        ranked = result["ranked"]
+        shortlist = set(result["shortlist"])
+        shown += len(shortlist)
+        overlap = sorted(shortlist & set(case["forbidden"]))
         forbidden += bool(overlap)
-        if required:
+        for name, confidence in (result.get("confidence") or {}).items():
+            pairs.append((confidence, int(name in need)))
+        if need:
             positive += 1
-            steps += len(required)
-            hits += len(set(required) & set(ranked[:3]))
-            top3 += set(required) <= set(ranked[:3])
-            complete += set(required) <= set(ranked)
-            missing += bool(set(required) - set(actual))
+            steps += len(need)
+            for k in _KS:
+                hits[k] += len(need & set(ranked[:k]))
+                complete[k] += need <= set(ranked[:k])
+            listed += len(need & shortlist)
+            listed_all += need <= shortlist
+            ok = need <= set(ranked[:3])
         else:
-            false_positives += bool(actual)
+            unneeded[case["kind"]] += 1
+            empty[case["kind"]] += not shortlist
+            # The host model applies exclusions; only "none" cases must stay silent.
+            ok = case["kind"] != "none" or not shortlist
+        if legacy:
+            exact += case["required"] == result["steps"]
         for label in (case["language"], case["kind"]):
             group = breakdown.setdefault(label, {"cases": 0, "correct": 0})
             group["cases"] += 1
-            group["correct"] += required == actual
-        if required != actual:
+            group["correct"] += ok
+        if not ok:
             failures.append(
-                {"id": case["id"], "expected": required, "actual": actual, "forbidden": overlap}
+                {
+                    "id": case["id"],
+                    "expected": case["required"],
+                    "ranked": ranked[:5],
+                    "shortlist": sorted(shortlist),
+                }
             )
+
+    def share(count, base):
+        return round(count / base, 4) if base else None
+
     return {
         "cases": total,
-        "exact": (total - len(failures)) / total,
         "positive_cases": positive,
         "negative_cases": total - positive,
-        "recall_at_3": hits / steps if steps else None,
         "required_steps": steps,
-        "complete_at_3": top3 / positive if positive else None,
-        "complete_candidates": complete / positive if positive else None,
-        "missed_cases": missing,
-        "false_positives": false_positives,
-        "forbidden_cases": forbidden,
+        **{f"recall_at_{k}": share(hits[k], steps) for k in _KS},
+        **{f"complete_at_{k}": share(complete[k], positive) for k in _KS},
+        "shortlist_recall": share(listed, steps),
+        "shortlist_complete": share(listed_all, positive),
+        "mean_shortlist": round(shown / total, 3),
+        "empty_on_none": share(empty["none"], unneeded["none"]),
+        "empty_on_negative": share(empty["negative"], unneeded["negative"]),
+        "forbidden_listed": forbidden,
+        "calibration": _calibration(pairs),
+        "exact": share(exact, total) if legacy else None,
         "breakdown": breakdown,
         "failures": failures,
+    }
+
+
+def effect_accuracy(items, gold):
+    labelled = [i for i in items if i["name"] in gold]
+    if not labelled or any("effect" not in i for i in labelled):
+        return None
+    wrong = sorted(i["name"] for i in labelled if i["effect"] != gold[i["name"]])
+    return {
+        "accuracy": round(1 - len(wrong) / len(labelled), 4),
+        "items": len(labelled),
+        "errors": wrong,
+    }
+
+
+def _observe(decision, names):
+    """Map one decision to the names it ranked and the names shown to the host."""
+    if "items" in decision:
+        ranked = [names[i["id"]] for i in decision["items"]]
+        return {
+            "ranked": ranked,
+            "shortlist": [names[i] for i in decision["shortlist"]],
+            "confidence": {names[i["id"]]: i["confidence"] for i in decision["items"]},
+        }
+    selected = [names[step["id"]] for step in decision["steps"]]
+    return {
+        "ranked": [names[i] for i in decision["candidates"]],
+        "shortlist": selected,
+        "steps": selected,
+    }
+
+
+def _hook_latency(router, model, cases, samples, role="assist", deadline=2.5):
+    """Wall time of the hook command, including interpreter startup.
+
+    The first call finds no daemon, starts one and answers lexically. The timed samples run
+    after the daemon has loaded the model, as they would for later prompts in a Session.
+    """
+    if not samples:
+        return None
+    from . import daemon
+
+    op = router.preview([{"action": "config", "values": {"model": model}}])
+    router.apply(op["operation"])
+    # Same isolated interpreter as the adapter's `-I -m skill_router`, without requiring installation.
+    command = [
+        sys.executable,
+        "-I",
+        "-c",
+        "import sys;sys.path.insert(0,sys.argv.pop(1));from skill_router.cli import main;raise SystemExit(main())",
+        str(Path(__file__).resolve().parent.parent),
+        "hook",
+        "--project",
+        str(router.project),
+        "--db",
+        str(router.database),
+        "--agent",
+        router.agent,
+        "--deadline",
+        str(deadline),
+        "--role",
+        role,
+    ]
+    times = []
+    answered = 0
+    previous = os.environ.get("SKILL_ROUTER_STATE")
+    with tempfile.TemporaryDirectory(
+        prefix="skill-router-daemon-", ignore_cleanup_errors=True
+    ) as state:
+        os.environ["SKILL_ROUTER_STATE"] = state
+
+        def hook(prompt):
+            event = {
+                "hook_event_name": "UserPromptSubmit",
+                "session_id": "benchmark",
+                "cwd": str(router.project),
+                "prompt": prompt,
+            }
+            start = time.perf_counter()
+            done = subprocess.run(
+                command, input=json.dumps(event).encode(), capture_output=True, timeout=30
+            )
+            return (time.perf_counter() - start) * 1000, bool(json.loads(done.stdout or b"{}"))
+
+        try:
+            cold, _ = hook(cases[0]["query"])
+            ready = time.monotonic() + 60
+            while True:
+                try:
+                    request = {
+                        "op": "recall",
+                        "db": str(router.database),
+                        "project": str(router.project),
+                        "agent": router.agent,
+                        "query": "warm up",
+                        "timeout": 30,
+                    }
+                    daemon.call(request, 30)
+                    break
+                except daemon.Unavailable:
+                    if time.monotonic() > ready:
+                        raise RuntimeError("daemon did not start") from None
+                    time.sleep(0.1)
+            for i in range(samples):
+                elapsed, shown = hook(cases[i % len(cases)]["query"])
+                times.append(elapsed)
+                answered += shown
+        finally:
+            try:
+                daemon.call({"op": "stop"}, 5)
+            except (daemon.Unavailable, OSError, RuntimeError):
+                pass
+            if previous is None:
+                os.environ.pop("SKILL_ROUTER_STATE", None)
+            else:
+                os.environ["SKILL_ROUTER_STATE"] = previous
+            op = router.preview([{"action": "config", "values": {"model": None}}])
+            router.apply(op["operation"])
+    return {
+        **_latencies(times),
+        "max_ms": round(max(times), 3),
+        "answered": answered,
+        "cold_ms": round(cold, 3),
     }
 
 
@@ -133,7 +303,7 @@ def _latencies(samples):
     }
 
 
-def _run(router, cases, model, timeout, count):
+def _run(router, cases, model, timeout, count, hook_samples=0, role="assist"):
     rows = router.search(limit=500)["items"]
     names = {row["id"]: row["name"] for row in rows}
     latencies = []
@@ -148,32 +318,30 @@ def _run(router, cases, model, timeout, count):
     # Warm up on a separate query with a fresh process and per-model vector space.
     _worker.close()
     t0 = time.perf_counter()
-    warmup = router.route("benchmark", model=model, timeout=timeout, simulate=True)
+    warmup = router.recall("benchmark", model=model, timeout=timeout, role=role)
     cold = round((time.perf_counter() - t0) * 1000, 3)
     cache_hits = 0
     for case in cases:
         start = time.perf_counter()
-        decision = router.route(case["query"], model=model, timeout=timeout)
+        decision = router.recall(case["query"], model=model, timeout=timeout, role=role)
         latencies.append((time.perf_counter() - start) * 1000)
         if decision["requests"] or decision["actual_mode"] != "local":
             raise RuntimeError("unexpected external request")
         if decision["fallback"]:
             fallback[decision["fallback"]] += 1
         cache_hits += decision["semantic"]["cache_hits"]
-        selected = []
-        bodies = []
-        for step in decision["steps"]:
-            read = router.read_skill(step["id"], step["fingerprint"], plan_id=decision["plan_id"])
-            selected.append(read["name"])
-            bodies.append(read["content"])
+        row = _observe(decision, names)
+        bodies = [
+            router.read_skill(r["id"], r["fingerprint"])["content"]
+            for r in rows
+            if r["name"] in row["shortlist"]
+        ]
         reads.append((time.perf_counter() - start) * 1000)
-        if count and decision["steps"]:
+        if count and bodies:
             parts["bodies"] += sum(count(body) for body in bodies)
-            parts["hook"] += count(response(decision)["hookSpecificOutput"]["additionalContext"])
-            parts["steps"] += count(encode(decision["steps"]))
-        observed.append(
-            {"steps": selected, "candidates": [names[i] for i in decision["candidates"]]}
-        )
+            hint = response(decision).get("hookSpecificOutput", {}).get("additionalContext", "")
+            parts["hook"] += count(hint)
+        observed.append(row)
     measures = score(cases, observed)
     summary = {
         **measures,
@@ -189,17 +357,16 @@ def _run(router, cases, model, timeout, count):
         "fallback": ", ".join(sorted(fallback)) or None,
         "fallback_counts": dict(fallback),
         "route_and_read": _latencies(reads),
+        "hook": _hook_latency(router, model, cases, hook_samples, role),
         "context_tokens": None,
         "components": None,
     }
     if count:
         summary["components"] = {
             k: round(parts[k] / (1 if k == "catalog" else len(cases)), 2)
-            for k in ("catalog", "bodies", "hook", "steps")
+            for k in ("catalog", "bodies", "hook")
         }
-        summary["context_tokens"] = round(
-            sum(parts[k] for k in ("bodies", "hook", "steps")) / len(cases), 2
-        )
+        summary["context_tokens"] = round(sum(parts[k] for k in ("bodies", "hook")) / len(cases), 2)
     return summary
 
 
@@ -213,11 +380,15 @@ def evaluate(
     token_table=None,
     model_dir=None,
     ollama_model=None,
+    hook_samples=0,
+    role="assist",
 ):
     if (
-        dataset not in ("tuning", "evaluation", "holdout", "workflows")
+        dataset not in ("tuning", "evaluation", "holdout", "workflows", "blind")
         or not models
         or len(models) != len(set(models))
+        or not 0 <= hook_samples <= 500
+        or role not in ("assist", "replace")
     ):
         raise ValueError("use a built-in dataset and distinct models")
     skills = _load("skills")
@@ -226,6 +397,7 @@ def evaluate(
     runs = []
     with tempfile.TemporaryDirectory(prefix="skill-router-benchmark-") as folder:
         router = _fixture(Path(folder), agent, skills)
+        effect = effect_accuracy(router.search(limit=500)["items"], _load("effects"))
         for model in models:
             options = {}
             if model == "onnx" and model_dir:
@@ -236,7 +408,7 @@ def evaluate(
                 op = router.preview([{"action": "config", "values": options}])
                 router.apply(op["operation"])
             try:
-                runs.append(_run(router, cases, model, timeout, count))
+                runs.append(_run(router, cases, model, timeout, count, hook_samples, role))
             finally:
                 _worker.close()
             if options:
@@ -246,6 +418,7 @@ def evaluate(
         "dataset": dataset,
         "fixture_hash": digest([skills, cases]),
         "agent": agent,
+        "role": role,
         "environment": {
             "python": platform.python_version(),
             "sqlite": sqlite3.sqlite_version,
@@ -254,9 +427,11 @@ def evaluate(
         },
         "tokenizer": "o200k_base" if count else None,
         "timeout": timeout,
+        "effect": effect,
         "runs": runs,
-        "note": "Offline fixture. Exact ordered reads, including no-skill cases. Warm route latencies in ms. "
-        "Context estimates include the hook hint, step list and skill bodies only. "
+        "note": "Offline fixture. Order-free recall of required skills, shortlist shown to the host "
+        "and silence on no-skill cases. Warm route latencies in ms; hook latency includes startup. "
+        "Context estimates include the hook hint and shortlisted skill bodies only. "
         "Host prompts, tool schemas, caching and task completion are unmeasured.",
     }
     target = database.with_suffix(".benchmark.json")

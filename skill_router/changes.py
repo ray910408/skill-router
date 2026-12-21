@@ -27,7 +27,7 @@ def _current(db, project: Path, key: str) -> tuple[dict, dict, int]:
     return json.loads(row[0]), json.loads(row[1]), row[2]
 
 
-def _edit(old: dict, change: dict) -> dict:
+def _edit(item: dict, old: dict, change: dict) -> dict:
     action = change["action"]
     result = {**old, "pending": False}
     if action in ("accept", "skip") and not old["pending"]:
@@ -38,6 +38,7 @@ def _edit(old: dict, change: dict) -> dict:
         result["automatic"] = old["proposal"]
         # A reviewer accepted this category. A future conflict needs a new decision.
         result["category"] = old["proposal"]["category"]
+        result["effect"] = old["proposal"].get("effect") or ""
     elif action == "edit":
         if "clear_category" in change:
             if change["clear_category"] is not True or "category" in change:
@@ -49,10 +50,21 @@ def _edit(old: dict, change: dict) -> dict:
             if not text(change["category"]):
                 raise ValueError("invalid category")
             result["category"] = change["category"]
+        if ("effect" in change or "clear_effect" in change) and item.get("declared_effect"):
+            raise ValueError("the skill author declared this effect")
+        if "clear_effect" in change:
+            if change["clear_effect"] is not True or "effect" in change:
+                raise ValueError("use clear_effect=true or an effect")
+            result["effect"] = ""
+        elif "effect" in change:
+            if change["effect"] not in ("read-only", "modifying"):
+                raise ValueError("invalid effect")
+            result["effect"] = change["effect"]
         add, remove = change.get("add", []), change.get("remove", [])
         if not strings(add) or not strings(remove) or set(add) & set(remove):
             raise ValueError("invalid tag change")
-        if not (add or remove or "category" in change or "clear_category" in change):
+        fields = ("category", "clear_category", "effect", "clear_effect")
+        if not (add or remove or any(field in change for field in fields)):
             raise ValueError("empty edit")
         if add or remove:
             result["add"] = sorted((set(old.get("add", [])) | set(add)) - set(remove))
@@ -64,7 +76,7 @@ def _edit(old: dict, change: dict) -> dict:
 
 def _item_diff(item, state):
     visible = materialize(item, state)
-    return {k: visible[k] for k in ("category", "tags", "pending")}
+    return {k: visible[k] for k in ("category", "tags", "effect", "pending")}
 
 
 def _delta(kind, key, before, after, display: dict) -> dict:
@@ -111,7 +123,7 @@ def _build(db, project, change):
     if not text(change.get("id")):
         raise ValueError("missing skill ID")
     item, old, _ = _current(db, project, change["id"])
-    after = _edit(old, change)
+    after = _edit(item, old, change)
     return _delta(
         "review",
         item["id"],

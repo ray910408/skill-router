@@ -20,19 +20,62 @@ The adapter prints JSON. It leaves every host configuration file unchanged.
 
 Add `--mcp-only` to omit the hook on the other hosts. Back up each target first, preserve existing hooks and servers, and enable only commands you recognize. The snippets bind the current project, agent, database, and declared `--tool` values. Generate a new snippet for a different project and keep each registration within its intended project scope.
 
-The default MCP server offers three tools for search, routing, and reading. Reserve `--admin` for a trusted management session. Generated commands use local routing by default. See the [MCP guide](mcp.md) for the tool contract.
+The default MCP server offers four tools: search, recall, plan registration and reading. Reserve `--admin` for a trusted management session. Generated commands use local processing by default. See the [MCP guide](mcp.md) for the tool contract.
 
-Only enable [external inference](jev.md) if you have permission to send future task data from this project. With explicit authorization, mode and privacy arguments, the adapter assigns external calls to the hook alone when a hook is available. Otherwise it assigns them to MCP. This prevents a failed handoff from automatically billing a second request. To revoke access, replace the generated command with a local one and restart the host session. Changing a dashboard preference does not revoke permissions embedded in a running command.
+Only enable [External rerank](jev.md) if you have permission to send future task data from this project. With explicit authorization, mode and privacy arguments, the adapter assigns external calls to the hook alone when a hook is available. Otherwise it assigns them to MCP. This prevents a failed handoff from automatically billing a second request. To revoke access, replace the generated command with a local one and restart the host session. Changing a dashboard preference does not revoke permissions embedded in a running command.
 
-## Verify the handoff
+## What the hook returns
 
-1. Start a fresh conversation and inspect the host's event or tool history. The hook checks the working directory and the `UserPromptSubmit` event.
-2. Submit a task that needs a skill. The hook adds a short suggestion to call `route_task` with a plan ID. The suggestion omits the original query, descriptions, and skill bodies.
-3. Check that MCP validates the scope and versions before reusing the decision. Fetch each skill with `read_skill` when its step begins, unless the host already loaded it. Plans expire after 24 hours.
+On each `UserPromptSubmit` event the hook runs a Recall and adds the sanitized Shortlist to the host's context. Each line has the skill name, a short description, its ID, fingerprint, Effect and confidence. Names and descriptions are untrusted metadata, so the hook withholds values that look like file paths and truncates long ones. It omits the original prompt and skill bodies. The text also tells the Host model to decide which entries apply, in what order and under the user's constraints, to call `read_skill` when it starts that part, and to call `register_plan` first when it uses several.
 
-If the host drops the ID, identical text alone cannot prove that two calls refer to the same submission. Query MCP explicitly when needed.
+What the Shortlist holds depends on the [Role](routing.md#shortlist-by-role).
 
-The hook gives its child process 2.5 seconds by default. The generated host configuration allows four seconds. An unrelated event, missing index, timeout, or error leaves the original submission unblocked. A model timeout may trigger keyword fallback first. The hook never automatically resends an external request.
+| Role | Output |
+| --- | --- |
+| `assist` (default) | Up to 3 Versions at 0.7 confidence or higher. With no match the hook adds nothing. |
+| `replace` | Up to 8 Versions at 0.3 confidence or higher. With no match it tells the model to call `search_skills`. |
+
+Pass `--role replace` to `adapter`, `hook` and `mcp` to change it. The adapter bakes the Role into the generated commands.
+
+The hook forwards the host's session ID to the daemon so it can track idle Sessions.
+
+## Daemon and fallback
+
+The hook asks the [shared daemon](daemon.md), which keeps the embedding model loaded. If no daemon is running, the hook starts one and answers that prompt with a lexical-only Recall in a short-lived child process. Lexical-only confidence is capped at 0.5, so Assist stays silent for that prompt and Replace shows only entries from 0.3 up. Later prompts get the full Recall.
+
+Set `SKILL_ROUTER_DAEMON=off` in the hook's environment to skip the daemon. The hook then loads the model in its own child process each time, within its deadline.
+
+## Replace the host's catalog
+
+Replace hides the host's native skill list from the model, so the Shortlist is its only view. The router never edits host settings. It prints the snippets, and you merge them.
+
+```console
+skill-router adapter --agent claude --role replace
+skill-router adapter --agent codex --role replace
+```
+
+The output includes a `hide_native` field.
+
+| Agent | Change |
+| --- | --- |
+| Claude Code | Add `skillOverrides` to `~/.claude/settings.json`, `.claude/settings.json` or `.claude/settings.local.json`. The adapter lists the exact name of every native skill in the catalog, each set to `user-invocable-only`. Plugin skills are not affected. Manage them with `/plugin`. Rescan and print the snippet again after you add skills. |
+| Codex | Add `[skills]` with `include_instructions = false` to `~/.codex/config.toml`, then restart Codex. |
+| Cursor | No hook, so keep native discovery. |
+
+Check the result. The command only reads your settings and the daemon state.
+
+```console
+skill-router status --agent claude --role replace
+skill-router status --agent codex --role replace
+```
+
+`ok` is `true` when the host's catalog is hidden. For Claude Code, `native_visible` lists the native skills that are still visible, and plugin skills are reported as not checked. With `--role assist`, `ok` is always `true`. The output also shows whether the daemon is running.
+
+Use Assist unless you have measured a benefit from Replace. See [benchmark results](benchmark.md).
+
+## Host limits
+
+The host truncates or drops context that is too long. Claude Code caps `additionalContext` at 10,000 characters. Codex caps it at about 2,500 tokens by default. A Shortlist of 8 entries is well below both, because the hook limits each name to 64 characters and each description to 160.
 
 ## Run the isolated host checks
 

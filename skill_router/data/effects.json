@@ -1,0 +1,22 @@
+{
+  "accessibility-audit": "read-only",
+  "api-design": "modifying",
+  "audio-transcription": "modifying",
+  "benchmark": "read-only",
+  "code-review": "read-only",
+  "csv-cleanup": "modifying",
+  "database-migrations": "modifying",
+  "diagnosing-bugs": "read-only",
+  "documents": "modifying",
+  "imagegen": "modifying",
+  "meeting-minutes": "modifying",
+  "mermaid-diagrams": "modifying",
+  "pdf": "modifying",
+  "presentations": "modifying",
+  "qa": "modifying",
+  "qa-only": "read-only",
+  "release-notes": "modifying",
+  "spreadsheets": "modifying",
+  "subtitle-translation": "modifying",
+  "unit-tests": "modifying"
+}

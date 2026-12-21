@@ -1,12 +1,13 @@
 import json
-import re
-import subprocess
+import os
+import sqlite3
 import sys
 from pathlib import Path
 
 import pytest
 
 from skill_router.service import Router
+from skill_router.store import Conflict
 
 mcp = pytest.importorskip("mcp")
 anyio = pytest.importorskip("anyio")
@@ -16,7 +17,7 @@ stdio = pytest.importorskip("mcp.client.stdio")
 from skill_router.mcp_server import create_server  # noqa: E402
 
 pytestmark = pytest.mark.anyio
-_PUBLIC = {"search_skills", "route_task", "read_skill"}
+_PUBLIC = {"search_skills", "recall_skills", "register_plan", "read_skill"}
 _ADMIN = {"inspect_skills", "preview_changes", "apply_changes"}
 
 
@@ -70,59 +71,69 @@ async def call(session, tool, *, error=None, **args):
     return body
 
 
-async def test_real_sdk_stdio_with_saved_hook_plan(router):
+def steps(items, *names):
+    by_name = {item["name"]: item for item in items}
+    return [{"id": by_name[n]["id"], "fingerprint": by_name[n]["fingerprint"]} for n in names]
+
+
+async def test_real_sdk_stdio_recall_plan_read_and_revise(router):
     root = Path(__file__).resolve().parents[1]
-    common = [
-        "--db",
-        str(router.database),
-        "--project",
-        str(router.project),
-        "--agent",
-        router.agent,
-    ]
-    event = {
-        "hook_event_name": "UserPromptSubmit",
-        "cwd": str(router.project),
-        "prompt": "壓測，再輸出 PDF",
-    }
-    hook = subprocess.run(
-        [sys.executable, "-m", "skill_router", "hook", *common, "--deadline", "10"],
-        input=json.dumps(event).encode(),
-        capture_output=True,
-        cwd=root,
-        check=True,
-        timeout=15,
-    )
-    instructions = json.loads(hook.stdout)["hookSpecificOutput"]["additionalContext"]
-    (plan_id,) = re.findall(r'"plan_id"\s*:\s*"([a-f0-9]{32})"', instructions)
     params = stdio.StdioServerParameters(
         command=sys.executable,
-        args=["-m", "skill_router", "mcp", *common],
+        args=[
+            "-m",
+            "skill_router",
+            "mcp",
+            "--db",
+            str(router.database),
+            "--project",
+            str(router.project),
+            "--agent",
+            router.agent,
+        ],
         cwd=root,
+        # The SDK passes only a safe subset of the environment; keep the daemon private.
+        env={
+            "SKILL_ROUTER_STATE": os.environ["SKILL_ROUTER_STATE"],
+            "SKILL_ROUTER_DAEMON": "off",
+        },
     )
+    query = "measure performance then generate pdf"
     with anyio.fail_after(30):
         async with stdio.stdio_client(params) as streams, mcp.ClientSession(*streams) as session:
             await session.initialize()
             tools = (await session.list_tools()).tools
             assert {tool.name for tool in tools} == _PUBLIC
             assert all(tool.inputSchema["additionalProperties"] is False for tool in tools)
-            resumed = await call(session, "route_task", plan_id=plan_id)
-            assert resumed["reused"] and resumed["requests"] == 0
-            assert [s["name"] for s in resumed["steps"]] == ["benchmark", "pdf"]
-            assert not {"candidates", "excluded", "semantic", "path"} & resumed.keys()
-            first, second = resumed["steps"]
+            recalled = await call(session, "recall_skills", query=query)
+            # Lexical-only evidence is capped below the Shortlist threshold, and nothing is stored.
+            assert recalled["requests"] == 0 and recalled["shortlist"] == []
+            assert {"benchmark", "pdf"} <= {i["name"] for i in recalled["items"]}
+            assert not {"candidates", "excluded", "semantic", "plan_id", "path"} & recalled.keys()
+            assert all("path" not in item for item in recalled["items"])
+            plan = await call(
+                session, "register_plan", steps=steps(recalled["items"], "benchmark", "pdf")
+            )
+            first, second = plan["steps"]
+            assert [first["name"], second["name"]] == ["benchmark", "pdf"]
+            assert plan["revision"] == recalled["revision"] and "reused" not in plan
+            same = await call(session, "register_plan", previous=plan["plan_id"])
+            assert same["reused"] and same["plan_id"] == plan["plan_id"]
+            assert [s["id"] for s in same["steps"]] == [first["id"], second["id"]]
             body = await call(
                 session,
                 "read_skill",
                 id=first["id"],
                 fingerprint=first["fingerprint"],
-                plan_id=plan_id,
+                plan_id=plan["plan_id"],
             )
             assert "BODY FOR benchmark" in body["content"]
-            revised = await call(session, "route_task", query="不用 PDF", previous=plan_id)
+            revised = await call(
+                session, "register_plan", previous=plan["plan_id"], remove=[second["id"]]
+            )
             assert revised["removed"] == [second["id"]]
             assert [s["name"] for s in revised["steps"]] == ["benchmark"]
-            await call(session, "route_task", plan_id=plan_id, error="conflict")
+            await call(session, "register_plan", previous=plan["plan_id"], error="conflict")
             await call(
                 session,
                 "read_skill",
@@ -131,7 +142,18 @@ async def test_real_sdk_stdio_with_saved_hook_plan(router):
                 plan_id=revised["plan_id"],
                 error="conflict",
             )
-            summary = await call(session, "search_skills", query="壓測")
+            added = await call(
+                session,
+                "register_plan",
+                previous=revised["plan_id"],
+                add=steps(recalled["items"], "pdf"),
+            )
+            assert [s["name"] for s in added["steps"]] == ["benchmark", "pdf"]
+            gone = await call(session, "register_plan", previous=added["plan_id"], cancel=True)
+            assert gone["plan_id"] is None and gone["steps"] == []
+            assert set(gone["removed"]) == {first["id"], second["id"]}
+            await call(session, "register_plan", previous=added["plan_id"], error="conflict")
+            summary = await call(session, "search_skills", query="performance")
             assert summary["items"][0]["id"] == first["id"]
 
 
@@ -139,6 +161,7 @@ async def test_no_admin_or_permission_overrides_by_default(router):
     with pytest.raises(ValueError):
         create_server(router, admin="false")
     async with connect(router) as session:
+        assert not {"route_task"} & {t.name for t in (await session.list_tools()).tools}
         for tool in sorted(_ADMIN):
             await call(session, tool, error="forbidden")
         for field in (
@@ -150,16 +173,37 @@ async def test_no_admin_or_permission_overrides_by_default(router):
             "mode",
             "privacy",
             "manual",
+            "role",
+            "model",
+            "plan_id",
         ):
             await call(
                 session,
-                "route_task",
-                query="壓測",
+                "recall_skills",
+                query="pdf",
                 error="invalid_request",
                 **{field: "private-text"},
             )
-        await call(session, "route_task", plan_id="123", query="new", error="invalid_request")
-        await call(session, "route_task", error="invalid_request")
+        await call(session, "recall_skills", error="invalid_request")
+        await call(session, "recall_skills", query="", error="invalid_request")
+        await call(session, "recall_skills", query="pdf", limit=9, error="invalid_request")
+        await call(session, "register_plan", error="invalid_request")
+        await call(session, "register_plan", steps=[], error="invalid_request")
+        await call(session, "register_plan", remove=["a"], error="invalid_request")
+        await call(session, "register_plan", cancel=False, previous="a", error="invalid_request")
+        await call(
+            session,
+            "register_plan",
+            steps=[{"id": "a", "fingerprint": "b", "path": "private-text"}],
+            error="invalid_request",
+        )
+        await call(
+            session,
+            "register_plan",
+            steps=[{"id": "a", "fingerprint": "b"}],
+            previous="c",
+            error="invalid_request",
+        )
         await call(session, "search_skills", limit=11, error="invalid_request")
         summary = await call(session, "search_skills")
         assert summary["total"] == 4
@@ -170,17 +214,69 @@ async def test_no_admin_or_permission_overrides_by_default(router):
         assert "not_automatic" in restricted["unavailable"]
         args = {key: restricted[key] for key in ("id", "fingerprint")}
         await call(session, "read_skill", **args, error="conflict")
+        await call(session, "register_plan", steps=[args], error="conflict")
         await call(session, "read_skill", **args, manual=True, error="invalid_request")
         await call(session, "read_skill", **args, path="private-text", error="invalid_request")
 
 
-async def test_route_without_hook_and_withheld_metadata(router):
+async def test_recall_without_hook_withholds_metadata_and_never_selects(router):
     async with connect(router) as session:
-        task = await call(session, "route_task", query="跑壓測")
-        assert task["kind"] == "direct" and not task["reused"]
-        assert len(task["steps"]) == 1 and task["steps"][0]["name"] == "benchmark"
-        assert task["plan_id"] and task["actual_mode"] == "local"
-        assert not {"candidates", "excluded", "path"} & task.keys()
+        recalled = await call(session, "recall_skills", query="measure performance", limit=3)
+        assert recalled["items"][0]["name"] == "benchmark" and len(recalled["items"]) <= 3
+        assert recalled["actual_mode"] == "local" and recalled["shortlist"] == []
+        assert not {"steps", "plan_id", "kind", "excluded", "path"} & recalled.keys()
+        # Ineligible versions are never recalled and the unavailable restricted skill stays out.
+        assert "restricted" not in {i["name"] for i in recalled["items"]}
+        assert "private-store" not in json.dumps(recalled)
+        assert str(router.project) not in json.dumps(recalled)
+        assert "BODY FOR" not in json.dumps(recalled)
+        await call(session, "recall_skills", query="pdf PRIVATE_TASK_987")
+        every = await call(session, "recall_skills", query="archive example")
+        custom = next(i for i in every["items"] if i["name"] == "custom")
+        assert "private-store" not in custom["description"] and "path" not in custom
+        with sqlite3.connect(router.database) as db:
+            tables = [r[0] for r in db.execute("select name from sqlite_master where type='table'")]
+            stored = json.dumps(
+                [row for t in tables for row in db.execute(f'select * from "{t}"')], default=str
+            )
+        assert "PRIVATE_TASK_987" not in stored and "archive example" not in stored
+
+
+async def test_plans_conflict_across_agents_and_catalog_changes(router):
+    items = router.recall("measure performance then generate pdf")["items"]
+    async with connect(router) as session:
+        plan = await call(session, "register_plan", steps=steps(items, "benchmark", "pdf"))
+        other = Router(router.database, router.project, "claude")
+        with pytest.raises(Conflict):
+            other.plan(previous=plan["plan_id"])
+        stale = steps(items, "pdf")
+        stale[0]["fingerprint"] = "0" * 64
+        await call(session, "register_plan", steps=stale, error="conflict")
+        await call(
+            session,
+            "register_plan",
+            steps=steps(items, "pdf", "pdf"),
+            error="invalid_request",
+        )
+        await call(
+            session,
+            "register_plan",
+            previous=plan["plan_id"],
+            remove=["not-in-plan"],
+            error="invalid_request",
+        )
+        path = router.project / "預設 來源" / "pdf" / "SKILL.md"
+        path.write_text(path.read_text(encoding="utf-8") + "changed", encoding="utf-8")
+        router.scan(only_custom=True)
+        await call(session, "register_plan", previous=plan["plan_id"], error="conflict")
+        await call(
+            session,
+            "register_plan",
+            previous=plan["plan_id"],
+            remove=[items[0]["id"]],
+            error="conflict",
+        )
+        await call(session, "register_plan", steps=steps(items, "pdf"), error="conflict")
 
 
 async def test_version_bound_chunks_and_current_file_checks(router):
@@ -228,21 +324,24 @@ async def test_admin_can_inspect_semantic_evidence_without_model_configuration(r
         info = await call(session, "inspect_skills", view="pending", query="custom")
         (item,) = info["items"]
         assert not item["category"] and item["pending"]
+        # A tied Effect lead leaves the Effect unknown, so smart waits for a reviewer.
         assert item["proposal"] == {
             "reason": "semantic",
             "category": "Development/Testing/QA",
             "tags": ["browser", "test"],
+            "effect": None,
             "model": "minilm",
             "similarity": 0.96,
             "margin": 0.86,
         }
+        assert item["effect"] is None
         public = await call(session, "search_skills", query="custom")
         assert "proposal" not in public["items"][0] and "private-store" not in str(info)
         await call(
             session,
             "preview_changes",
             revision=info["revision"],
-            changes=[{"action": "config", "values": {"classification": "rules"}}],
+            changes=[{"action": "config", "values": {"classification": "manual"}}],
             error="invalid_request",
         )
         op = await call(
@@ -265,12 +364,23 @@ async def test_admin_review_and_undo_are_versioned_and_one_shot(router):
             "action": "edit",
             "id": item["id"],
             "category": "Documents/Text",
+            "effect": "modifying",
             "add": ["verified"],
         }
+        for bad in ({"effect": "maybe"}, {"clear_effect": False}):
+            await call(
+                session,
+                "preview_changes",
+                changes=[{**change, **bad}],
+                revision=pending["revision"],
+                error="invalid_request",
+            )
         preview = await call(
             session, "preview_changes", changes=[change], revision=pending["revision"]
         )
-        assert not preview["applied"] and preview["changes"][0]["after"]["tags"] == ["verified"]
+        (diff,) = preview["changes"]
+        assert not preview["applied"] and diff["after"]["tags"] == ["verified"]
+        assert (diff["before"]["effect"], diff["after"]["effect"]) == (None, "modifying")
         operation = preview["operation"]
         await call(
             session, "apply_changes", operation=operation, confirm=False, error="invalid_request"
@@ -280,13 +390,17 @@ async def test_admin_review_and_undo_are_versioned_and_one_shot(router):
             await call(other, "apply_changes", operation=operation, confirm=True, error="forbidden")
         done = await call(session, "apply_changes", operation=operation, confirm=True)
         assert done["applied"] and router.search(tag="verified")["total"] == 1
+        detail = await call(session, "inspect_skills", view="catalog", query="custom")
+        assert detail["items"][0]["effect"] == "modifying"
         await call(session, "apply_changes", operation=operation, confirm=True, error="forbidden")
         status = await call(session, "inspect_skills", view="operation", operation=operation)
         assert status["result"] == router.config()["revision"]
         undo = await call(session, "preview_changes", undo=operation, revision=done["result"])
         assert undo["undo_of"] == operation
+        assert undo["changes"][0]["after"]["effect"] is None
         await call(session, "apply_changes", operation=undo["operation"], confirm=True)
         assert router.search(tag="verified")["total"] == 0
+        assert router.search("custom")["items"][0]["effect"] is None
 
 
 async def test_stale_previews_and_external_operation_ids_rejected(router):

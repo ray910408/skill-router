@@ -14,28 +14,13 @@ SPACE = "a" * 64
 TOP, SECOND = TOPICS[:2]
 PRIVATE = "unpublished skill description"
 ITEMS = {"internal-id": PRIVATE}
-# Freeze the original 14 calibration inputs for the model-level check. The
-# scanner may recognize more of them through lexical rules in later versions.
-CALIBRATION = {
-    "browser-contract-check",
-    "throughput-lab",
-    "patch-inspector",
-    "incident-tracer",
-    "service-contract-studio",
-    "meeting-decision-capture",
-    "schema-rollforward-kit",
-    "vector-illustration-maker",
-    "trail-photo-journal",
-    "coffee-roast-notes",
-    "boardgame-night-host",
-    "home-workout-coach",
-    "family-recipe-archivist",
-    "birdwatching-logbook",
-}
 
 
-def _ranking(score=0.7, runner_up=0.5):
-    return [(TOP.category, score), (SECOND.category, runner_up)] + [
+def _ranking(score=0.7, runner_up=0.5, read=0.2, modify=0.3):
+    effects = [("effect:read-only", read), ("effect:modifying", modify)]
+    if isinstance(modify, float) and modify > read:
+        effects.reverse()
+    return [(TOP.category, score), (SECOND.category, runner_up), *effects] + [
         (topic.category, -0.1) for topic in TOPICS[2:]
     ]
 
@@ -46,14 +31,17 @@ def _result(**overrides):
 
 @pytest.mark.parametrize(
     ("model", "high_score", "low_score", "narrow_runner"),
-    [("minilm", 0.6, 0.46, 0.56), ("e5", 0.87, 0.83, 0.86)],
+    [("minilm", 0.6, 0.46, 0.58), ("e5", 0.87, 0.84, 0.8699)],
 )
 def test_floor_margin_and_suggestion(
     monkeypatch, tmp_path, model, high_score, low_score, narrow_runner
 ):
     def search(queries, documents, config, cache):
         assert queries == ["accepted", "low score", "small margin"]
-        assert set(documents) == {t.category for t in TOPICS}
+        assert set(documents) == {t.category for t in TOPICS} | {
+            "effect:read-only",
+            "effect:modifying",
+        }
         assert all(text not in documents.values() for text in queries)
         return [
             _ranking(high_score, 0.4),
@@ -66,20 +54,53 @@ def test_floor_margin_and_suggestion(
     suggestions, status = topic_review.propose(
         items, {"model": model, "threshold": 0}, tmp_path / "db"
     )
-    assert suggestions == {
-        "a": {
-            "category": TOP.category,
-            "aliases": list(TOP.phrases),
-            "tags": list(TOP.tags),
-            "reason": "semantic",
-            "high": False,
-            "similarity": high_score,
-            "margin": round(high_score - 0.4, 6),
-            "model": model,
-            "space": SPACE,
-        }
+    assert suggestions["a"] == {
+        "category": TOP.category,
+        "tags": list(TOP.tags),
+        "reason": "semantic",
+        "high": True,
+        "similarity": high_score,
+        "margin": round(high_score - 0.4, 6),
+        "model": model,
+        "space": SPACE,
+        "effect": "modifying",
+        "effect_reason": "semantic",
+        "effect_high": True,
+        "effect_margin": -0.1,
     }
+    for key in ("b", "z"):
+        assert suggestions[key]["reason"] == "uncertain" and not suggestions[key]["high"]
+        assert suggestions[key]["category"] == "" and suggestions[key]["tags"] == []
     assert status == {**_result(model=model), "evaluated": 3, "suggested": 1}
+
+
+@pytest.mark.parametrize(
+    ("model", "runner_up", "read", "modify", "effect", "high"),
+    [
+        ("minilm", 0.85, 0.2, 0.3, "modifying", False),
+        ("minilm", 0.4, 0.3, 0.29, None, False),
+        ("minilm", 0.4, 0.3, 0.2, "read-only", False),
+        ("minilm", 0.4, 0.35, 0.05, "read-only", True),
+        ("minilm", 0.4, 0.2, 0.22, "modifying", True),
+        ("e5", 0.4, 0.3, 0.299, None, False),
+        ("e5", 0.4, 0.3, 0.295, "read-only", False),
+        ("e5", 0.4, 0.3, 0.29, "read-only", True),
+    ],
+)
+def test_effect_margin_and_review_free_read_only_lead(
+    monkeypatch, tmp_path, model, runner_up, read, modify, effect, high
+):
+    def search(queries, documents, config, cache):
+        return [_ranking(0.9, runner_up, read, modify)], _result(model=model)
+
+    monkeypatch.setattr(topic_review, "semantic_search_many", search)
+    suggestions, _ = topic_review.propose(ITEMS, {"model": model}, tmp_path / "db")
+    proposal = suggestions["internal-id"]
+    assert proposal["effect"] == effect
+    assert proposal["effect_reason"] == ("semantic" if effect else "uncertain")
+    assert proposal["effect_margin"] == round(read - modify, 6)
+    # A smart policy applies a proposal only when both parts are confident.
+    assert (proposal["high"] and proposal["effect_high"]) == high
 
 
 @pytest.mark.parametrize(
@@ -127,7 +148,7 @@ def test_batch_deadline_query_bound_and_initial_cache_hits(monkeypatch, tmp_path
         assert sum(map(len, queries)) <= 65_536
         calls.append((len(queries), config["timeout"]))
         now += 1.25
-        return [_ranking() for _ in queries], _result(cache_hits=2 if len(calls) == 1 else 22)
+        return [_ranking() for _ in queries], _result(cache_hits=2 if len(calls) == 1 else 24)
 
     monkeypatch.setattr(topic_review, "semantic_search_many", search)
     monkeypatch.setattr(topic_review, "monotonic", lambda: now)
@@ -194,50 +215,24 @@ def test_late_success_is_discarded(monkeypatch, tmp_path):
     os.environ.get("SKILL_ROUTER_MODEL_TESTS") != "1",
     reason="set SKILL_ROUTER_MODEL_TESTS=1 with the official local model artifacts installed",
 )
-@pytest.mark.parametrize(
-    ("model", "expected"),
-    [
-        (
-            "minilm",
-            {
-                "throughput-lab",
-                "meeting-decision-capture",
-                "schema-rollforward-kit",
-                "vector-illustration-maker",
-            },
-        ),
-        (
-            "e5",
-            {
-                "throughput-lab",
-                "meeting-decision-capture",
-                "schema-rollforward-kit",
-                "patch-inspector",
-            },
-        ),
-    ],
-)
-def test_real_models_suggest_categories_and_cache_only_taxonomy(tmp_path, model, expected):
+@pytest.mark.parametrize(("model", "correct"), [("minilm", 38), ("e5", 39)])
+def test_real_models_reproduce_the_calibration_fit_and_cache_only_prototypes(
+    tmp_path, model, correct
+):
     fixture = Path(__file__).with_name("fixtures") / "classification.json"
     rows = json.loads(fixture.read_text(encoding="utf-8"))
-    unknown = [row for row in rows if row["name"] in CALIBRATION]
-    items = {row["name"]: f"{row['name']}: {row['description']}" for row in unknown}
-    assert items.keys() == CALIBRATION
+    items = {row["name"]: f"{row['name']}: {row['description']}" for row in rows}
     cache = tmp_path / "vectors.sqlite"
     config = {"model": model, "timeout": 20}
     suggestions, status = topic_review.propose(items, config, cache)
     assert status["fallback"] is None, status
     assert status["evaluated"] == len(items) and status["cache_hits"] == 0
-    assert suggestions.keys() == expected
-    assert all(
-        suggestions[row["name"]]["category"] == row["expected"]
-        for row in unknown
-        if row["name"] in suggestions
-    )
+    # An empty expected label is correct when the model abstains.
+    assert sum(suggestions[row["name"]]["category"] == row["expected"] for row in rows) == correct
 
     repeated, warm = topic_review.propose(items, config, cache)
     assert repeated == suggestions
-    assert warm == {**status, "cache_hits": len(TOPICS)}
+    assert warm == {**status, "cache_hits": len(topic_review._DOCUMENTS)}
     with closing(sqlite3.connect(cache)) as db:
         recorded = set(db.execute("SELECT space, digest FROM vectors"))
     assert recorded == {

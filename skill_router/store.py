@@ -3,11 +3,12 @@
 import hashlib
 import json
 import os
+import re
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-from .classify import normalize, suggest
+from .classify import normalize, tool_effect
 from .sources import Record
 
 SCHEMA = """
@@ -19,7 +20,9 @@ CREATE TABLE IF NOT EXISTS records (
     id TEXT UNIQUE NOT NULL, project TEXT NOT NULL, data TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS project_records ON records(project);
-CREATE VIRTUAL TABLE IF NOT EXISTS words USING fts5(name, description, aliases, labels);
+CREATE VIRTUAL TABLE IF NOT EXISTS words USING fts5(
+    name, description, aliases, labels, tokenize='porter unicode61'
+);
 CREATE TABLE IF NOT EXISTS decisions(id TEXT PRIMARY KEY, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS settings(scope TEXT PRIMARY KEY, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS operations(
@@ -39,6 +42,20 @@ CREATE TABLE IF NOT EXISTS outcomes(
     PRIMARY KEY(skill,fingerprint,agent,category)
 );
 """
+
+
+# Kana, CJK ideographs and Hangul. unicode61 keeps a whole run as one token.
+_CJK = re.compile(r"[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af]+")
+
+
+def segment(value: str) -> str:
+    """Normalize and split CJK runs into overlapping bigrams for the full-text index."""
+
+    def pairs(match):
+        run = match.group()
+        return " " + " ".join(run[i : i + 2] for i in range(max(1, len(run) - 1))) + " "
+
+    return _CJK.sub(pairs, normalize(value))
 
 
 class Conflict(ValueError):
@@ -72,9 +89,30 @@ def connect(path: Path):
             db.executescript(
                 "BEGIN IMMEDIATE;\n" + ROUTING_SCHEMA + "\nPRAGMA user_version=2;\nCOMMIT;"
             )
+        if db.execute("PRAGMA user_version").fetchone()[0] == 2:
+            _segment_words(db)
         yield db
     finally:
         db.close()
+
+
+def _segment_words(db):
+    """Rebuild the full-text index with CJK bigrams and English stemming."""
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        if db.execute("PRAGMA user_version").fetchone()[0] != 2:
+            return
+        db.execute("DROP TABLE IF EXISTS words")
+        db.execute(
+            "CREATE VIRTUAL TABLE words USING fts5("
+            "name, description, aliases, labels, tokenize='porter unicode61')"
+        )
+        rows = db.execute(
+            "SELECT r.rowid, r.data, d.data FROM records r JOIN decisions d USING(id)"
+        ).fetchall()
+        for rowid, data, decision in rows:
+            index_words(db, rowid, materialize(json.loads(data), json.loads(decision)))
+        db.execute("PRAGMA user_version=3")
 
 
 def revision(db) -> dict:
@@ -115,20 +153,50 @@ def entry(record: Record, project: Path) -> dict:
         "manual": record.manual,
         "requires": list(record.requires),
         "version": record.version,
+        "declared_effect": record.effect,
+        "allowed_tools": list(record.tools),
     }
+
+
+def proposal(item: dict, semantic: dict | None = None, reason="manual") -> dict:
+    """Add the Effect that the author or allowed-tools settles to a model suggestion."""
+    result = dict(semantic or {}) or {
+        "category": "",
+        "tags": [],
+        "reason": reason,
+        "high": False,
+        "effect": None,
+        "effect_reason": reason,
+        "effect_high": False,
+    }
+    declared = item.get("declared_effect")
+    known = declared or tool_effect(item.get("allowed_tools", []))
+    if known:
+        result.pop("effect_margin", None)
+        result.update(
+            effect=known, effect_reason="declared" if declared else "tools", effect_high=True
+        )
+    return result
 
 
 def classify(item: dict, previous: dict, *, reevaluate=False, proposed=None) -> dict:
     if proposed is None:
-        proposed = suggest(item["name"], item["description"])
+        proposed = proposal(item)
     signature = digest([item["fingerprint"], proposed])
     if not reevaluate and previous.get("signature") == signature:
         return previous
     state = {**previous, "signature": signature, "proposal": proposed}
-    apply_now = item["policy"] == "auto" or item["policy"] == "smart" and proposed["high"]
-    changed_manual = "category" in previous and previous["category"] != proposed["category"]
+    confident = proposed["high"] and proposed.get("effect_high", False)
+    apply_now = item["policy"] == "auto" or item["policy"] == "smart" and confident
+    effect = proposed.get("effect") or ""
+    changed_manual = ("category" in previous and previous["category"] != proposed["category"]) or (
+        "effect" in previous and previous["effect"] != effect
+    )
     # Losing a match (including an unavailable model) must not erase the active label.
-    lost_match = not proposed["category"] and previous.get("automatic", {}).get("category")
+    automatic = previous.get("automatic", {})
+    lost_match = (not proposed["category"] and automatic.get("category")) or (
+        not effect and automatic.get("effect")
+    )
     if state.get("skipped") == signature:
         state["pending"] = False
     elif apply_now and not changed_manual and not lost_match:
@@ -143,11 +211,14 @@ def materialize(item: dict, decision: dict) -> dict:
     auto = decision.get("automatic", {})
     tags = set(auto.get("tags", [])) | set(decision.get("add", []))
     tags.difference_update(decision.get("remove", []))
+    # Declared > manual > automatic. A manual "" deliberately leaves the Effect unknown.
+    effect = item.get("declared_effect") or decision.get("effect", auto.get("effect"))
     return {
         **item,
         "category": decision.get("category", auto.get("category", "")),
         "tags": sorted(tags),
-        "aliases": auto.get("aliases", []),
+        "aliases": [],
+        "effect": effect or None,
         "pending": decision["pending"],
         "proposal": decision["proposal"],
     }
@@ -159,10 +230,10 @@ def index_words(db, rowid: int, item: dict):
         "INSERT INTO words(rowid,name,description,aliases,labels) VALUES(?,?,?,?,?)",
         (
             rowid,
-            normalize(item["name"]),
-            normalize(item["description"]),
-            " ".join(item["aliases"]),
-            " ".join([item["category"], *item["tags"]]),
+            segment(item["name"]),
+            segment(item["description"]),
+            segment(" ".join(item["aliases"])),
+            segment(" ".join([item["category"], *item["tags"]])),
         ),
     )
 
@@ -179,7 +250,7 @@ def fetch(db, project: Path) -> list[dict]:
 def prepare(db, project: Path, records: list[Record], *, reevaluate=False, supplement=None) -> dict:
     # Calculate outside the write lock. Even a concurrent settings edit invalidates the result.
     prior = {r[0]: json.loads(r[1]) for r in db.execute("SELECT id,data FROM decisions")}
-    items, proposals = {}, {}
+    items = {}
     for record in records:
         item = entry(record, project)
         key = item["id"]
@@ -188,33 +259,27 @@ def prepare(db, project: Path, records: list[Record], *, reevaluate=False, suppl
                 raise ValueError("inconsistent duplicate source")
             continue
         items[key] = item
-        proposals[key] = suggest(item["name"], item["description"])
-    fallback_model = None
+    suggestions, fallback_model = {}, None
     if supplement is not None:
-        unknown = {
-            key: f"{item['name']}: {item['description']}"[:4096]
-            for key, item in items.items()
-            if proposals[key]["reason"] == "no_rule"
-        }
-        extra, status = supplement(unknown)
+        texts = {key: f"{i['name']}: {i['description']}"[:4096] for key, i in items.items()}
+        suggestions, status = supplement(texts)
         if status["fallback"]:
-            fallback_model = status["model"]
-        else:
-            proposals.update({key: extra[key] for key in unknown.keys() & extra.keys()})
+            suggestions, fallback_model = {}, status["model"]
+    reason = "manual" if supplement is None else "no_model"
     batch = {}
     for key, item in items.items():
         old = prior.get(key, {})
         last = old.get("proposal", {})
         if (
             fallback_model
-            and proposals[key]["reason"] == "no_rule"
             and last.get("model") == fallback_model
             and old["signature"] == digest([item["fingerprint"], last])
         ):
             # A failed inference cannot promote a prior suggestion under a new policy.
             state = old
         else:
-            state = classify(item, old, reevaluate=reevaluate, proposed=proposals[key])
+            proposed = proposal(item, suggestions.get(key), reason)
+            state = classify(item, old, reevaluate=reevaluate, proposed=proposed)
         batch[key] = (item, state)
     return batch
 

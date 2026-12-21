@@ -1,0 +1,8152 @@
+{
+ "assist/blind": {
+  "dataset": "blind",
+  "fixture_hash": "41f62874955fd2b1b6bb8f05929a0c6701a5f40dc8b0eea1e265c30e971d4282",
+  "agent": "codex",
+  "role": "assist",
+  "environment": {
+   "python": "3.13.9",
+   "sqlite": "3.51.0",
+   "os": "Windows",
+   "arch": "AMD64"
+  },
+  "tokenizer": null,
+  "timeout": 20,
+  "effect": {
+   "accuracy": 0.8,
+   "items": 20,
+   "errors": [
+    "accessibility-audit",
+    "documents",
+    "qa",
+    "unit-tests"
+   ]
+  },
+  "runs": [
+   {
+    "cases": 80,
+    "positive_cases": 62,
+    "negative_cases": 18,
+    "required_steps": 80,
+    "recall_at_1": 0.55,
+    "recall_at_3": 0.6625,
+    "recall_at_5": 0.675,
+    "complete_at_1": 0.5323,
+    "complete_at_3": 0.6613,
+    "complete_at_5": 0.6774,
+    "shortlist_recall": 0.0,
+    "shortlist_complete": 0.0,
+    "mean_shortlist": 0.0,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 1.0,
+    "forbidden_listed": 0,
+    "calibration": {
+     "ece": 0.0185,
+     "brier": 0.0529,
+     "items": 600
+    },
+    "exact": null,
+    "breakdown": {
+     "en": {
+      "cases": 28,
+      "correct": 22
+     },
+     "negative": {
+      "cases": 10,
+      "correct": 10
+     },
+     "zh-TW": {
+      "cases": 32,
+      "correct": 20
+     },
+     "single": {
+      "cases": 28,
+      "correct": 21
+     },
+     "multi": {
+      "cases": 16,
+      "correct": 7
+     },
+     "contrast": {
+      "cases": 12,
+      "correct": 7
+     },
+     "none": {
+      "cases": 8,
+      "correct": 8
+     },
+     "explicit": {
+      "cases": 6,
+      "correct": 6
+     },
+     "mixed": {
+      "cases": 20,
+      "correct": 17
+     }
+    },
+    "failures": [
+     {
+      "id": "B007",
+      "expected": [
+       "qa"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B009",
+      "expected": [
+       "benchmark"
+      ],
+      "ranked": [
+       "api-design"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B010",
+      "expected": [
+       "benchmark",
+       "diagnosing-bugs"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B013",
+      "expected": [
+       "mermaid-diagrams"
+      ],
+      "ranked": [
+       "qa"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B024",
+      "expected": [
+       "benchmark"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B025",
+      "expected": [
+       "qa-only",
+       "qa"
+      ],
+      "ranked": [
+       "qa",
+       "diagnosing-bugs",
+       "spreadsheets",
+       "release-notes",
+       "pdf"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B027",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests"
+      ],
+      "ranked": [
+       "csv-cleanup"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B029",
+      "expected": [
+       "spreadsheets"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B040",
+      "expected": [
+       "audio-transcription"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B043",
+      "expected": [
+       "qa-only"
+      ],
+      "ranked": [
+       "release-notes",
+       "qa",
+       "spreadsheets",
+       "subtitle-translation",
+       "unit-tests"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B046",
+      "expected": [
+       "presentations"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B048",
+      "expected": [
+       "api-design",
+       "mermaid-diagrams",
+       "documents"
+      ],
+      "ranked": [
+       "api-design",
+       "mermaid-diagrams",
+       "presentations",
+       "subtitle-translation",
+       "diagnosing-bugs"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B054",
+      "expected": [
+       "diagnosing-bugs",
+       "database-migrations"
+      ],
+      "ranked": [
+       "database-migrations",
+       "api-design",
+       "release-notes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B055",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B058",
+      "expected": [
+       "subtitle-translation"
+      ],
+      "ranked": [
+       "presentations",
+       "audio-transcription"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B059",
+      "expected": [
+       "imagegen",
+       "presentations"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B060",
+      "expected": [
+       "imagegen"
+      ],
+      "ranked": [
+       "qa",
+       "spreadsheets",
+       "pdf",
+       "imagegen",
+       "unit-tests"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B073",
+      "expected": [
+       "release-notes",
+       "presentations"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B074",
+      "expected": [
+       "unit-tests"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B079",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "qa",
+       "release-notes",
+       "database-migrations",
+       "qa-only"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B080",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "documents"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "subtitle-translation",
+       "mermaid-diagrams",
+       "imagegen",
+       "pdf"
+      ],
+      "shortlist": []
+     }
+    ],
+    "samples": 80,
+    "p50_ms": 9.924,
+    "p95_ms": 13.482,
+    "model": "off",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 21.107,
+    "warmup": {
+     "model": "off",
+     "space": null,
+     "fallback": null,
+     "cache_hits": 0
+    },
+    "cache_hits": 0,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 80,
+     "p50_ms": 9.934,
+     "p95_ms": 13.494
+    },
+    "hook": {
+     "samples": 50,
+     "p50_ms": 133.19,
+     "p95_ms": 154.365,
+     "max_ms": 160.163,
+     "answered": 0,
+     "cold_ms": 349.312
+    },
+    "context_tokens": null,
+    "components": null
+   },
+   {
+    "cases": 80,
+    "positive_cases": 62,
+    "negative_cases": 18,
+    "required_steps": 80,
+    "recall_at_1": 0.6,
+    "recall_at_3": 0.85,
+    "recall_at_5": 0.9625,
+    "complete_at_1": 0.5645,
+    "complete_at_3": 0.8065,
+    "complete_at_5": 0.9516,
+    "shortlist_recall": 0.4625,
+    "shortlist_complete": 0.4194,
+    "mean_shortlist": 0.562,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 0.3,
+    "forbidden_listed": 7,
+    "calibration": {
+     "ece": 0.01,
+     "brier": 0.0245,
+     "items": 1600
+    },
+    "exact": null,
+    "breakdown": {
+     "en": {
+      "cases": 28,
+      "correct": 24
+     },
+     "negative": {
+      "cases": 10,
+      "correct": 10
+     },
+     "zh-TW": {
+      "cases": 32,
+      "correct": 25
+     },
+     "single": {
+      "cases": 28,
+      "correct": 23
+     },
+     "multi": {
+      "cases": 16,
+      "correct": 11
+     },
+     "contrast": {
+      "cases": 12,
+      "correct": 10
+     },
+     "none": {
+      "cases": 8,
+      "correct": 8
+     },
+     "explicit": {
+      "cases": 6,
+      "correct": 6
+     },
+     "mixed": {
+      "cases": 20,
+      "correct": 19
+     }
+    },
+    "failures": [
+     {
+      "id": "B007",
+      "expected": [
+       "qa"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "release-notes",
+       "database-migrations",
+       "benchmark",
+       "qa-only"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B009",
+      "expected": [
+       "benchmark"
+      ],
+      "ranked": [
+       "api-design",
+       "qa",
+       "qa-only",
+       "benchmark",
+       "accessibility-audit"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B010",
+      "expected": [
+       "benchmark",
+       "diagnosing-bugs"
+      ],
+      "ranked": [
+       "code-review",
+       "diagnosing-bugs",
+       "unit-tests",
+       "benchmark",
+       "qa-only"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B027",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests"
+      ],
+      "ranked": [
+       "csv-cleanup",
+       "diagnosing-bugs",
+       "code-review",
+       "unit-tests",
+       "meeting-minutes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B029",
+      "expected": [
+       "spreadsheets"
+      ],
+      "ranked": [
+       "benchmark",
+       "documents",
+       "unit-tests",
+       "database-migrations",
+       "spreadsheets"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B043",
+      "expected": [
+       "qa-only"
+      ],
+      "ranked": [
+       "release-notes",
+       "qa",
+       "diagnosing-bugs",
+       "code-review",
+       "qa-only"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B046",
+      "expected": [
+       "presentations"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "benchmark",
+       "release-notes",
+       "presentations",
+       "subtitle-translation"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B048",
+      "expected": [
+       "api-design",
+       "mermaid-diagrams",
+       "documents"
+      ],
+      "ranked": [
+       "api-design",
+       "presentations",
+       "mermaid-diagrams",
+       "meeting-minutes",
+       "documents"
+      ],
+      "shortlist": [
+       "api-design"
+      ]
+     },
+     {
+      "id": "B054",
+      "expected": [
+       "diagnosing-bugs",
+       "database-migrations"
+      ],
+      "ranked": [
+       "database-migrations",
+       "api-design",
+       "release-notes",
+       "code-review",
+       "qa-only"
+      ],
+      "shortlist": [
+       "database-migrations"
+      ]
+     },
+     {
+      "id": "B058",
+      "expected": [
+       "subtitle-translation"
+      ],
+      "ranked": [
+       "audio-transcription",
+       "presentations",
+       "meeting-minutes",
+       "subtitle-translation",
+       "accessibility-audit"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B079",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "benchmark",
+       "qa",
+       "database-migrations",
+       "release-notes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B080",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "documents"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "audio-transcription",
+       "subtitle-translation",
+       "documents",
+       "csv-cleanup"
+      ],
+      "shortlist": [
+       "audio-transcription",
+       "meeting-minutes",
+       "subtitle-translation"
+      ]
+     }
+    ],
+    "samples": 80,
+    "p50_ms": 14.487,
+    "p95_ms": 17.017,
+    "model": "minilm",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 1330.274,
+    "warmup": {
+     "model": "minilm",
+     "space": "5ae4d04deac9b2cbfdaddcdd57e584c5ef6a19705ce2e1afa0b35416fa26278b",
+     "fallback": null,
+     "cache_hits": 0,
+     "name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+     "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+     "dimension": 384,
+     "backend": "onnxruntime-cpu",
+     "runtime": "1.27.0",
+     "precision": "quint8-avx2",
+     "weights_sha256": "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f",
+     "max_length": 128,
+     "threads": 4
+    },
+    "cache_hits": 1600,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 80,
+     "p50_ms": 22.31,
+     "p95_ms": 26.757
+    },
+    "hook": {
+     "samples": 50,
+     "p50_ms": 142.871,
+     "p95_ms": 151.737,
+     "max_ms": 164.465,
+     "answered": 23,
+     "cold_ms": 369.942
+    },
+    "context_tokens": null,
+    "components": null
+   },
+   {
+    "cases": 80,
+    "positive_cases": 62,
+    "negative_cases": 18,
+    "required_steps": 80,
+    "recall_at_1": 0.625,
+    "recall_at_3": 0.875,
+    "recall_at_5": 0.9375,
+    "complete_at_1": 0.5645,
+    "complete_at_3": 0.8387,
+    "complete_at_5": 0.9194,
+    "shortlist_recall": 0.4625,
+    "shortlist_complete": 0.4516,
+    "mean_shortlist": 0.588,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 0.3,
+    "forbidden_listed": 6,
+    "calibration": {
+     "ece": 0.0092,
+     "brier": 0.0277,
+     "items": 1600
+    },
+    "exact": null,
+    "breakdown": {
+     "en": {
+      "cases": 28,
+      "correct": 24
+     },
+     "negative": {
+      "cases": 10,
+      "correct": 10
+     },
+     "zh-TW": {
+      "cases": 32,
+      "correct": 26
+     },
+     "single": {
+      "cases": 28,
+      "correct": 25
+     },
+     "multi": {
+      "cases": 16,
+      "correct": 10
+     },
+     "contrast": {
+      "cases": 12,
+      "correct": 11
+     },
+     "none": {
+      "cases": 8,
+      "correct": 8
+     },
+     "explicit": {
+      "cases": 6,
+      "correct": 6
+     },
+     "mixed": {
+      "cases": 20,
+      "correct": 20
+     }
+    },
+    "failures": [
+     {
+      "id": "B009",
+      "expected": [
+       "benchmark"
+      ],
+      "ranked": [
+       "api-design",
+       "qa-only",
+       "diagnosing-bugs",
+       "qa",
+       "release-notes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B025",
+      "expected": [
+       "qa-only",
+       "qa"
+      ],
+      "ranked": [
+       "qa",
+       "diagnosing-bugs",
+       "release-notes",
+       "qa-only",
+       "unit-tests"
+      ],
+      "shortlist": [
+       "qa"
+      ]
+     },
+     {
+      "id": "B027",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests"
+      ],
+      "ranked": [
+       "csv-cleanup",
+       "diagnosing-bugs",
+       "qa",
+       "unit-tests",
+       "release-notes"
+      ],
+      "shortlist": [
+       "csv-cleanup"
+      ]
+     },
+     {
+      "id": "B040",
+      "expected": [
+       "audio-transcription"
+      ],
+      "ranked": [
+       "release-notes",
+       "meeting-minutes",
+       "documents",
+       "accessibility-audit",
+       "imagegen"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B046",
+      "expected": [
+       "presentations"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "meeting-minutes",
+       "documents",
+       "release-notes",
+       "qa"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B048",
+      "expected": [
+       "api-design",
+       "mermaid-diagrams",
+       "documents"
+      ],
+      "ranked": [
+       "api-design",
+       "presentations",
+       "mermaid-diagrams",
+       "documents",
+       "diagnosing-bugs"
+      ],
+      "shortlist": [
+       "api-design"
+      ]
+     },
+     {
+      "id": "B054",
+      "expected": [
+       "diagnosing-bugs",
+       "database-migrations"
+      ],
+      "ranked": [
+       "database-migrations",
+       "release-notes",
+       "api-design",
+       "qa-only",
+       "csv-cleanup"
+      ],
+      "shortlist": [
+       "database-migrations"
+      ]
+     },
+     {
+      "id": "B055",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "release-notes",
+       "documents",
+       "audio-transcription",
+       "database-migrations"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B079",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "qa",
+       "release-notes",
+       "qa-only",
+       "benchmark"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B080",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "documents"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "subtitle-translation",
+       "audio-transcription",
+       "documents",
+       "imagegen"
+      ],
+      "shortlist": [
+       "meeting-minutes"
+      ]
+     }
+    ],
+    "samples": 80,
+    "p50_ms": 15.541,
+    "p95_ms": 17.276,
+    "model": "e5",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 1830.056,
+    "warmup": {
+     "model": "e5",
+     "space": "0efe0fa7be2cfa737184af064b58264930c16f3576fe84ba5d654ac535b3183c",
+     "fallback": null,
+     "cache_hits": 0,
+     "name": "intfloat/multilingual-e5-small",
+     "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+     "dimension": 384,
+     "backend": "onnxruntime-cpu",
+     "runtime": "1.27.0",
+     "precision": "fp32",
+     "weights_sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+     "max_length": 512,
+     "threads": 4
+    },
+    "cache_hits": 1600,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 80,
+     "p50_ms": 24.202,
+     "p95_ms": 26.421
+    },
+    "hook": {
+     "samples": 50,
+     "p50_ms": 147.41,
+     "p95_ms": 189.153,
+     "max_ms": 233.771,
+     "answered": 29,
+     "cold_ms": 370.305
+    },
+    "context_tokens": null,
+    "components": null
+   }
+  ],
+  "note": "Offline fixture. Order-free recall of required skills, shortlist shown to the host and silence on no-skill cases. Warm route latencies in ms; hook latency includes startup. Context estimates include the hook hint and shortlisted skill bodies only. Host prompts, tool schemas, caching and task completion are unmeasured."
+ },
+ "assist/holdout": {
+  "dataset": "holdout",
+  "fixture_hash": "50d674bda2a6fc30fd5e92f370c98a3e27593342a38dc442b36cc01c6d890a9d",
+  "agent": "codex",
+  "role": "assist",
+  "environment": {
+   "python": "3.13.9",
+   "sqlite": "3.51.0",
+   "os": "Windows",
+   "arch": "AMD64"
+  },
+  "tokenizer": null,
+  "timeout": 20,
+  "effect": {
+   "accuracy": 0.8,
+   "items": 20,
+   "errors": [
+    "accessibility-audit",
+    "documents",
+    "qa",
+    "unit-tests"
+   ]
+  },
+  "runs": [
+   {
+    "cases": 60,
+    "positive_cases": 46,
+    "negative_cases": 14,
+    "required_steps": 64,
+    "recall_at_1": 0.5781,
+    "recall_at_3": 0.75,
+    "recall_at_5": 0.7656,
+    "complete_at_1": 0.5652,
+    "complete_at_3": 0.7174,
+    "complete_at_5": 0.7174,
+    "shortlist_recall": 0.0,
+    "shortlist_complete": 0.0,
+    "mean_shortlist": 0.0,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 1.0,
+    "forbidden_listed": 0,
+    "calibration": {
+     "ece": 0.035,
+     "brier": 0.0373,
+     "items": 702
+    },
+    "exact": null,
+    "breakdown": {
+     "zh-TW": {
+      "cases": 24,
+      "correct": 15
+     },
+     "single": {
+      "cases": 24,
+      "correct": 19
+     },
+     "en": {
+      "cases": 22,
+      "correct": 20
+     },
+     "mixed": {
+      "cases": 14,
+      "correct": 12
+     },
+     "contrast": {
+      "cases": 6,
+      "correct": 5
+     },
+     "negative": {
+      "cases": 8,
+      "correct": 8
+     },
+     "multi": {
+      "cases": 12,
+      "correct": 5
+     },
+     "none": {
+      "cases": 6,
+      "correct": 6
+     },
+     "explicit": {
+      "cases": 4,
+      "correct": 4
+     }
+    },
+    "failures": [
+     {
+      "id": "H011",
+      "expected": [
+       "imagegen"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "H015",
+      "expected": [
+       "csv-cleanup",
+       "spreadsheets",
+       "presentations"
+      ],
+      "ranked": [
+       "csv-cleanup",
+       "spreadsheets"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "H020",
+      "expected": [
+       "imagegen",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "mermaid-diagrams",
+       "csv-cleanup",
+       "qa",
+       "documents"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "H021",
+      "expected": [
+       "audio-transcription"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "H023",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "imagegen",
+       "pdf",
+       "qa",
+       "qa-only"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "H032",
+      "expected": [
+       "qa-only",
+       "accessibility-audit",
+       "documents"
+      ],
+      "ranked": [
+       "accessibility-audit",
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "H036",
+      "expected": [
+       "qa"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "H040",
+      "expected": [
+       "diagnosing-bugs"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "H046",
+      "expected": [
+       "imagegen"
+      ],
+      "ranked": [
+       "qa",
+       "documents",
+       "mermaid-diagrams",
+       "diagnosing-bugs",
+       "audio-transcription"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "H047",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "H053",
+      "expected": [
+       "subtitle-translation",
+       "imagegen",
+       "presentations"
+      ],
+      "ranked": [
+       "subtitle-translation",
+       "imagegen",
+       "mermaid-diagrams",
+       "spreadsheets",
+       "audio-transcription"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "H058",
+      "expected": [
+       "qa",
+       "benchmark"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "H060",
+      "expected": [
+       "release-notes"
+      ],
+      "ranked": [],
+      "shortlist": []
+     }
+    ],
+    "samples": 60,
+    "p50_ms": 14.387,
+    "p95_ms": 19.152,
+    "model": "off",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 6.832,
+    "warmup": {
+     "model": "off",
+     "space": null,
+     "fallback": null,
+     "cache_hits": 0
+    },
+    "cache_hits": 0,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 60,
+     "p50_ms": 14.397,
+     "p95_ms": 19.163
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   },
+   {
+    "cases": 60,
+    "positive_cases": 46,
+    "negative_cases": 14,
+    "required_steps": 64,
+    "recall_at_1": 0.625,
+    "recall_at_3": 0.9062,
+    "recall_at_5": 0.9688,
+    "complete_at_1": 0.6522,
+    "complete_at_3": 0.8696,
+    "complete_at_5": 0.9565,
+    "shortlist_recall": 0.5312,
+    "shortlist_complete": 0.5217,
+    "mean_shortlist": 0.633,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 0.625,
+    "forbidden_listed": 4,
+    "calibration": {
+     "ece": 0.0073,
+     "brier": 0.0202,
+     "items": 1200
+    },
+    "exact": null,
+    "breakdown": {
+     "zh-TW": {
+      "cases": 24,
+      "correct": 21
+     },
+     "single": {
+      "cases": 24,
+      "correct": 23
+     },
+     "en": {
+      "cases": 22,
+      "correct": 20
+     },
+     "mixed": {
+      "cases": 14,
+      "correct": 13
+     },
+     "contrast": {
+      "cases": 6,
+      "correct": 6
+     },
+     "negative": {
+      "cases": 8,
+      "correct": 8
+     },
+     "multi": {
+      "cases": 12,
+      "correct": 7
+     },
+     "none": {
+      "cases": 6,
+      "correct": 6
+     },
+     "explicit": {
+      "cases": 4,
+      "correct": 4
+     }
+    },
+    "failures": [
+     {
+      "id": "H015",
+      "expected": [
+       "csv-cleanup",
+       "spreadsheets",
+       "presentations"
+      ],
+      "ranked": [
+       "csv-cleanup",
+       "spreadsheets",
+       "qa",
+       "meeting-minutes",
+       "presentations"
+      ],
+      "shortlist": [
+       "csv-cleanup"
+      ]
+     },
+     {
+      "id": "H020",
+      "expected": [
+       "imagegen",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "mermaid-diagrams",
+       "pdf",
+       "imagegen",
+       "documents",
+       "accessibility-audit"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "H046",
+      "expected": [
+       "imagegen"
+      ],
+      "ranked": [
+       "qa",
+       "documents",
+       "mermaid-diagrams",
+       "subtitle-translation",
+       "qa-only"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "H047",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "documents",
+       "pdf",
+       "meeting-minutes",
+       "audio-transcription",
+       "presentations"
+      ],
+      "shortlist": [
+       "documents",
+       "meeting-minutes",
+       "pdf"
+      ]
+     },
+     {
+      "id": "H053",
+      "expected": [
+       "subtitle-translation",
+       "imagegen",
+       "presentations"
+      ],
+      "ranked": [
+       "subtitle-translation",
+       "audio-transcription",
+       "presentations",
+       "meeting-minutes",
+       "code-review"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "H058",
+      "expected": [
+       "qa",
+       "benchmark"
+      ],
+      "ranked": [
+       "code-review",
+       "benchmark",
+       "release-notes",
+       "qa",
+       "diagnosing-bugs"
+      ],
+      "shortlist": []
+     }
+    ],
+    "samples": 60,
+    "p50_ms": 16.459,
+    "p95_ms": 19.177,
+    "model": "minilm",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 1339.182,
+    "warmup": {
+     "model": "minilm",
+     "space": "5ae4d04deac9b2cbfdaddcdd57e584c5ef6a19705ce2e1afa0b35416fa26278b",
+     "fallback": null,
+     "cache_hits": 0,
+     "name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+     "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+     "dimension": 384,
+     "backend": "onnxruntime-cpu",
+     "runtime": "1.27.0",
+     "precision": "quint8-avx2",
+     "weights_sha256": "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f",
+     "max_length": 128,
+     "threads": 4
+    },
+    "cache_hits": 1200,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 60,
+     "p50_ms": 24.29,
+     "p95_ms": 36.164
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   },
+   {
+    "cases": 60,
+    "positive_cases": 46,
+    "negative_cases": 14,
+    "required_steps": 64,
+    "recall_at_1": 0.6562,
+    "recall_at_3": 0.9219,
+    "recall_at_5": 0.9531,
+    "complete_at_1": 0.6522,
+    "complete_at_3": 0.8913,
+    "complete_at_5": 0.9348,
+    "shortlist_recall": 0.4375,
+    "shortlist_complete": 0.413,
+    "mean_shortlist": 0.5,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 0.75,
+    "forbidden_listed": 2,
+    "calibration": {
+     "ece": 0.0109,
+     "brier": 0.0228,
+     "items": 1200
+    },
+    "exact": null,
+    "breakdown": {
+     "zh-TW": {
+      "cases": 24,
+      "correct": 21
+     },
+     "single": {
+      "cases": 24,
+      "correct": 23
+     },
+     "en": {
+      "cases": 22,
+      "correct": 21
+     },
+     "mixed": {
+      "cases": 14,
+      "correct": 13
+     },
+     "contrast": {
+      "cases": 6,
+      "correct": 6
+     },
+     "negative": {
+      "cases": 8,
+      "correct": 8
+     },
+     "multi": {
+      "cases": 12,
+      "correct": 8
+     },
+     "none": {
+      "cases": 6,
+      "correct": 6
+     },
+     "explicit": {
+      "cases": 4,
+      "correct": 4
+     }
+    },
+    "failures": [
+     {
+      "id": "H015",
+      "expected": [
+       "csv-cleanup",
+       "spreadsheets",
+       "presentations"
+      ],
+      "ranked": [
+       "csv-cleanup",
+       "spreadsheets",
+       "meeting-minutes",
+       "diagnosing-bugs",
+       "release-notes"
+      ],
+      "shortlist": [
+       "csv-cleanup"
+      ]
+     },
+     {
+      "id": "H020",
+      "expected": [
+       "imagegen",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "mermaid-diagrams",
+       "documents",
+       "imagegen",
+       "csv-cleanup"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "H032",
+      "expected": [
+       "qa-only",
+       "accessibility-audit",
+       "documents"
+      ],
+      "ranked": [
+       "accessibility-audit",
+       "documents",
+       "subtitle-translation",
+       "qa-only",
+       "qa"
+      ],
+      "shortlist": [
+       "accessibility-audit"
+      ]
+     },
+     {
+      "id": "H046",
+      "expected": [
+       "imagegen"
+      ],
+      "ranked": [
+       "qa",
+       "documents",
+       "spreadsheets",
+       "diagnosing-bugs",
+       "qa-only"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "H047",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "meeting-minutes",
+       "release-notes",
+       "subtitle-translation"
+      ],
+      "shortlist": [
+       "pdf"
+      ]
+     }
+    ],
+    "samples": 60,
+    "p50_ms": 17.692,
+    "p95_ms": 21.177,
+    "model": "e5",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 1783.09,
+    "warmup": {
+     "model": "e5",
+     "space": "0efe0fa7be2cfa737184af064b58264930c16f3576fe84ba5d654ac535b3183c",
+     "fallback": null,
+     "cache_hits": 0,
+     "name": "intfloat/multilingual-e5-small",
+     "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+     "dimension": 384,
+     "backend": "onnxruntime-cpu",
+     "runtime": "1.27.0",
+     "precision": "fp32",
+     "weights_sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+     "max_length": 512,
+     "threads": 4
+    },
+    "cache_hits": 1200,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 60,
+     "p50_ms": 23.618,
+     "p95_ms": 30.063
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   }
+  ],
+  "note": "Offline fixture. Order-free recall of required skills, shortlist shown to the host and silence on no-skill cases. Warm route latencies in ms; hook latency includes startup. Context estimates include the hook hint and shortlisted skill bodies only. Host prompts, tool schemas, caching and task completion are unmeasured."
+ },
+ "assist/workflows": {
+  "dataset": "workflows",
+  "fixture_hash": "33d0d66c287d748a79128779027e8120ec8afb0c110a5cdc6572a345afb7e105",
+  "agent": "codex",
+  "role": "assist",
+  "environment": {
+   "python": "3.13.9",
+   "sqlite": "3.51.0",
+   "os": "Windows",
+   "arch": "AMD64"
+  },
+  "tokenizer": null,
+  "timeout": 20,
+  "effect": {
+   "accuracy": 0.8,
+   "items": 20,
+   "errors": [
+    "accessibility-audit",
+    "documents",
+    "qa",
+    "unit-tests"
+   ]
+  },
+  "runs": [
+   {
+    "cases": 60,
+    "positive_cases": 50,
+    "negative_cases": 10,
+    "required_steps": 110,
+    "recall_at_1": 0.3455,
+    "recall_at_3": 0.6455,
+    "recall_at_5": 0.6636,
+    "complete_at_1": 0.12,
+    "complete_at_3": 0.46,
+    "complete_at_5": 0.5,
+    "shortlist_recall": 0.0,
+    "shortlist_complete": 0.0,
+    "mean_shortlist": 0.0,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 1.0,
+    "forbidden_listed": 0,
+    "calibration": {
+     "ece": 0.0708,
+     "brier": 0.0783,
+     "items": 583
+    },
+    "exact": null,
+    "breakdown": {
+     "zh-TW": {
+      "cases": 30,
+      "correct": 11
+     },
+     "multi": {
+      "cases": 40,
+      "correct": 16
+     },
+     "en": {
+      "cases": 15,
+      "correct": 11
+     },
+     "mixed": {
+      "cases": 15,
+      "correct": 11
+     },
+     "contrast": {
+      "cases": 10,
+      "correct": 7
+     },
+     "negative": {
+      "cases": 5,
+      "correct": 5
+     },
+     "none": {
+      "cases": 5,
+      "correct": 5
+     }
+    },
+    "failures": [
+     {
+      "id": "W003",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "W005",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests"
+      ],
+      "ranked": [
+       "diagnosing-bugs"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W007",
+      "expected": [
+       "release-notes",
+       "documents"
+      ],
+      "ranked": [
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W008",
+      "expected": [
+       "imagegen",
+       "presentations"
+      ],
+      "ranked": [
+       "presentations",
+       "audio-transcription",
+       "mermaid-diagrams",
+       "spreadsheets",
+       "meeting-minutes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W011",
+      "expected": [
+       "accessibility-audit",
+       "qa-only"
+      ],
+      "ranked": [
+       "accessibility-audit"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W013",
+      "expected": [
+       "benchmark",
+       "presentations"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "W015",
+      "expected": [
+       "meeting-minutes",
+       "api-design"
+      ],
+      "ranked": [
+       "api-design"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W017",
+      "expected": [
+       "documents",
+       "imagegen"
+      ],
+      "ranked": [
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W019",
+      "expected": [
+       "diagnosing-bugs",
+       "database-migrations"
+      ],
+      "ranked": [
+       "diagnosing-bugs"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W022",
+      "expected": [
+       "qa-only",
+       "documents"
+      ],
+      "ranked": [
+       "qa-only",
+       "qa",
+       "subtitle-translation",
+       "database-migrations",
+       "spreadsheets"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W023",
+      "expected": [
+       "unit-tests",
+       "benchmark"
+      ],
+      "ranked": [
+       "spreadsheets",
+       "benchmark"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W026",
+      "expected": [
+       "api-design",
+       "database-migrations",
+       "mermaid-diagrams"
+      ],
+      "ranked": [
+       "api-design",
+       "mermaid-diagrams",
+       "unit-tests",
+       "code-review",
+       "database-migrations"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W027",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "release-notes"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "W029",
+      "expected": [
+       "imagegen",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W030",
+      "expected": [
+       "qa-only",
+       "accessibility-audit",
+       "documents"
+      ],
+      "ranked": [
+       "qa-only",
+       "accessibility-audit",
+       "audio-transcription",
+       "qa",
+       "subtitle-translation"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W031",
+      "expected": [
+       "code-review",
+       "unit-tests",
+       "release-notes"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "W032",
+      "expected": [
+       "subtitle-translation",
+       "presentations",
+       "pdf"
+      ],
+      "ranked": [
+       "presentations",
+       "audio-transcription",
+       "pdf",
+       "imagegen",
+       "csv-cleanup"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W033",
+      "expected": [
+       "meeting-minutes",
+       "api-design",
+       "documents"
+      ],
+      "ranked": [
+       "api-design",
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W035",
+      "expected": [
+       "qa",
+       "benchmark",
+       "presentations"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "W036",
+      "expected": [
+       "audio-transcription",
+       "subtitle-translation",
+       "pdf"
+      ],
+      "ranked": [
+       "audio-transcription",
+       "pdf",
+       "code-review",
+       "subtitle-translation",
+       "spreadsheets"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W037",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W038",
+      "expected": [
+       "csv-cleanup",
+       "spreadsheets",
+       "mermaid-diagrams",
+       "presentations"
+      ],
+      "ranked": [
+       "mermaid-diagrams",
+       "csv-cleanup",
+       "spreadsheets",
+       "audio-transcription",
+       "subtitle-translation"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W039",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests",
+       "qa",
+       "benchmark"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "W040",
+      "expected": [
+       "code-review",
+       "api-design",
+       "database-migrations",
+       "mermaid-diagrams"
+      ],
+      "ranked": [
+       "mermaid-diagrams",
+       "code-review",
+       "api-design",
+       "qa",
+       "accessibility-audit"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W041",
+      "expected": [
+       "qa-only"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "W045",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "W047",
+      "expected": [
+       "meeting-minutes"
+      ],
+      "ranked": [],
+      "shortlist": []
+     }
+    ],
+    "samples": 60,
+    "p50_ms": 15.411,
+    "p95_ms": 21.248,
+    "model": "off",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 6.777,
+    "warmup": {
+     "model": "off",
+     "space": null,
+     "fallback": null,
+     "cache_hits": 0
+    },
+    "cache_hits": 0,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 60,
+     "p50_ms": 15.424,
+     "p95_ms": 21.261
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   },
+   {
+    "cases": 60,
+    "positive_cases": 50,
+    "negative_cases": 10,
+    "required_steps": 110,
+    "recall_at_1": 0.3818,
+    "recall_at_3": 0.7909,
+    "recall_at_5": 0.9091,
+    "complete_at_1": 0.12,
+    "complete_at_3": 0.62,
+    "complete_at_5": 0.8,
+    "shortlist_recall": 0.3,
+    "shortlist_complete": 0.12,
+    "mean_shortlist": 0.617,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 0.6,
+    "forbidden_listed": 4,
+    "calibration": {
+     "ece": 0.0337,
+     "brier": 0.0459,
+     "items": 1200
+    },
+    "exact": null,
+    "breakdown": {
+     "zh-TW": {
+      "cases": 30,
+      "correct": 20
+     },
+     "multi": {
+      "cases": 40,
+      "correct": 21
+     },
+     "en": {
+      "cases": 15,
+      "correct": 11
+     },
+     "mixed": {
+      "cases": 15,
+      "correct": 10
+     },
+     "contrast": {
+      "cases": 10,
+      "correct": 10
+     },
+     "negative": {
+      "cases": 5,
+      "correct": 5
+     },
+     "none": {
+      "cases": 5,
+      "correct": 5
+     }
+    },
+    "failures": [
+     {
+      "id": "W005",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "benchmark",
+       "qa-only",
+       "database-migrations",
+       "code-review"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W008",
+      "expected": [
+       "imagegen",
+       "presentations"
+      ],
+      "ranked": [
+       "presentations",
+       "audio-transcription",
+       "meeting-minutes",
+       "accessibility-audit",
+       "mermaid-diagrams"
+      ],
+      "shortlist": [
+       "presentations"
+      ]
+     },
+     {
+      "id": "W012",
+      "expected": [
+       "subtitle-translation",
+       "pdf"
+      ],
+      "ranked": [
+       "subtitle-translation",
+       "audio-transcription",
+       "meeting-minutes",
+       "pdf",
+       "accessibility-audit"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W013",
+      "expected": [
+       "benchmark",
+       "presentations"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "benchmark",
+       "unit-tests",
+       "documents",
+       "release-notes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W022",
+      "expected": [
+       "qa-only",
+       "documents"
+      ],
+      "ranked": [
+       "qa-only",
+       "qa",
+       "code-review",
+       "diagnosing-bugs",
+       "unit-tests"
+      ],
+      "shortlist": [
+       "qa",
+       "qa-only"
+      ]
+     },
+     {
+      "id": "W023",
+      "expected": [
+       "unit-tests",
+       "benchmark"
+      ],
+      "ranked": [
+       "spreadsheets",
+       "documents",
+       "meeting-minutes",
+       "benchmark",
+       "code-review"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W025",
+      "expected": [
+       "csv-cleanup",
+       "spreadsheets",
+       "presentations"
+      ],
+      "ranked": [
+       "csv-cleanup",
+       "spreadsheets",
+       "meeting-minutes",
+       "documents",
+       "presentations"
+      ],
+      "shortlist": [
+       "csv-cleanup"
+      ]
+     },
+     {
+      "id": "W027",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "release-notes"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "qa-only",
+       "release-notes",
+       "presentations",
+       "audio-transcription"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W029",
+      "expected": [
+       "imagegen",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "qa",
+       "imagegen",
+       "presentations"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W030",
+      "expected": [
+       "qa-only",
+       "accessibility-audit",
+       "documents"
+      ],
+      "ranked": [
+       "qa-only",
+       "accessibility-audit",
+       "code-review",
+       "documents",
+       "qa"
+      ],
+      "shortlist": [
+       "accessibility-audit",
+       "qa-only"
+      ]
+     },
+     {
+      "id": "W031",
+      "expected": [
+       "code-review",
+       "unit-tests",
+       "release-notes"
+      ],
+      "ranked": [
+       "release-notes",
+       "code-review",
+       "diagnosing-bugs",
+       "qa-only",
+       "unit-tests"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W032",
+      "expected": [
+       "subtitle-translation",
+       "presentations",
+       "pdf"
+      ],
+      "ranked": [
+       "presentations",
+       "audio-transcription",
+       "subtitle-translation",
+       "meeting-minutes",
+       "documents"
+      ],
+      "shortlist": [
+       "presentations"
+      ]
+     },
+     {
+      "id": "W034",
+      "expected": [
+       "database-migrations",
+       "benchmark",
+       "spreadsheets"
+      ],
+      "ranked": [
+       "spreadsheets",
+       "database-migrations",
+       "code-review",
+       "benchmark",
+       "qa-only"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W035",
+      "expected": [
+       "qa",
+       "benchmark",
+       "presentations"
+      ],
+      "ranked": [
+       "qa",
+       "benchmark",
+       "release-notes",
+       "qa-only",
+       "code-review"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W036",
+      "expected": [
+       "audio-transcription",
+       "subtitle-translation",
+       "pdf"
+      ],
+      "ranked": [
+       "audio-transcription",
+       "subtitle-translation",
+       "meeting-minutes",
+       "pdf",
+       "accessibility-audit"
+      ],
+      "shortlist": [
+       "audio-transcription"
+      ]
+     },
+     {
+      "id": "W037",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "documents",
+       "pdf",
+       "meeting-minutes",
+       "audio-transcription",
+       "presentations"
+      ],
+      "shortlist": [
+       "documents"
+      ]
+     },
+     {
+      "id": "W038",
+      "expected": [
+       "csv-cleanup",
+       "spreadsheets",
+       "mermaid-diagrams",
+       "presentations"
+      ],
+      "ranked": [
+       "csv-cleanup",
+       "mermaid-diagrams",
+       "spreadsheets",
+       "meeting-minutes",
+       "qa"
+      ],
+      "shortlist": [
+       "csv-cleanup"
+      ]
+     },
+     {
+      "id": "W039",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests",
+       "qa",
+       "benchmark"
+      ],
+      "ranked": [
+       "code-review",
+       "unit-tests",
+       "qa-only",
+       "diagnosing-bugs",
+       "benchmark"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W040",
+      "expected": [
+       "code-review",
+       "api-design",
+       "database-migrations",
+       "mermaid-diagrams"
+      ],
+      "ranked": [
+       "mermaid-diagrams",
+       "diagnosing-bugs",
+       "code-review",
+       "api-design",
+       "qa"
+      ],
+      "shortlist": [
+       "mermaid-diagrams"
+      ]
+     }
+    ],
+    "samples": 60,
+    "p50_ms": 19.099,
+    "p95_ms": 24.69,
+    "model": "minilm",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 1372.582,
+    "warmup": {
+     "model": "minilm",
+     "space": "5ae4d04deac9b2cbfdaddcdd57e584c5ef6a19705ce2e1afa0b35416fa26278b",
+     "fallback": null,
+     "cache_hits": 0,
+     "name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+     "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+     "dimension": 384,
+     "backend": "onnxruntime-cpu",
+     "runtime": "1.27.0",
+     "precision": "quint8-avx2",
+     "weights_sha256": "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f",
+     "max_length": 128,
+     "threads": 4
+    },
+    "cache_hits": 1200,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 60,
+     "p50_ms": 24.768,
+     "p95_ms": 39.125
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   },
+   {
+    "cases": 60,
+    "positive_cases": 50,
+    "negative_cases": 10,
+    "required_steps": 110,
+    "recall_at_1": 0.4091,
+    "recall_at_3": 0.7545,
+    "recall_at_5": 0.8636,
+    "complete_at_1": 0.14,
+    "complete_at_3": 0.52,
+    "complete_at_5": 0.72,
+    "shortlist_recall": 0.1909,
+    "shortlist_complete": 0.06,
+    "mean_shortlist": 0.383,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 0.8,
+    "forbidden_listed": 2,
+    "calibration": {
+     "ece": 0.0451,
+     "brier": 0.0551,
+     "items": 1200
+    },
+    "exact": null,
+    "breakdown": {
+     "zh-TW": {
+      "cases": 30,
+      "correct": 15
+     },
+     "multi": {
+      "cases": 40,
+      "correct": 18
+     },
+     "en": {
+      "cases": 15,
+      "correct": 10
+     },
+     "mixed": {
+      "cases": 15,
+      "correct": 11
+     },
+     "contrast": {
+      "cases": 10,
+      "correct": 8
+     },
+     "negative": {
+      "cases": 5,
+      "correct": 5
+     },
+     "none": {
+      "cases": 5,
+      "correct": 5
+     }
+    },
+    "failures": [
+     {
+      "id": "W005",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "csv-cleanup",
+       "benchmark",
+       "release-notes",
+       "qa"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W006",
+      "expected": [
+       "qa",
+       "benchmark"
+      ],
+      "ranked": [
+       "qa-only",
+       "qa",
+       "diagnosing-bugs",
+       "benchmark",
+       "api-design"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W008",
+      "expected": [
+       "imagegen",
+       "presentations"
+      ],
+      "ranked": [
+       "presentations",
+       "documents",
+       "audio-transcription",
+       "release-notes",
+       "imagegen"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W012",
+      "expected": [
+       "subtitle-translation",
+       "pdf"
+      ],
+      "ranked": [
+       "subtitle-translation",
+       "audio-transcription",
+       "meeting-minutes",
+       "csv-cleanup",
+       "pdf"
+      ],
+      "shortlist": [
+       "subtitle-translation"
+      ]
+     },
+     {
+      "id": "W013",
+      "expected": [
+       "benchmark",
+       "presentations"
+      ],
+      "ranked": [
+       "benchmark",
+       "release-notes",
+       "qa",
+       "unit-tests",
+       "diagnosing-bugs"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W015",
+      "expected": [
+       "meeting-minutes",
+       "api-design"
+      ],
+      "ranked": [
+       "api-design",
+       "release-notes",
+       "diagnosing-bugs",
+       "qa",
+       "accessibility-audit"
+      ],
+      "shortlist": [
+       "api-design"
+      ]
+     },
+     {
+      "id": "W017",
+      "expected": [
+       "documents",
+       "imagegen"
+      ],
+      "ranked": [
+       "documents",
+       "subtitle-translation",
+       "release-notes",
+       "diagnosing-bugs",
+       "qa-only"
+      ],
+      "shortlist": [
+       "documents"
+      ]
+     },
+     {
+      "id": "W019",
+      "expected": [
+       "diagnosing-bugs",
+       "database-migrations"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "release-notes",
+       "qa",
+       "database-migrations",
+       "csv-cleanup"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W022",
+      "expected": [
+       "qa-only",
+       "documents"
+      ],
+      "ranked": [
+       "qa-only",
+       "qa",
+       "diagnosing-bugs",
+       "accessibility-audit",
+       "unit-tests"
+      ],
+      "shortlist": [
+       "qa-only"
+      ]
+     },
+     {
+      "id": "W023",
+      "expected": [
+       "unit-tests",
+       "benchmark"
+      ],
+      "ranked": [
+       "spreadsheets",
+       "benchmark",
+       "release-notes",
+       "diagnosing-bugs",
+       "pdf"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W027",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "release-notes"
+      ],
+      "ranked": [
+       "release-notes",
+       "meeting-minutes",
+       "diagnosing-bugs",
+       "database-migrations",
+       "documents"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W029",
+      "expected": [
+       "imagegen",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "subtitle-translation",
+       "imagegen",
+       "release-notes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W030",
+      "expected": [
+       "qa-only",
+       "accessibility-audit",
+       "documents"
+      ],
+      "ranked": [
+       "qa-only",
+       "accessibility-audit",
+       "qa",
+       "diagnosing-bugs",
+       "documents"
+      ],
+      "shortlist": [
+       "qa-only"
+      ]
+     },
+     {
+      "id": "W031",
+      "expected": [
+       "code-review",
+       "unit-tests",
+       "release-notes"
+      ],
+      "ranked": [
+       "release-notes",
+       "code-review",
+       "diagnosing-bugs",
+       "qa",
+       "meeting-minutes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W032",
+      "expected": [
+       "subtitle-translation",
+       "presentations",
+       "pdf"
+      ],
+      "ranked": [
+       "presentations",
+       "audio-transcription",
+       "subtitle-translation",
+       "meeting-minutes",
+       "imagegen"
+      ],
+      "shortlist": [
+       "presentations"
+      ]
+     },
+     {
+      "id": "W033",
+      "expected": [
+       "meeting-minutes",
+       "api-design",
+       "documents"
+      ],
+      "ranked": [
+       "api-design",
+       "documents",
+       "subtitle-translation",
+       "release-notes",
+       "meeting-minutes"
+      ],
+      "shortlist": [
+       "api-design"
+      ]
+     },
+     {
+      "id": "W034",
+      "expected": [
+       "database-migrations",
+       "benchmark",
+       "spreadsheets"
+      ],
+      "ranked": [
+       "spreadsheets",
+       "benchmark",
+       "csv-cleanup",
+       "qa-only",
+       "database-migrations"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W035",
+      "expected": [
+       "qa",
+       "benchmark",
+       "presentations"
+      ],
+      "ranked": [
+       "qa",
+       "qa-only",
+       "accessibility-audit",
+       "diagnosing-bugs",
+       "release-notes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W037",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "meeting-minutes",
+       "subtitle-translation",
+       "release-notes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W038",
+      "expected": [
+       "csv-cleanup",
+       "spreadsheets",
+       "mermaid-diagrams",
+       "presentations"
+      ],
+      "ranked": [
+       "mermaid-diagrams",
+       "csv-cleanup",
+       "spreadsheets",
+       "presentations",
+       "subtitle-translation"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W039",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests",
+       "qa",
+       "benchmark"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "release-notes",
+       "benchmark",
+       "qa",
+       "unit-tests"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W040",
+      "expected": [
+       "code-review",
+       "api-design",
+       "database-migrations",
+       "mermaid-diagrams"
+      ],
+      "ranked": [
+       "mermaid-diagrams",
+       "code-review",
+       "qa",
+       "api-design",
+       "diagnosing-bugs"
+      ],
+      "shortlist": [
+       "mermaid-diagrams"
+      ]
+     },
+     {
+      "id": "W041",
+      "expected": [
+       "qa-only"
+      ],
+      "ranked": [
+       "qa",
+       "diagnosing-bugs",
+       "release-notes",
+       "csv-cleanup",
+       "code-review"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W045",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [
+       "release-notes",
+       "diagnosing-bugs",
+       "csv-cleanup",
+       "qa-only",
+       "subtitle-translation"
+      ],
+      "shortlist": []
+     }
+    ],
+    "samples": 60,
+    "p50_ms": 20.784,
+    "p95_ms": 23.899,
+    "model": "e5",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 1707.117,
+    "warmup": {
+     "model": "e5",
+     "space": "0efe0fa7be2cfa737184af064b58264930c16f3576fe84ba5d654ac535b3183c",
+     "fallback": null,
+     "cache_hits": 0,
+     "name": "intfloat/multilingual-e5-small",
+     "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+     "dimension": 384,
+     "backend": "onnxruntime-cpu",
+     "runtime": "1.27.0",
+     "precision": "fp32",
+     "weights_sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+     "max_length": 512,
+     "threads": 4
+    },
+    "cache_hits": 1200,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 60,
+     "p50_ms": 22.144,
+     "p95_ms": 32.658
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   }
+  ],
+  "note": "Offline fixture. Order-free recall of required skills, shortlist shown to the host and silence on no-skill cases. Warm route latencies in ms; hook latency includes startup. Context estimates include the hook hint and shortlisted skill bodies only. Host prompts, tool schemas, caching and task completion are unmeasured."
+ },
+ "assist/evaluation": {
+  "dataset": "evaluation",
+  "fixture_hash": "0cc0fe4800af76ab98bdb7cad2af8083d1b1c64fcef9448ff11002b734f4852f",
+  "agent": "codex",
+  "role": "assist",
+  "environment": {
+   "python": "3.13.9",
+   "sqlite": "3.51.0",
+   "os": "Windows",
+   "arch": "AMD64"
+  },
+  "tokenizer": null,
+  "timeout": 20,
+  "effect": {
+   "accuracy": 0.8,
+   "items": 20,
+   "errors": [
+    "accessibility-audit",
+    "documents",
+    "qa",
+    "unit-tests"
+   ]
+  },
+  "runs": [
+   {
+    "cases": 100,
+    "positive_cases": 76,
+    "negative_cases": 24,
+    "required_steps": 104,
+    "recall_at_1": 0.4519,
+    "recall_at_3": 0.6346,
+    "recall_at_5": 0.6538,
+    "complete_at_1": 0.4342,
+    "complete_at_3": 0.5921,
+    "complete_at_5": 0.6184,
+    "shortlist_recall": 0.0,
+    "shortlist_complete": 0.0,
+    "mean_shortlist": 0.0,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 1.0,
+    "forbidden_listed": 0,
+    "calibration": {
+     "ece": 0.0436,
+     "brier": 0.0442,
+     "items": 759
+    },
+    "exact": null,
+    "breakdown": {
+     "mixed": {
+      "cases": 23,
+      "correct": 20
+     },
+     "none": {
+      "cases": 10,
+      "correct": 10
+     },
+     "multi": {
+      "cases": 18,
+      "correct": 8
+     },
+     "en": {
+      "cases": 37,
+      "correct": 35
+     },
+     "single": {
+      "cases": 40,
+      "correct": 23
+     },
+     "negative": {
+      "cases": 14,
+      "correct": 14
+     },
+     "zh-TW": {
+      "cases": 40,
+      "correct": 14
+     },
+     "explicit": {
+      "cases": 8,
+      "correct": 8
+     },
+     "contrast": {
+      "cases": 10,
+      "correct": 6
+     }
+    },
+    "failures": [
+     {
+      "id": "E008",
+      "expected": [
+       "accessibility-audit",
+       "presentations"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E011",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "spreadsheets"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E013",
+      "expected": [
+       "csv-cleanup"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E014",
+      "expected": [
+       "database-migrations"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E015",
+      "expected": [
+       "subtitle-translation"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E017",
+      "expected": [
+       "benchmark",
+       "spreadsheets"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E018",
+      "expected": [
+       "qa-only"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E022",
+      "expected": [
+       "audio-transcription"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E024",
+      "expected": [
+       "benchmark"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E028",
+      "expected": [
+       "qa",
+       "accessibility-audit",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E030",
+      "expected": [
+       "qa"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E035",
+      "expected": [
+       "unit-tests"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E042",
+      "expected": [
+       "diagnosing-bugs"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E053",
+      "expected": [
+       "qa-only",
+       "benchmark",
+       "presentations"
+      ],
+      "ranked": [
+       "qa-only",
+       "benchmark",
+       "qa",
+       "presentations",
+       "unit-tests"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E055",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E056",
+      "expected": [
+       "api-design",
+       "mermaid-diagrams",
+       "documents"
+      ],
+      "ranked": [
+       "api-design",
+       "mermaid-diagrams",
+       "subtitle-translation",
+       "documents",
+       "presentations"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E060",
+      "expected": [
+       "release-notes"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E063",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E074",
+      "expected": [
+       "meeting-minutes"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E076",
+      "expected": [
+       "qa",
+       "benchmark",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E077",
+      "expected": [
+       "accessibility-audit"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E078",
+      "expected": [
+       "audio-transcription",
+       "documents"
+      ],
+      "ranked": [
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E081",
+      "expected": [
+       "imagegen"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E082",
+      "expected": [
+       "qa"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "release-notes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E084",
+      "expected": [
+       "imagegen",
+       "presentations"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E086",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "presentations",
+       "pdf"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "audio-transcription",
+       "pdf"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E091",
+      "expected": [
+       "spreadsheets"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E093",
+      "expected": [
+       "qa-only"
+      ],
+      "ranked": [
+       "code-review",
+       "diagnosing-bugs",
+       "api-design"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E094",
+      "expected": [
+       "benchmark"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E096",
+      "expected": [
+       "api-design"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E099",
+      "expected": [
+       "presentations"
+      ],
+      "ranked": [],
+      "shortlist": []
+     }
+    ],
+    "samples": 100,
+    "p50_ms": 9.66,
+    "p95_ms": 11.858,
+    "model": "off",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 6.656,
+    "warmup": {
+     "model": "off",
+     "space": null,
+     "fallback": null,
+     "cache_hits": 0
+    },
+    "cache_hits": 0,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 100,
+     "p50_ms": 9.67,
+     "p95_ms": 11.871
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   },
+   {
+    "cases": 100,
+    "positive_cases": 76,
+    "negative_cases": 24,
+    "required_steps": 104,
+    "recall_at_1": 0.6058,
+    "recall_at_3": 0.8942,
+    "recall_at_5": 0.9712,
+    "complete_at_1": 0.6184,
+    "complete_at_3": 0.8947,
+    "complete_at_5": 0.9605,
+    "shortlist_recall": 0.6058,
+    "shortlist_complete": 0.5658,
+    "mean_shortlist": 0.78,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 0.6429,
+    "forbidden_listed": 11,
+    "calibration": {
+     "ece": 0.0126,
+     "brier": 0.0222,
+     "items": 2000
+    },
+    "exact": null,
+    "breakdown": {
+     "mixed": {
+      "cases": 23,
+      "correct": 22
+     },
+     "none": {
+      "cases": 10,
+      "correct": 10
+     },
+     "multi": {
+      "cases": 18,
+      "correct": 11
+     },
+     "en": {
+      "cases": 37,
+      "correct": 36
+     },
+     "single": {
+      "cases": 40,
+      "correct": 39
+     },
+     "negative": {
+      "cases": 14,
+      "correct": 14
+     },
+     "zh-TW": {
+      "cases": 40,
+      "correct": 34
+     },
+     "explicit": {
+      "cases": 8,
+      "correct": 8
+     },
+     "contrast": {
+      "cases": 10,
+      "correct": 10
+     }
+    },
+    "failures": [
+     {
+      "id": "E008",
+      "expected": [
+       "accessibility-audit",
+       "presentations"
+      ],
+      "ranked": [
+       "qa",
+       "accessibility-audit",
+       "qa-only",
+       "presentations",
+       "api-design"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E011",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "spreadsheets"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "presentations",
+       "audio-transcription",
+       "documents",
+       "spreadsheets"
+      ],
+      "shortlist": [
+       "meeting-minutes"
+      ]
+     },
+     {
+      "id": "E017",
+      "expected": [
+       "benchmark",
+       "spreadsheets"
+      ],
+      "ranked": [
+       "unit-tests",
+       "code-review",
+       "benchmark",
+       "diagnosing-bugs",
+       "spreadsheets"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E028",
+      "expected": [
+       "qa",
+       "accessibility-audit",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "qa-only",
+       "qa",
+       "subtitle-translation"
+      ],
+      "shortlist": [
+       "documents",
+       "pdf"
+      ]
+     },
+     {
+      "id": "E053",
+      "expected": [
+       "qa-only",
+       "benchmark",
+       "presentations"
+      ],
+      "ranked": [
+       "qa-only",
+       "qa",
+       "pdf",
+       "presentations",
+       "benchmark"
+      ],
+      "shortlist": [
+       "qa-only"
+      ]
+     },
+     {
+      "id": "E076",
+      "expected": [
+       "qa",
+       "benchmark",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "code-review",
+       "diagnosing-bugs",
+       "qa",
+       "qa-only"
+      ],
+      "shortlist": [
+       "pdf"
+      ]
+     },
+     {
+      "id": "E081",
+      "expected": [
+       "imagegen"
+      ],
+      "ranked": [
+       "presentations",
+       "meeting-minutes",
+       "mermaid-diagrams",
+       "qa",
+       "imagegen"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E086",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "presentations",
+       "pdf"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "audio-transcription",
+       "pdf",
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": [
+       "audio-transcription",
+       "meeting-minutes"
+      ]
+     }
+    ],
+    "samples": 100,
+    "p50_ms": 12.949,
+    "p95_ms": 14.78,
+    "model": "minilm",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 1290.009,
+    "warmup": {
+     "model": "minilm",
+     "space": "5ae4d04deac9b2cbfdaddcdd57e584c5ef6a19705ce2e1afa0b35416fa26278b",
+     "fallback": null,
+     "cache_hits": 0,
+     "name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+     "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+     "dimension": 384,
+     "backend": "onnxruntime-cpu",
+     "runtime": "1.27.0",
+     "precision": "quint8-avx2",
+     "weights_sha256": "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f",
+     "max_length": 128,
+     "threads": 4
+    },
+    "cache_hits": 2000,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 100,
+     "p50_ms": 22.12,
+     "p95_ms": 32.703
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   },
+   {
+    "cases": 100,
+    "positive_cases": 76,
+    "negative_cases": 24,
+    "required_steps": 104,
+    "recall_at_1": 0.5673,
+    "recall_at_3": 0.8173,
+    "recall_at_5": 0.8846,
+    "complete_at_1": 0.5526,
+    "complete_at_3": 0.7763,
+    "complete_at_5": 0.8421,
+    "shortlist_recall": 0.375,
+    "shortlist_complete": 0.3553,
+    "mean_shortlist": 0.5,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 0.5714,
+    "forbidden_listed": 10,
+    "calibration": {
+     "ece": 0.0131,
+     "brier": 0.0278,
+     "items": 2000
+    },
+    "exact": null,
+    "breakdown": {
+     "mixed": {
+      "cases": 23,
+      "correct": 21
+     },
+     "none": {
+      "cases": 10,
+      "correct": 10
+     },
+     "multi": {
+      "cases": 18,
+      "correct": 8
+     },
+     "en": {
+      "cases": 37,
+      "correct": 35
+     },
+     "single": {
+      "cases": 40,
+      "correct": 35
+     },
+     "negative": {
+      "cases": 14,
+      "correct": 14
+     },
+     "zh-TW": {
+      "cases": 40,
+      "correct": 27
+     },
+     "explicit": {
+      "cases": 8,
+      "correct": 8
+     },
+     "contrast": {
+      "cases": 10,
+      "correct": 8
+     }
+    },
+    "failures": [
+     {
+      "id": "E008",
+      "expected": [
+       "accessibility-audit",
+       "presentations"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "qa",
+       "accessibility-audit",
+       "qa-only",
+       "code-review"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E011",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "spreadsheets"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "documents",
+       "release-notes",
+       "benchmark",
+       "audio-transcription"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E014",
+      "expected": [
+       "database-migrations"
+      ],
+      "ranked": [
+       "csv-cleanup",
+       "spreadsheets",
+       "meeting-minutes",
+       "documents",
+       "mermaid-diagrams"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E017",
+      "expected": [
+       "benchmark",
+       "spreadsheets"
+      ],
+      "ranked": [
+       "benchmark",
+       "unit-tests",
+       "diagnosing-bugs",
+       "qa",
+       "qa-only"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E028",
+      "expected": [
+       "qa",
+       "accessibility-audit",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "release-notes",
+       "accessibility-audit",
+       "qa-only"
+      ],
+      "shortlist": [
+       "pdf"
+      ]
+     },
+     {
+      "id": "E053",
+      "expected": [
+       "qa-only",
+       "benchmark",
+       "presentations"
+      ],
+      "ranked": [
+       "qa-only",
+       "benchmark",
+       "qa",
+       "diagnosing-bugs",
+       "accessibility-audit"
+      ],
+      "shortlist": [
+       "qa-only"
+      ]
+     },
+     {
+      "id": "E055",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [
+       "release-notes",
+       "diagnosing-bugs",
+       "qa-only",
+       "qa",
+       "accessibility-audit"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E056",
+      "expected": [
+       "api-design",
+       "mermaid-diagrams",
+       "documents"
+      ],
+      "ranked": [
+       "api-design",
+       "mermaid-diagrams",
+       "presentations",
+       "documents",
+       "imagegen"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E063",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "release-notes",
+       "qa-only",
+       "code-review",
+       "qa"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E076",
+      "expected": [
+       "qa",
+       "benchmark",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "qa",
+       "qa-only",
+       "unit-tests",
+       "diagnosing-bugs"
+      ],
+      "shortlist": [
+       "pdf"
+      ]
+     },
+     {
+      "id": "E078",
+      "expected": [
+       "audio-transcription",
+       "documents"
+      ],
+      "ranked": [
+       "documents",
+       "subtitle-translation",
+       "meeting-minutes",
+       "imagegen",
+       "release-notes"
+      ],
+      "shortlist": [
+       "documents"
+      ]
+     },
+     {
+      "id": "E082",
+      "expected": [
+       "qa"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "release-notes",
+       "qa-only",
+       "qa",
+       "csv-cleanup"
+      ],
+      "shortlist": [
+       "diagnosing-bugs"
+      ]
+     },
+     {
+      "id": "E084",
+      "expected": [
+       "imagegen",
+       "presentations"
+      ],
+      "ranked": [
+       "imagegen",
+       "pdf",
+       "release-notes",
+       "diagnosing-bugs",
+       "documents"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E086",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "presentations",
+       "pdf"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "audio-transcription",
+       "pdf",
+       "documents",
+       "release-notes"
+      ],
+      "shortlist": [
+       "meeting-minutes"
+      ]
+     },
+     {
+      "id": "E091",
+      "expected": [
+       "spreadsheets"
+      ],
+      "ranked": [
+       "unit-tests",
+       "csv-cleanup",
+       "database-migrations",
+       "spreadsheets",
+       "benchmark"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E096",
+      "expected": [
+       "api-design"
+      ],
+      "ranked": [
+       "release-notes",
+       "qa",
+       "code-review",
+       "documents",
+       "csv-cleanup"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E099",
+      "expected": [
+       "presentations"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "release-notes",
+       "documents",
+       "diagnosing-bugs",
+       "presentations"
+      ],
+      "shortlist": []
+     }
+    ],
+    "samples": 100,
+    "p50_ms": 14.91,
+    "p95_ms": 16.303,
+    "model": "e5",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 1712.963,
+    "warmup": {
+     "model": "e5",
+     "space": "0efe0fa7be2cfa737184af064b58264930c16f3576fe84ba5d654ac535b3183c",
+     "fallback": null,
+     "cache_hits": 0,
+     "name": "intfloat/multilingual-e5-small",
+     "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+     "dimension": 384,
+     "backend": "onnxruntime-cpu",
+     "runtime": "1.27.0",
+     "precision": "fp32",
+     "weights_sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+     "max_length": 512,
+     "threads": 4
+    },
+    "cache_hits": 2000,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 100,
+     "p50_ms": 16.507,
+     "p95_ms": 25.418
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   }
+  ],
+  "note": "Offline fixture. Order-free recall of required skills, shortlist shown to the host and silence on no-skill cases. Warm route latencies in ms; hook latency includes startup. Context estimates include the hook hint and shortlisted skill bodies only. Host prompts, tool schemas, caching and task completion are unmeasured."
+ },
+ "replace/blind": {
+  "dataset": "blind",
+  "fixture_hash": "41f62874955fd2b1b6bb8f05929a0c6701a5f40dc8b0eea1e265c30e971d4282",
+  "agent": "codex",
+  "role": "replace",
+  "environment": {
+   "python": "3.13.9",
+   "sqlite": "3.51.0",
+   "os": "Windows",
+   "arch": "AMD64"
+  },
+  "tokenizer": null,
+  "timeout": 20,
+  "effect": {
+   "accuracy": 0.8,
+   "items": 20,
+   "errors": [
+    "accessibility-audit",
+    "documents",
+    "qa",
+    "unit-tests"
+   ]
+  },
+  "runs": [
+   {
+    "cases": 80,
+    "positive_cases": 62,
+    "negative_cases": 18,
+    "required_steps": 80,
+    "recall_at_1": 0.55,
+    "recall_at_3": 0.6625,
+    "recall_at_5": 0.675,
+    "complete_at_1": 0.5323,
+    "complete_at_3": 0.6613,
+    "complete_at_5": 0.6774,
+    "shortlist_recall": 0.55,
+    "shortlist_complete": 0.5323,
+    "mean_shortlist": 0.838,
+    "empty_on_none": 0.375,
+    "empty_on_negative": 0.0,
+    "forbidden_listed": 8,
+    "calibration": {
+     "ece": 0.0185,
+     "brier": 0.0529,
+     "items": 600
+    },
+    "exact": null,
+    "breakdown": {
+     "en": {
+      "cases": 28,
+      "correct": 20
+     },
+     "negative": {
+      "cases": 10,
+      "correct": 10
+     },
+     "zh-TW": {
+      "cases": 32,
+      "correct": 18
+     },
+     "single": {
+      "cases": 28,
+      "correct": 21
+     },
+     "multi": {
+      "cases": 16,
+      "correct": 7
+     },
+     "contrast": {
+      "cases": 12,
+      "correct": 7
+     },
+     "none": {
+      "cases": 8,
+      "correct": 3
+     },
+     "explicit": {
+      "cases": 6,
+      "correct": 6
+     },
+     "mixed": {
+      "cases": 20,
+      "correct": 16
+     }
+    },
+    "failures": [
+     {
+      "id": "B007",
+      "expected": [
+       "qa"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B009",
+      "expected": [
+       "benchmark"
+      ],
+      "ranked": [
+       "api-design"
+      ],
+      "shortlist": [
+       "api-design"
+      ]
+     },
+     {
+      "id": "B010",
+      "expected": [
+       "benchmark",
+       "diagnosing-bugs"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B013",
+      "expected": [
+       "mermaid-diagrams"
+      ],
+      "ranked": [
+       "qa"
+      ],
+      "shortlist": [
+       "qa"
+      ]
+     },
+     {
+      "id": "B015",
+      "expected": [],
+      "ranked": [
+       "imagegen"
+      ],
+      "shortlist": [
+       "imagegen"
+      ]
+     },
+     {
+      "id": "B024",
+      "expected": [
+       "benchmark"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B025",
+      "expected": [
+       "qa-only",
+       "qa"
+      ],
+      "ranked": [
+       "qa",
+       "diagnosing-bugs",
+       "spreadsheets",
+       "release-notes",
+       "pdf"
+      ],
+      "shortlist": [
+       "qa"
+      ]
+     },
+     {
+      "id": "B027",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests"
+      ],
+      "ranked": [
+       "csv-cleanup"
+      ],
+      "shortlist": [
+       "csv-cleanup"
+      ]
+     },
+     {
+      "id": "B029",
+      "expected": [
+       "spreadsheets"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B033",
+      "expected": [],
+      "ranked": [
+       "subtitle-translation",
+       "diagnosing-bugs",
+       "mermaid-diagrams",
+       "documents",
+       "code-review"
+      ],
+      "shortlist": [
+       "subtitle-translation"
+      ]
+     },
+     {
+      "id": "B034",
+      "expected": [],
+      "ranked": [
+       "release-notes",
+       "database-migrations"
+      ],
+      "shortlist": [
+       "release-notes"
+      ]
+     },
+     {
+      "id": "B037",
+      "expected": [],
+      "ranked": [
+       "qa",
+       "database-migrations",
+       "meeting-minutes",
+       "presentations",
+       "spreadsheets"
+      ],
+      "shortlist": [
+       "qa"
+      ]
+     },
+     {
+      "id": "B038",
+      "expected": [],
+      "ranked": [
+       "qa"
+      ],
+      "shortlist": [
+       "qa"
+      ]
+     },
+     {
+      "id": "B040",
+      "expected": [
+       "audio-transcription"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B043",
+      "expected": [
+       "qa-only"
+      ],
+      "ranked": [
+       "release-notes",
+       "qa",
+       "spreadsheets",
+       "subtitle-translation",
+       "unit-tests"
+      ],
+      "shortlist": [
+       "release-notes"
+      ]
+     },
+     {
+      "id": "B046",
+      "expected": [
+       "presentations"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B048",
+      "expected": [
+       "api-design",
+       "mermaid-diagrams",
+       "documents"
+      ],
+      "ranked": [
+       "api-design",
+       "mermaid-diagrams",
+       "presentations",
+       "subtitle-translation",
+       "diagnosing-bugs"
+      ],
+      "shortlist": [
+       "api-design"
+      ]
+     },
+     {
+      "id": "B054",
+      "expected": [
+       "diagnosing-bugs",
+       "database-migrations"
+      ],
+      "ranked": [
+       "database-migrations",
+       "api-design",
+       "release-notes"
+      ],
+      "shortlist": [
+       "database-migrations"
+      ]
+     },
+     {
+      "id": "B055",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B058",
+      "expected": [
+       "subtitle-translation"
+      ],
+      "ranked": [
+       "presentations",
+       "audio-transcription"
+      ],
+      "shortlist": [
+       "presentations"
+      ]
+     },
+     {
+      "id": "B059",
+      "expected": [
+       "imagegen",
+       "presentations"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B060",
+      "expected": [
+       "imagegen"
+      ],
+      "ranked": [
+       "qa",
+       "spreadsheets",
+       "pdf",
+       "imagegen",
+       "unit-tests"
+      ],
+      "shortlist": [
+       "qa"
+      ]
+     },
+     {
+      "id": "B073",
+      "expected": [
+       "release-notes",
+       "presentations"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B074",
+      "expected": [
+       "unit-tests"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "B079",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "qa",
+       "release-notes",
+       "database-migrations",
+       "qa-only"
+      ],
+      "shortlist": [
+       "diagnosing-bugs"
+      ]
+     },
+     {
+      "id": "B080",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "documents"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "subtitle-translation",
+       "mermaid-diagrams",
+       "imagegen",
+       "pdf"
+      ],
+      "shortlist": [
+       "meeting-minutes"
+      ]
+     }
+    ],
+    "samples": 80,
+    "p50_ms": 9.935,
+    "p95_ms": 13.277,
+    "model": "off",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 6.728,
+    "warmup": {
+     "model": "off",
+     "space": null,
+     "fallback": null,
+     "cache_hits": 0
+    },
+    "cache_hits": 0,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 80,
+     "p50_ms": 18.742,
+     "p95_ms": 22.659
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   },
+   {
+    "cases": 80,
+    "positive_cases": 62,
+    "negative_cases": 18,
+    "required_steps": 80,
+    "recall_at_1": 0.6,
+    "recall_at_3": 0.85,
+    "recall_at_5": 0.9625,
+    "complete_at_1": 0.5645,
+    "complete_at_3": 0.8065,
+    "complete_at_5": 0.9516,
+    "shortlist_recall": 0.6,
+    "shortlist_complete": 0.5484,
+    "mean_shortlist": 0.812,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 0.2,
+    "forbidden_listed": 7,
+    "calibration": {
+     "ece": 0.01,
+     "brier": 0.0245,
+     "items": 1600
+    },
+    "exact": null,
+    "breakdown": {
+     "en": {
+      "cases": 28,
+      "correct": 24
+     },
+     "negative": {
+      "cases": 10,
+      "correct": 10
+     },
+     "zh-TW": {
+      "cases": 32,
+      "correct": 25
+     },
+     "single": {
+      "cases": 28,
+      "correct": 23
+     },
+     "multi": {
+      "cases": 16,
+      "correct": 11
+     },
+     "contrast": {
+      "cases": 12,
+      "correct": 10
+     },
+     "none": {
+      "cases": 8,
+      "correct": 8
+     },
+     "explicit": {
+      "cases": 6,
+      "correct": 6
+     },
+     "mixed": {
+      "cases": 20,
+      "correct": 19
+     }
+    },
+    "failures": [
+     {
+      "id": "B007",
+      "expected": [
+       "qa"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "release-notes",
+       "database-migrations",
+       "benchmark",
+       "qa-only"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B009",
+      "expected": [
+       "benchmark"
+      ],
+      "ranked": [
+       "api-design",
+       "qa",
+       "qa-only",
+       "benchmark",
+       "accessibility-audit"
+      ],
+      "shortlist": [
+       "api-design"
+      ]
+     },
+     {
+      "id": "B010",
+      "expected": [
+       "benchmark",
+       "diagnosing-bugs"
+      ],
+      "ranked": [
+       "code-review",
+       "diagnosing-bugs",
+       "unit-tests",
+       "benchmark",
+       "qa-only"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B027",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests"
+      ],
+      "ranked": [
+       "csv-cleanup",
+       "diagnosing-bugs",
+       "code-review",
+       "unit-tests",
+       "meeting-minutes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B029",
+      "expected": [
+       "spreadsheets"
+      ],
+      "ranked": [
+       "benchmark",
+       "documents",
+       "unit-tests",
+       "database-migrations",
+       "spreadsheets"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B043",
+      "expected": [
+       "qa-only"
+      ],
+      "ranked": [
+       "release-notes",
+       "qa",
+       "diagnosing-bugs",
+       "code-review",
+       "qa-only"
+      ],
+      "shortlist": [
+       "release-notes"
+      ]
+     },
+     {
+      "id": "B046",
+      "expected": [
+       "presentations"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "benchmark",
+       "release-notes",
+       "presentations",
+       "subtitle-translation"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B048",
+      "expected": [
+       "api-design",
+       "mermaid-diagrams",
+       "documents"
+      ],
+      "ranked": [
+       "api-design",
+       "presentations",
+       "mermaid-diagrams",
+       "meeting-minutes",
+       "documents"
+      ],
+      "shortlist": [
+       "api-design"
+      ]
+     },
+     {
+      "id": "B054",
+      "expected": [
+       "diagnosing-bugs",
+       "database-migrations"
+      ],
+      "ranked": [
+       "database-migrations",
+       "api-design",
+       "release-notes",
+       "code-review",
+       "qa-only"
+      ],
+      "shortlist": [
+       "database-migrations"
+      ]
+     },
+     {
+      "id": "B058",
+      "expected": [
+       "subtitle-translation"
+      ],
+      "ranked": [
+       "audio-transcription",
+       "presentations",
+       "meeting-minutes",
+       "subtitle-translation",
+       "accessibility-audit"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B079",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "benchmark",
+       "qa",
+       "database-migrations",
+       "release-notes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B080",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "documents"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "audio-transcription",
+       "subtitle-translation",
+       "documents",
+       "csv-cleanup"
+      ],
+      "shortlist": [
+       "audio-transcription",
+       "meeting-minutes",
+       "subtitle-translation"
+      ]
+     }
+    ],
+    "samples": 80,
+    "p50_ms": 13.474,
+    "p95_ms": 15.364,
+    "model": "minilm",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 1273.135,
+    "warmup": {
+     "model": "minilm",
+     "space": "5ae4d04deac9b2cbfdaddcdd57e584c5ef6a19705ce2e1afa0b35416fa26278b",
+     "fallback": null,
+     "cache_hits": 0,
+     "name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+     "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+     "dimension": 384,
+     "backend": "onnxruntime-cpu",
+     "runtime": "1.27.0",
+     "precision": "quint8-avx2",
+     "weights_sha256": "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f",
+     "max_length": 128,
+     "threads": 4
+    },
+    "cache_hits": 1600,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 80,
+     "p50_ms": 22.429,
+     "p95_ms": 31.993
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   },
+   {
+    "cases": 80,
+    "positive_cases": 62,
+    "negative_cases": 18,
+    "required_steps": 80,
+    "recall_at_1": 0.625,
+    "recall_at_3": 0.875,
+    "recall_at_5": 0.9375,
+    "complete_at_1": 0.5645,
+    "complete_at_3": 0.8387,
+    "complete_at_5": 0.9194,
+    "shortlist_recall": 0.575,
+    "shortlist_complete": 0.5645,
+    "mean_shortlist": 0.938,
+    "empty_on_none": 0.875,
+    "empty_on_negative": 0.0,
+    "forbidden_listed": 11,
+    "calibration": {
+     "ece": 0.0092,
+     "brier": 0.0277,
+     "items": 1600
+    },
+    "exact": null,
+    "breakdown": {
+     "en": {
+      "cases": 28,
+      "correct": 24
+     },
+     "negative": {
+      "cases": 10,
+      "correct": 10
+     },
+     "zh-TW": {
+      "cases": 32,
+      "correct": 26
+     },
+     "single": {
+      "cases": 28,
+      "correct": 25
+     },
+     "multi": {
+      "cases": 16,
+      "correct": 10
+     },
+     "contrast": {
+      "cases": 12,
+      "correct": 11
+     },
+     "none": {
+      "cases": 8,
+      "correct": 7
+     },
+     "explicit": {
+      "cases": 6,
+      "correct": 6
+     },
+     "mixed": {
+      "cases": 20,
+      "correct": 19
+     }
+    },
+    "failures": [
+     {
+      "id": "B009",
+      "expected": [
+       "benchmark"
+      ],
+      "ranked": [
+       "api-design",
+       "qa-only",
+       "diagnosing-bugs",
+       "qa",
+       "release-notes"
+      ],
+      "shortlist": [
+       "api-design"
+      ]
+     },
+     {
+      "id": "B025",
+      "expected": [
+       "qa-only",
+       "qa"
+      ],
+      "ranked": [
+       "qa",
+       "diagnosing-bugs",
+       "release-notes",
+       "qa-only",
+       "unit-tests"
+      ],
+      "shortlist": [
+       "diagnosing-bugs",
+       "qa"
+      ]
+     },
+     {
+      "id": "B027",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests"
+      ],
+      "ranked": [
+       "csv-cleanup",
+       "diagnosing-bugs",
+       "qa",
+       "unit-tests",
+       "release-notes"
+      ],
+      "shortlist": [
+       "csv-cleanup"
+      ]
+     },
+     {
+      "id": "B034",
+      "expected": [],
+      "ranked": [
+       "release-notes",
+       "database-migrations",
+       "qa-only",
+       "diagnosing-bugs",
+       "qa"
+      ],
+      "shortlist": [
+       "release-notes"
+      ]
+     },
+     {
+      "id": "B040",
+      "expected": [
+       "audio-transcription"
+      ],
+      "ranked": [
+       "release-notes",
+       "meeting-minutes",
+       "documents",
+       "accessibility-audit",
+       "imagegen"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B046",
+      "expected": [
+       "presentations"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "meeting-minutes",
+       "documents",
+       "release-notes",
+       "qa"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B048",
+      "expected": [
+       "api-design",
+       "mermaid-diagrams",
+       "documents"
+      ],
+      "ranked": [
+       "api-design",
+       "presentations",
+       "mermaid-diagrams",
+       "documents",
+       "diagnosing-bugs"
+      ],
+      "shortlist": [
+       "api-design"
+      ]
+     },
+     {
+      "id": "B054",
+      "expected": [
+       "diagnosing-bugs",
+       "database-migrations"
+      ],
+      "ranked": [
+       "database-migrations",
+       "release-notes",
+       "api-design",
+       "qa-only",
+       "csv-cleanup"
+      ],
+      "shortlist": [
+       "database-migrations",
+       "release-notes"
+      ]
+     },
+     {
+      "id": "B055",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "release-notes",
+       "documents",
+       "audio-transcription",
+       "database-migrations"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "B079",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "qa",
+       "release-notes",
+       "qa-only",
+       "benchmark"
+      ],
+      "shortlist": [
+       "diagnosing-bugs"
+      ]
+     },
+     {
+      "id": "B080",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "documents"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "subtitle-translation",
+       "audio-transcription",
+       "documents",
+       "imagegen"
+      ],
+      "shortlist": [
+       "meeting-minutes"
+      ]
+     }
+    ],
+    "samples": 80,
+    "p50_ms": 15.455,
+    "p95_ms": 16.775,
+    "model": "e5",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 1712.63,
+    "warmup": {
+     "model": "e5",
+     "space": "0efe0fa7be2cfa737184af064b58264930c16f3576fe84ba5d654ac535b3183c",
+     "fallback": null,
+     "cache_hits": 0,
+     "name": "intfloat/multilingual-e5-small",
+     "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+     "dimension": 384,
+     "backend": "onnxruntime-cpu",
+     "runtime": "1.27.0",
+     "precision": "fp32",
+     "weights_sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+     "max_length": 512,
+     "threads": 4
+    },
+    "cache_hits": 1600,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 80,
+     "p50_ms": 24.561,
+     "p95_ms": 34.693
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   }
+  ],
+  "note": "Offline fixture. Order-free recall of required skills, shortlist shown to the host and silence on no-skill cases. Warm route latencies in ms; hook latency includes startup. Context estimates include the hook hint and shortlisted skill bodies only. Host prompts, tool schemas, caching and task completion are unmeasured."
+ },
+ "replace/holdout": {
+  "dataset": "holdout",
+  "fixture_hash": "50d674bda2a6fc30fd5e92f370c98a3e27593342a38dc442b36cc01c6d890a9d",
+  "agent": "codex",
+  "role": "replace",
+  "environment": {
+   "python": "3.13.9",
+   "sqlite": "3.51.0",
+   "os": "Windows",
+   "arch": "AMD64"
+  },
+  "tokenizer": null,
+  "timeout": 20,
+  "effect": {
+   "accuracy": 0.8,
+   "items": 20,
+   "errors": [
+    "accessibility-audit",
+    "documents",
+    "qa",
+    "unit-tests"
+   ]
+  },
+  "runs": [
+   {
+    "cases": 60,
+    "positive_cases": 46,
+    "negative_cases": 14,
+    "required_steps": 64,
+    "recall_at_1": 0.5781,
+    "recall_at_3": 0.75,
+    "recall_at_5": 0.7656,
+    "complete_at_1": 0.5652,
+    "complete_at_3": 0.7174,
+    "complete_at_5": 0.7174,
+    "shortlist_recall": 0.5781,
+    "shortlist_complete": 0.5652,
+    "mean_shortlist": 0.817,
+    "empty_on_none": 0.5,
+    "empty_on_negative": 0.25,
+    "forbidden_listed": 7,
+    "calibration": {
+     "ece": 0.035,
+     "brier": 0.0373,
+     "items": 702
+    },
+    "exact": null,
+    "breakdown": {
+     "zh-TW": {
+      "cases": 24,
+      "correct": 15
+     },
+     "single": {
+      "cases": 24,
+      "correct": 19
+     },
+     "en": {
+      "cases": 22,
+      "correct": 18
+     },
+     "mixed": {
+      "cases": 14,
+      "correct": 11
+     },
+     "contrast": {
+      "cases": 6,
+      "correct": 5
+     },
+     "negative": {
+      "cases": 8,
+      "correct": 8
+     },
+     "multi": {
+      "cases": 12,
+      "correct": 5
+     },
+     "none": {
+      "cases": 6,
+      "correct": 3
+     },
+     "explicit": {
+      "cases": 4,
+      "correct": 4
+     }
+    },
+    "failures": [
+     {
+      "id": "H009",
+      "expected": [],
+      "ranked": [
+       "spreadsheets",
+       "diagnosing-bugs",
+       "database-migrations",
+       "accessibility-audit",
+       "unit-tests"
+      ],
+      "shortlist": [
+       "spreadsheets"
+      ]
+     },
+     {
+      "id": "H011",
+      "expected": [
+       "imagegen"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "H015",
+      "expected": [
+       "csv-cleanup",
+       "spreadsheets",
+       "presentations"
+      ],
+      "ranked": [
+       "csv-cleanup",
+       "spreadsheets"
+      ],
+      "shortlist": [
+       "csv-cleanup"
+      ]
+     },
+     {
+      "id": "H020",
+      "expected": [
+       "imagegen",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "mermaid-diagrams",
+       "csv-cleanup",
+       "qa",
+       "documents"
+      ],
+      "shortlist": [
+       "pdf"
+      ]
+     },
+     {
+      "id": "H021",
+      "expected": [
+       "audio-transcription"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "H023",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "imagegen",
+       "pdf",
+       "qa",
+       "qa-only"
+      ],
+      "shortlist": [
+       "diagnosing-bugs"
+      ]
+     },
+     {
+      "id": "H032",
+      "expected": [
+       "qa-only",
+       "accessibility-audit",
+       "documents"
+      ],
+      "ranked": [
+       "accessibility-audit",
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": [
+       "accessibility-audit"
+      ]
+     },
+     {
+      "id": "H036",
+      "expected": [
+       "qa"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "H040",
+      "expected": [
+       "diagnosing-bugs"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "H045",
+      "expected": [],
+      "ranked": [
+       "unit-tests",
+       "mermaid-diagrams",
+       "audio-transcription",
+       "qa",
+       "spreadsheets"
+      ],
+      "shortlist": [
+       "unit-tests"
+      ]
+     },
+     {
+      "id": "H046",
+      "expected": [
+       "imagegen"
+      ],
+      "ranked": [
+       "qa",
+       "documents",
+       "mermaid-diagrams",
+       "diagnosing-bugs",
+       "audio-transcription"
+      ],
+      "shortlist": [
+       "qa"
+      ]
+     },
+     {
+      "id": "H047",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": [
+       "pdf"
+      ]
+     },
+     {
+      "id": "H053",
+      "expected": [
+       "subtitle-translation",
+       "imagegen",
+       "presentations"
+      ],
+      "ranked": [
+       "subtitle-translation",
+       "imagegen",
+       "mermaid-diagrams",
+       "spreadsheets",
+       "audio-transcription"
+      ],
+      "shortlist": [
+       "subtitle-translation"
+      ]
+     },
+     {
+      "id": "H058",
+      "expected": [
+       "qa",
+       "benchmark"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "H059",
+      "expected": [],
+      "ranked": [
+       "qa",
+       "unit-tests",
+       "imagegen",
+       "spreadsheets",
+       "csv-cleanup"
+      ],
+      "shortlist": [
+       "qa"
+      ]
+     },
+     {
+      "id": "H060",
+      "expected": [
+       "release-notes"
+      ],
+      "ranked": [],
+      "shortlist": []
+     }
+    ],
+    "samples": 60,
+    "p50_ms": 13.437,
+    "p95_ms": 18.245,
+    "model": "off",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 6.449,
+    "warmup": {
+     "model": "off",
+     "space": null,
+     "fallback": null,
+     "cache_hits": 0
+    },
+    "cache_hits": 0,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 60,
+     "p50_ms": 22.296,
+     "p95_ms": 26.955
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   },
+   {
+    "cases": 60,
+    "positive_cases": 46,
+    "negative_cases": 14,
+    "required_steps": 64,
+    "recall_at_1": 0.625,
+    "recall_at_3": 0.9062,
+    "recall_at_5": 0.9688,
+    "complete_at_1": 0.6522,
+    "complete_at_3": 0.8696,
+    "complete_at_5": 0.9565,
+    "shortlist_recall": 0.7031,
+    "shortlist_complete": 0.6739,
+    "mean_shortlist": 0.883,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 0.5,
+    "forbidden_listed": 5,
+    "calibration": {
+     "ece": 0.0073,
+     "brier": 0.0202,
+     "items": 1200
+    },
+    "exact": null,
+    "breakdown": {
+     "zh-TW": {
+      "cases": 24,
+      "correct": 21
+     },
+     "single": {
+      "cases": 24,
+      "correct": 23
+     },
+     "en": {
+      "cases": 22,
+      "correct": 20
+     },
+     "mixed": {
+      "cases": 14,
+      "correct": 13
+     },
+     "contrast": {
+      "cases": 6,
+      "correct": 6
+     },
+     "negative": {
+      "cases": 8,
+      "correct": 8
+     },
+     "multi": {
+      "cases": 12,
+      "correct": 7
+     },
+     "none": {
+      "cases": 6,
+      "correct": 6
+     },
+     "explicit": {
+      "cases": 4,
+      "correct": 4
+     }
+    },
+    "failures": [
+     {
+      "id": "H015",
+      "expected": [
+       "csv-cleanup",
+       "spreadsheets",
+       "presentations"
+      ],
+      "ranked": [
+       "csv-cleanup",
+       "spreadsheets",
+       "qa",
+       "meeting-minutes",
+       "presentations"
+      ],
+      "shortlist": [
+       "csv-cleanup",
+       "spreadsheets"
+      ]
+     },
+     {
+      "id": "H020",
+      "expected": [
+       "imagegen",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "mermaid-diagrams",
+       "pdf",
+       "imagegen",
+       "documents",
+       "accessibility-audit"
+      ],
+      "shortlist": [
+       "mermaid-diagrams"
+      ]
+     },
+     {
+      "id": "H046",
+      "expected": [
+       "imagegen"
+      ],
+      "ranked": [
+       "qa",
+       "documents",
+       "mermaid-diagrams",
+       "subtitle-translation",
+       "qa-only"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "H047",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "documents",
+       "pdf",
+       "meeting-minutes",
+       "audio-transcription",
+       "presentations"
+      ],
+      "shortlist": [
+       "audio-transcription",
+       "documents",
+       "meeting-minutes",
+       "pdf",
+       "presentations"
+      ]
+     },
+     {
+      "id": "H053",
+      "expected": [
+       "subtitle-translation",
+       "imagegen",
+       "presentations"
+      ],
+      "ranked": [
+       "subtitle-translation",
+       "audio-transcription",
+       "presentations",
+       "meeting-minutes",
+       "code-review"
+      ],
+      "shortlist": [
+       "subtitle-translation"
+      ]
+     },
+     {
+      "id": "H058",
+      "expected": [
+       "qa",
+       "benchmark"
+      ],
+      "ranked": [
+       "code-review",
+       "benchmark",
+       "release-notes",
+       "qa",
+       "diagnosing-bugs"
+      ],
+      "shortlist": []
+     }
+    ],
+    "samples": 60,
+    "p50_ms": 16.022,
+    "p95_ms": 19.774,
+    "model": "minilm",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 1255.183,
+    "warmup": {
+     "model": "minilm",
+     "space": "5ae4d04deac9b2cbfdaddcdd57e584c5ef6a19705ce2e1afa0b35416fa26278b",
+     "fallback": null,
+     "cache_hits": 0,
+     "name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+     "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+     "dimension": 384,
+     "backend": "onnxruntime-cpu",
+     "runtime": "1.27.0",
+     "precision": "quint8-avx2",
+     "weights_sha256": "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f",
+     "max_length": 128,
+     "threads": 4
+    },
+    "cache_hits": 1200,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 60,
+     "p50_ms": 24.895,
+     "p95_ms": 35.558
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   },
+   {
+    "cases": 60,
+    "positive_cases": 46,
+    "negative_cases": 14,
+    "required_steps": 64,
+    "recall_at_1": 0.6562,
+    "recall_at_3": 0.9219,
+    "recall_at_5": 0.9531,
+    "complete_at_1": 0.6522,
+    "complete_at_3": 0.8913,
+    "complete_at_5": 0.9348,
+    "shortlist_recall": 0.6719,
+    "shortlist_complete": 0.6739,
+    "mean_shortlist": 0.9,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 0.375,
+    "forbidden_listed": 9,
+    "calibration": {
+     "ece": 0.0109,
+     "brier": 0.0228,
+     "items": 1200
+    },
+    "exact": null,
+    "breakdown": {
+     "zh-TW": {
+      "cases": 24,
+      "correct": 21
+     },
+     "single": {
+      "cases": 24,
+      "correct": 23
+     },
+     "en": {
+      "cases": 22,
+      "correct": 21
+     },
+     "mixed": {
+      "cases": 14,
+      "correct": 13
+     },
+     "contrast": {
+      "cases": 6,
+      "correct": 6
+     },
+     "negative": {
+      "cases": 8,
+      "correct": 8
+     },
+     "multi": {
+      "cases": 12,
+      "correct": 8
+     },
+     "none": {
+      "cases": 6,
+      "correct": 6
+     },
+     "explicit": {
+      "cases": 4,
+      "correct": 4
+     }
+    },
+    "failures": [
+     {
+      "id": "H015",
+      "expected": [
+       "csv-cleanup",
+       "spreadsheets",
+       "presentations"
+      ],
+      "ranked": [
+       "csv-cleanup",
+       "spreadsheets",
+       "meeting-minutes",
+       "diagnosing-bugs",
+       "release-notes"
+      ],
+      "shortlist": [
+       "csv-cleanup"
+      ]
+     },
+     {
+      "id": "H020",
+      "expected": [
+       "imagegen",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "mermaid-diagrams",
+       "documents",
+       "imagegen",
+       "csv-cleanup"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "H032",
+      "expected": [
+       "qa-only",
+       "accessibility-audit",
+       "documents"
+      ],
+      "ranked": [
+       "accessibility-audit",
+       "documents",
+       "subtitle-translation",
+       "qa-only",
+       "qa"
+      ],
+      "shortlist": [
+       "accessibility-audit",
+       "documents"
+      ]
+     },
+     {
+      "id": "H046",
+      "expected": [
+       "imagegen"
+      ],
+      "ranked": [
+       "qa",
+       "documents",
+       "spreadsheets",
+       "diagnosing-bugs",
+       "qa-only"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "H047",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "meeting-minutes",
+       "release-notes",
+       "subtitle-translation"
+      ],
+      "shortlist": [
+       "documents",
+       "pdf"
+      ]
+     }
+    ],
+    "samples": 60,
+    "p50_ms": 17.231,
+    "p95_ms": 19.875,
+    "model": "e5",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 1684.303,
+    "warmup": {
+     "model": "e5",
+     "space": "0efe0fa7be2cfa737184af064b58264930c16f3576fe84ba5d654ac535b3183c",
+     "fallback": null,
+     "cache_hits": 0,
+     "name": "intfloat/multilingual-e5-small",
+     "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+     "dimension": 384,
+     "backend": "onnxruntime-cpu",
+     "runtime": "1.27.0",
+     "precision": "fp32",
+     "weights_sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+     "max_length": 512,
+     "threads": 4
+    },
+    "cache_hits": 1200,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 60,
+     "p50_ms": 26.482,
+     "p95_ms": 37.427
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   }
+  ],
+  "note": "Offline fixture. Order-free recall of required skills, shortlist shown to the host and silence on no-skill cases. Warm route latencies in ms; hook latency includes startup. Context estimates include the hook hint and shortlisted skill bodies only. Host prompts, tool schemas, caching and task completion are unmeasured."
+ },
+ "replace/workflows": {
+  "dataset": "workflows",
+  "fixture_hash": "33d0d66c287d748a79128779027e8120ec8afb0c110a5cdc6572a345afb7e105",
+  "agent": "codex",
+  "role": "replace",
+  "environment": {
+   "python": "3.13.9",
+   "sqlite": "3.51.0",
+   "os": "Windows",
+   "arch": "AMD64"
+  },
+  "tokenizer": null,
+  "timeout": 20,
+  "effect": {
+   "accuracy": 0.8,
+   "items": 20,
+   "errors": [
+    "accessibility-audit",
+    "documents",
+    "qa",
+    "unit-tests"
+   ]
+  },
+  "runs": [
+   {
+    "cases": 60,
+    "positive_cases": 50,
+    "negative_cases": 10,
+    "required_steps": 110,
+    "recall_at_1": 0.3455,
+    "recall_at_3": 0.6455,
+    "recall_at_5": 0.6636,
+    "complete_at_1": 0.12,
+    "complete_at_3": 0.46,
+    "complete_at_5": 0.5,
+    "shortlist_recall": 0.3455,
+    "shortlist_complete": 0.12,
+    "mean_shortlist": 0.767,
+    "empty_on_none": 0.6,
+    "empty_on_negative": 0.4,
+    "forbidden_listed": 5,
+    "calibration": {
+     "ece": 0.0708,
+     "brier": 0.0783,
+     "items": 583
+    },
+    "exact": null,
+    "breakdown": {
+     "zh-TW": {
+      "cases": 30,
+      "correct": 11
+     },
+     "multi": {
+      "cases": 40,
+      "correct": 16
+     },
+     "en": {
+      "cases": 15,
+      "correct": 10
+     },
+     "mixed": {
+      "cases": 15,
+      "correct": 10
+     },
+     "contrast": {
+      "cases": 10,
+      "correct": 7
+     },
+     "negative": {
+      "cases": 5,
+      "correct": 5
+     },
+     "none": {
+      "cases": 5,
+      "correct": 3
+     }
+    },
+    "failures": [
+     {
+      "id": "W003",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "W005",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests"
+      ],
+      "ranked": [
+       "diagnosing-bugs"
+      ],
+      "shortlist": [
+       "diagnosing-bugs"
+      ]
+     },
+     {
+      "id": "W007",
+      "expected": [
+       "release-notes",
+       "documents"
+      ],
+      "ranked": [
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": [
+       "documents"
+      ]
+     },
+     {
+      "id": "W008",
+      "expected": [
+       "imagegen",
+       "presentations"
+      ],
+      "ranked": [
+       "presentations",
+       "audio-transcription",
+       "mermaid-diagrams",
+       "spreadsheets",
+       "meeting-minutes"
+      ],
+      "shortlist": [
+       "presentations"
+      ]
+     },
+     {
+      "id": "W011",
+      "expected": [
+       "accessibility-audit",
+       "qa-only"
+      ],
+      "ranked": [
+       "accessibility-audit"
+      ],
+      "shortlist": [
+       "accessibility-audit"
+      ]
+     },
+     {
+      "id": "W013",
+      "expected": [
+       "benchmark",
+       "presentations"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "W015",
+      "expected": [
+       "meeting-minutes",
+       "api-design"
+      ],
+      "ranked": [
+       "api-design"
+      ],
+      "shortlist": [
+       "api-design"
+      ]
+     },
+     {
+      "id": "W017",
+      "expected": [
+       "documents",
+       "imagegen"
+      ],
+      "ranked": [
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": [
+       "documents"
+      ]
+     },
+     {
+      "id": "W019",
+      "expected": [
+       "diagnosing-bugs",
+       "database-migrations"
+      ],
+      "ranked": [
+       "diagnosing-bugs"
+      ],
+      "shortlist": [
+       "diagnosing-bugs"
+      ]
+     },
+     {
+      "id": "W022",
+      "expected": [
+       "qa-only",
+       "documents"
+      ],
+      "ranked": [
+       "qa-only",
+       "qa",
+       "subtitle-translation",
+       "database-migrations",
+       "spreadsheets"
+      ],
+      "shortlist": [
+       "qa-only"
+      ]
+     },
+     {
+      "id": "W023",
+      "expected": [
+       "unit-tests",
+       "benchmark"
+      ],
+      "ranked": [
+       "spreadsheets",
+       "benchmark"
+      ],
+      "shortlist": [
+       "spreadsheets"
+      ]
+     },
+     {
+      "id": "W026",
+      "expected": [
+       "api-design",
+       "database-migrations",
+       "mermaid-diagrams"
+      ],
+      "ranked": [
+       "api-design",
+       "mermaid-diagrams",
+       "unit-tests",
+       "code-review",
+       "database-migrations"
+      ],
+      "shortlist": [
+       "api-design"
+      ]
+     },
+     {
+      "id": "W027",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "release-notes"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "W029",
+      "expected": [
+       "imagegen",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": [
+       "pdf"
+      ]
+     },
+     {
+      "id": "W030",
+      "expected": [
+       "qa-only",
+       "accessibility-audit",
+       "documents"
+      ],
+      "ranked": [
+       "qa-only",
+       "accessibility-audit",
+       "audio-transcription",
+       "qa",
+       "subtitle-translation"
+      ],
+      "shortlist": [
+       "qa-only"
+      ]
+     },
+     {
+      "id": "W031",
+      "expected": [
+       "code-review",
+       "unit-tests",
+       "release-notes"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "W032",
+      "expected": [
+       "subtitle-translation",
+       "presentations",
+       "pdf"
+      ],
+      "ranked": [
+       "presentations",
+       "audio-transcription",
+       "pdf",
+       "imagegen",
+       "csv-cleanup"
+      ],
+      "shortlist": [
+       "presentations"
+      ]
+     },
+     {
+      "id": "W033",
+      "expected": [
+       "meeting-minutes",
+       "api-design",
+       "documents"
+      ],
+      "ranked": [
+       "api-design",
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": [
+       "api-design"
+      ]
+     },
+     {
+      "id": "W035",
+      "expected": [
+       "qa",
+       "benchmark",
+       "presentations"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "W036",
+      "expected": [
+       "audio-transcription",
+       "subtitle-translation",
+       "pdf"
+      ],
+      "ranked": [
+       "audio-transcription",
+       "pdf",
+       "code-review",
+       "subtitle-translation",
+       "spreadsheets"
+      ],
+      "shortlist": [
+       "audio-transcription"
+      ]
+     },
+     {
+      "id": "W037",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": [
+       "pdf"
+      ]
+     },
+     {
+      "id": "W038",
+      "expected": [
+       "csv-cleanup",
+       "spreadsheets",
+       "mermaid-diagrams",
+       "presentations"
+      ],
+      "ranked": [
+       "mermaid-diagrams",
+       "csv-cleanup",
+       "spreadsheets",
+       "audio-transcription",
+       "subtitle-translation"
+      ],
+      "shortlist": [
+       "mermaid-diagrams"
+      ]
+     },
+     {
+      "id": "W039",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests",
+       "qa",
+       "benchmark"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "W040",
+      "expected": [
+       "code-review",
+       "api-design",
+       "database-migrations",
+       "mermaid-diagrams"
+      ],
+      "ranked": [
+       "mermaid-diagrams",
+       "code-review",
+       "api-design",
+       "qa",
+       "accessibility-audit"
+      ],
+      "shortlist": [
+       "mermaid-diagrams"
+      ]
+     },
+     {
+      "id": "W041",
+      "expected": [
+       "qa-only"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "W045",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "W047",
+      "expected": [
+       "meeting-minutes"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "W057",
+      "expected": [],
+      "ranked": [
+       "spreadsheets",
+       "documents",
+       "pdf",
+       "mermaid-diagrams",
+       "diagnosing-bugs"
+      ],
+      "shortlist": [
+       "spreadsheets"
+      ]
+     },
+     {
+      "id": "W058",
+      "expected": [],
+      "ranked": [
+       "imagegen",
+       "subtitle-translation",
+       "pdf",
+       "qa",
+       "qa-only"
+      ],
+      "shortlist": [
+       "imagegen"
+      ]
+     }
+    ],
+    "samples": 60,
+    "p50_ms": 14.87,
+    "p95_ms": 20.833,
+    "model": "off",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 6.522,
+    "warmup": {
+     "model": "off",
+     "space": null,
+     "fallback": null,
+     "cache_hits": 0
+    },
+    "cache_hits": 0,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 60,
+     "p50_ms": 23.521,
+     "p95_ms": 29.851
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   },
+   {
+    "cases": 60,
+    "positive_cases": 50,
+    "negative_cases": 10,
+    "required_steps": 110,
+    "recall_at_1": 0.3818,
+    "recall_at_3": 0.7909,
+    "recall_at_5": 0.9091,
+    "complete_at_1": 0.12,
+    "complete_at_3": 0.62,
+    "complete_at_5": 0.8,
+    "shortlist_recall": 0.5545,
+    "shortlist_complete": 0.36,
+    "mean_shortlist": 1.183,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 0.6,
+    "forbidden_listed": 7,
+    "calibration": {
+     "ece": 0.0337,
+     "brier": 0.0459,
+     "items": 1200
+    },
+    "exact": null,
+    "breakdown": {
+     "zh-TW": {
+      "cases": 30,
+      "correct": 20
+     },
+     "multi": {
+      "cases": 40,
+      "correct": 21
+     },
+     "en": {
+      "cases": 15,
+      "correct": 11
+     },
+     "mixed": {
+      "cases": 15,
+      "correct": 10
+     },
+     "contrast": {
+      "cases": 10,
+      "correct": 10
+     },
+     "negative": {
+      "cases": 5,
+      "correct": 5
+     },
+     "none": {
+      "cases": 5,
+      "correct": 5
+     }
+    },
+    "failures": [
+     {
+      "id": "W005",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "benchmark",
+       "qa-only",
+       "database-migrations",
+       "code-review"
+      ],
+      "shortlist": [
+       "diagnosing-bugs"
+      ]
+     },
+     {
+      "id": "W008",
+      "expected": [
+       "imagegen",
+       "presentations"
+      ],
+      "ranked": [
+       "presentations",
+       "audio-transcription",
+       "meeting-minutes",
+       "accessibility-audit",
+       "mermaid-diagrams"
+      ],
+      "shortlist": [
+       "presentations"
+      ]
+     },
+     {
+      "id": "W012",
+      "expected": [
+       "subtitle-translation",
+       "pdf"
+      ],
+      "ranked": [
+       "subtitle-translation",
+       "audio-transcription",
+       "meeting-minutes",
+       "pdf",
+       "accessibility-audit"
+      ],
+      "shortlist": [
+       "subtitle-translation"
+      ]
+     },
+     {
+      "id": "W013",
+      "expected": [
+       "benchmark",
+       "presentations"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "benchmark",
+       "unit-tests",
+       "documents",
+       "release-notes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W022",
+      "expected": [
+       "qa-only",
+       "documents"
+      ],
+      "ranked": [
+       "qa-only",
+       "qa",
+       "code-review",
+       "diagnosing-bugs",
+       "unit-tests"
+      ],
+      "shortlist": [
+       "code-review",
+       "qa",
+       "qa-only"
+      ]
+     },
+     {
+      "id": "W023",
+      "expected": [
+       "unit-tests",
+       "benchmark"
+      ],
+      "ranked": [
+       "spreadsheets",
+       "documents",
+       "meeting-minutes",
+       "benchmark",
+       "code-review"
+      ],
+      "shortlist": [
+       "spreadsheets"
+      ]
+     },
+     {
+      "id": "W025",
+      "expected": [
+       "csv-cleanup",
+       "spreadsheets",
+       "presentations"
+      ],
+      "ranked": [
+       "csv-cleanup",
+       "spreadsheets",
+       "meeting-minutes",
+       "documents",
+       "presentations"
+      ],
+      "shortlist": [
+       "csv-cleanup",
+       "spreadsheets"
+      ]
+     },
+     {
+      "id": "W027",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "release-notes"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "qa-only",
+       "release-notes",
+       "presentations",
+       "audio-transcription"
+      ],
+      "shortlist": [
+       "meeting-minutes"
+      ]
+     },
+     {
+      "id": "W029",
+      "expected": [
+       "imagegen",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "qa",
+       "imagegen",
+       "presentations"
+      ],
+      "shortlist": [
+       "documents",
+       "pdf"
+      ]
+     },
+     {
+      "id": "W030",
+      "expected": [
+       "qa-only",
+       "accessibility-audit",
+       "documents"
+      ],
+      "ranked": [
+       "qa-only",
+       "accessibility-audit",
+       "code-review",
+       "documents",
+       "qa"
+      ],
+      "shortlist": [
+       "accessibility-audit",
+       "qa-only"
+      ]
+     },
+     {
+      "id": "W031",
+      "expected": [
+       "code-review",
+       "unit-tests",
+       "release-notes"
+      ],
+      "ranked": [
+       "release-notes",
+       "code-review",
+       "diagnosing-bugs",
+       "qa-only",
+       "unit-tests"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W032",
+      "expected": [
+       "subtitle-translation",
+       "presentations",
+       "pdf"
+      ],
+      "ranked": [
+       "presentations",
+       "audio-transcription",
+       "subtitle-translation",
+       "meeting-minutes",
+       "documents"
+      ],
+      "shortlist": [
+       "audio-transcription",
+       "presentations"
+      ]
+     },
+     {
+      "id": "W034",
+      "expected": [
+       "database-migrations",
+       "benchmark",
+       "spreadsheets"
+      ],
+      "ranked": [
+       "spreadsheets",
+       "database-migrations",
+       "code-review",
+       "benchmark",
+       "qa-only"
+      ],
+      "shortlist": [
+       "database-migrations",
+       "spreadsheets"
+      ]
+     },
+     {
+      "id": "W035",
+      "expected": [
+       "qa",
+       "benchmark",
+       "presentations"
+      ],
+      "ranked": [
+       "qa",
+       "benchmark",
+       "release-notes",
+       "qa-only",
+       "code-review"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W036",
+      "expected": [
+       "audio-transcription",
+       "subtitle-translation",
+       "pdf"
+      ],
+      "ranked": [
+       "audio-transcription",
+       "subtitle-translation",
+       "meeting-minutes",
+       "pdf",
+       "accessibility-audit"
+      ],
+      "shortlist": [
+       "audio-transcription"
+      ]
+     },
+     {
+      "id": "W037",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "documents",
+       "pdf",
+       "meeting-minutes",
+       "audio-transcription",
+       "presentations"
+      ],
+      "shortlist": [
+       "documents",
+       "meeting-minutes",
+       "pdf"
+      ]
+     },
+     {
+      "id": "W038",
+      "expected": [
+       "csv-cleanup",
+       "spreadsheets",
+       "mermaid-diagrams",
+       "presentations"
+      ],
+      "ranked": [
+       "csv-cleanup",
+       "mermaid-diagrams",
+       "spreadsheets",
+       "meeting-minutes",
+       "qa"
+      ],
+      "shortlist": [
+       "csv-cleanup",
+       "mermaid-diagrams"
+      ]
+     },
+     {
+      "id": "W039",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests",
+       "qa",
+       "benchmark"
+      ],
+      "ranked": [
+       "code-review",
+       "unit-tests",
+       "qa-only",
+       "diagnosing-bugs",
+       "benchmark"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W040",
+      "expected": [
+       "code-review",
+       "api-design",
+       "database-migrations",
+       "mermaid-diagrams"
+      ],
+      "ranked": [
+       "mermaid-diagrams",
+       "diagnosing-bugs",
+       "code-review",
+       "api-design",
+       "qa"
+      ],
+      "shortlist": [
+       "mermaid-diagrams"
+      ]
+     }
+    ],
+    "samples": 60,
+    "p50_ms": 18.655,
+    "p95_ms": 23.029,
+    "model": "minilm",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 1273.021,
+    "warmup": {
+     "model": "minilm",
+     "space": "5ae4d04deac9b2cbfdaddcdd57e584c5ef6a19705ce2e1afa0b35416fa26278b",
+     "fallback": null,
+     "cache_hits": 0,
+     "name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+     "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+     "dimension": 384,
+     "backend": "onnxruntime-cpu",
+     "runtime": "1.27.0",
+     "precision": "quint8-avx2",
+     "weights_sha256": "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f",
+     "max_length": 128,
+     "threads": 4
+    },
+    "cache_hits": 1200,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 60,
+     "p50_ms": 30.008,
+     "p95_ms": 46.437
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   },
+   {
+    "cases": 60,
+    "positive_cases": 50,
+    "negative_cases": 10,
+    "required_steps": 110,
+    "recall_at_1": 0.4091,
+    "recall_at_3": 0.7545,
+    "recall_at_5": 0.8636,
+    "complete_at_1": 0.14,
+    "complete_at_3": 0.52,
+    "complete_at_5": 0.72,
+    "shortlist_recall": 0.3818,
+    "shortlist_complete": 0.14,
+    "mean_shortlist": 0.817,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 0.4,
+    "forbidden_listed": 6,
+    "calibration": {
+     "ece": 0.0451,
+     "brier": 0.0551,
+     "items": 1200
+    },
+    "exact": null,
+    "breakdown": {
+     "zh-TW": {
+      "cases": 30,
+      "correct": 15
+     },
+     "multi": {
+      "cases": 40,
+      "correct": 18
+     },
+     "en": {
+      "cases": 15,
+      "correct": 10
+     },
+     "mixed": {
+      "cases": 15,
+      "correct": 11
+     },
+     "contrast": {
+      "cases": 10,
+      "correct": 8
+     },
+     "negative": {
+      "cases": 5,
+      "correct": 5
+     },
+     "none": {
+      "cases": 5,
+      "correct": 5
+     }
+    },
+    "failures": [
+     {
+      "id": "W005",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "csv-cleanup",
+       "benchmark",
+       "release-notes",
+       "qa"
+      ],
+      "shortlist": [
+       "diagnosing-bugs"
+      ]
+     },
+     {
+      "id": "W006",
+      "expected": [
+       "qa",
+       "benchmark"
+      ],
+      "ranked": [
+       "qa-only",
+       "qa",
+       "diagnosing-bugs",
+       "benchmark",
+       "api-design"
+      ],
+      "shortlist": [
+       "qa",
+       "qa-only"
+      ]
+     },
+     {
+      "id": "W008",
+      "expected": [
+       "imagegen",
+       "presentations"
+      ],
+      "ranked": [
+       "presentations",
+       "documents",
+       "audio-transcription",
+       "release-notes",
+       "imagegen"
+      ],
+      "shortlist": [
+       "presentations"
+      ]
+     },
+     {
+      "id": "W012",
+      "expected": [
+       "subtitle-translation",
+       "pdf"
+      ],
+      "ranked": [
+       "subtitle-translation",
+       "audio-transcription",
+       "meeting-minutes",
+       "csv-cleanup",
+       "pdf"
+      ],
+      "shortlist": [
+       "subtitle-translation"
+      ]
+     },
+     {
+      "id": "W013",
+      "expected": [
+       "benchmark",
+       "presentations"
+      ],
+      "ranked": [
+       "benchmark",
+       "release-notes",
+       "qa",
+       "unit-tests",
+       "diagnosing-bugs"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W015",
+      "expected": [
+       "meeting-minutes",
+       "api-design"
+      ],
+      "ranked": [
+       "api-design",
+       "release-notes",
+       "diagnosing-bugs",
+       "qa",
+       "accessibility-audit"
+      ],
+      "shortlist": [
+       "api-design"
+      ]
+     },
+     {
+      "id": "W017",
+      "expected": [
+       "documents",
+       "imagegen"
+      ],
+      "ranked": [
+       "documents",
+       "subtitle-translation",
+       "release-notes",
+       "diagnosing-bugs",
+       "qa-only"
+      ],
+      "shortlist": [
+       "documents"
+      ]
+     },
+     {
+      "id": "W019",
+      "expected": [
+       "diagnosing-bugs",
+       "database-migrations"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "release-notes",
+       "qa",
+       "database-migrations",
+       "csv-cleanup"
+      ],
+      "shortlist": [
+       "diagnosing-bugs"
+      ]
+     },
+     {
+      "id": "W022",
+      "expected": [
+       "qa-only",
+       "documents"
+      ],
+      "ranked": [
+       "qa-only",
+       "qa",
+       "diagnosing-bugs",
+       "accessibility-audit",
+       "unit-tests"
+      ],
+      "shortlist": [
+       "qa",
+       "qa-only"
+      ]
+     },
+     {
+      "id": "W023",
+      "expected": [
+       "unit-tests",
+       "benchmark"
+      ],
+      "ranked": [
+       "spreadsheets",
+       "benchmark",
+       "release-notes",
+       "diagnosing-bugs",
+       "pdf"
+      ],
+      "shortlist": [
+       "spreadsheets"
+      ]
+     },
+     {
+      "id": "W027",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "release-notes"
+      ],
+      "ranked": [
+       "release-notes",
+       "meeting-minutes",
+       "diagnosing-bugs",
+       "database-migrations",
+       "documents"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W029",
+      "expected": [
+       "imagegen",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "subtitle-translation",
+       "imagegen",
+       "release-notes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W030",
+      "expected": [
+       "qa-only",
+       "accessibility-audit",
+       "documents"
+      ],
+      "ranked": [
+       "qa-only",
+       "accessibility-audit",
+       "qa",
+       "diagnosing-bugs",
+       "documents"
+      ],
+      "shortlist": [
+       "accessibility-audit",
+       "qa-only"
+      ]
+     },
+     {
+      "id": "W031",
+      "expected": [
+       "code-review",
+       "unit-tests",
+       "release-notes"
+      ],
+      "ranked": [
+       "release-notes",
+       "code-review",
+       "diagnosing-bugs",
+       "qa",
+       "meeting-minutes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W032",
+      "expected": [
+       "subtitle-translation",
+       "presentations",
+       "pdf"
+      ],
+      "ranked": [
+       "presentations",
+       "audio-transcription",
+       "subtitle-translation",
+       "meeting-minutes",
+       "imagegen"
+      ],
+      "shortlist": [
+       "presentations"
+      ]
+     },
+     {
+      "id": "W033",
+      "expected": [
+       "meeting-minutes",
+       "api-design",
+       "documents"
+      ],
+      "ranked": [
+       "api-design",
+       "documents",
+       "subtitle-translation",
+       "release-notes",
+       "meeting-minutes"
+      ],
+      "shortlist": [
+       "api-design"
+      ]
+     },
+     {
+      "id": "W034",
+      "expected": [
+       "database-migrations",
+       "benchmark",
+       "spreadsheets"
+      ],
+      "ranked": [
+       "spreadsheets",
+       "benchmark",
+       "csv-cleanup",
+       "qa-only",
+       "database-migrations"
+      ],
+      "shortlist": [
+       "spreadsheets"
+      ]
+     },
+     {
+      "id": "W035",
+      "expected": [
+       "qa",
+       "benchmark",
+       "presentations"
+      ],
+      "ranked": [
+       "qa",
+       "qa-only",
+       "accessibility-audit",
+       "diagnosing-bugs",
+       "release-notes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W037",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "meeting-minutes",
+       "subtitle-translation",
+       "release-notes"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W038",
+      "expected": [
+       "csv-cleanup",
+       "spreadsheets",
+       "mermaid-diagrams",
+       "presentations"
+      ],
+      "ranked": [
+       "mermaid-diagrams",
+       "csv-cleanup",
+       "spreadsheets",
+       "presentations",
+       "subtitle-translation"
+      ],
+      "shortlist": [
+       "csv-cleanup",
+       "mermaid-diagrams"
+      ]
+     },
+     {
+      "id": "W039",
+      "expected": [
+       "diagnosing-bugs",
+       "unit-tests",
+       "qa",
+       "benchmark"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "release-notes",
+       "benchmark",
+       "qa",
+       "unit-tests"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W040",
+      "expected": [
+       "code-review",
+       "api-design",
+       "database-migrations",
+       "mermaid-diagrams"
+      ],
+      "ranked": [
+       "mermaid-diagrams",
+       "code-review",
+       "qa",
+       "api-design",
+       "diagnosing-bugs"
+      ],
+      "shortlist": [
+       "code-review",
+       "mermaid-diagrams"
+      ]
+     },
+     {
+      "id": "W041",
+      "expected": [
+       "qa-only"
+      ],
+      "ranked": [
+       "qa",
+       "diagnosing-bugs",
+       "release-notes",
+       "csv-cleanup",
+       "code-review"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "W045",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [
+       "release-notes",
+       "diagnosing-bugs",
+       "csv-cleanup",
+       "qa-only",
+       "subtitle-translation"
+      ],
+      "shortlist": []
+     }
+    ],
+    "samples": 60,
+    "p50_ms": 20.472,
+    "p95_ms": 24.294,
+    "model": "e5",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 1671.64,
+    "warmup": {
+     "model": "e5",
+     "space": "0efe0fa7be2cfa737184af064b58264930c16f3576fe84ba5d654ac535b3183c",
+     "fallback": null,
+     "cache_hits": 0,
+     "name": "intfloat/multilingual-e5-small",
+     "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+     "dimension": 384,
+     "backend": "onnxruntime-cpu",
+     "runtime": "1.27.0",
+     "precision": "fp32",
+     "weights_sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+     "max_length": 512,
+     "threads": 4
+    },
+    "cache_hits": 1200,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 60,
+     "p50_ms": 28.79,
+     "p95_ms": 40.964
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   }
+  ],
+  "note": "Offline fixture. Order-free recall of required skills, shortlist shown to the host and silence on no-skill cases. Warm route latencies in ms; hook latency includes startup. Context estimates include the hook hint and shortlisted skill bodies only. Host prompts, tool schemas, caching and task completion are unmeasured."
+ },
+ "replace/evaluation": {
+  "dataset": "evaluation",
+  "fixture_hash": "0cc0fe4800af76ab98bdb7cad2af8083d1b1c64fcef9448ff11002b734f4852f",
+  "agent": "codex",
+  "role": "replace",
+  "environment": {
+   "python": "3.13.9",
+   "sqlite": "3.51.0",
+   "os": "Windows",
+   "arch": "AMD64"
+  },
+  "tokenizer": null,
+  "timeout": 20,
+  "effect": {
+   "accuracy": 0.8,
+   "items": 20,
+   "errors": [
+    "accessibility-audit",
+    "documents",
+    "qa",
+    "unit-tests"
+   ]
+  },
+  "runs": [
+   {
+    "cases": 100,
+    "positive_cases": 76,
+    "negative_cases": 24,
+    "required_steps": 104,
+    "recall_at_1": 0.4519,
+    "recall_at_3": 0.6346,
+    "recall_at_5": 0.6538,
+    "complete_at_1": 0.4342,
+    "complete_at_3": 0.5921,
+    "complete_at_5": 0.6184,
+    "shortlist_recall": 0.4519,
+    "shortlist_complete": 0.4342,
+    "mean_shortlist": 0.64,
+    "empty_on_none": 0.7,
+    "empty_on_negative": 0.4286,
+    "forbidden_listed": 12,
+    "calibration": {
+     "ece": 0.0436,
+     "brier": 0.0442,
+     "items": 759
+    },
+    "exact": null,
+    "breakdown": {
+     "mixed": {
+      "cases": 23,
+      "correct": 20
+     },
+     "none": {
+      "cases": 10,
+      "correct": 7
+     },
+     "multi": {
+      "cases": 18,
+      "correct": 8
+     },
+     "en": {
+      "cases": 37,
+      "correct": 32
+     },
+     "single": {
+      "cases": 40,
+      "correct": 23
+     },
+     "negative": {
+      "cases": 14,
+      "correct": 14
+     },
+     "zh-TW": {
+      "cases": 40,
+      "correct": 14
+     },
+     "explicit": {
+      "cases": 8,
+      "correct": 8
+     },
+     "contrast": {
+      "cases": 10,
+      "correct": 6
+     }
+    },
+    "failures": [
+     {
+      "id": "E008",
+      "expected": [
+       "accessibility-audit",
+       "presentations"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E011",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "spreadsheets"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E013",
+      "expected": [
+       "csv-cleanup"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E014",
+      "expected": [
+       "database-migrations"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E015",
+      "expected": [
+       "subtitle-translation"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E017",
+      "expected": [
+       "benchmark",
+       "spreadsheets"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E018",
+      "expected": [
+       "qa-only"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E022",
+      "expected": [
+       "audio-transcription"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E023",
+      "expected": [],
+      "ranked": [
+       "meeting-minutes",
+       "release-notes",
+       "unit-tests",
+       "database-migrations",
+       "presentations"
+      ],
+      "shortlist": [
+       "meeting-minutes"
+      ]
+     },
+     {
+      "id": "E024",
+      "expected": [
+       "benchmark"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E028",
+      "expected": [
+       "qa",
+       "accessibility-audit",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": [
+       "pdf"
+      ]
+     },
+     {
+      "id": "E030",
+      "expected": [
+       "qa"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E035",
+      "expected": [
+       "unit-tests"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E042",
+      "expected": [
+       "diagnosing-bugs"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E053",
+      "expected": [
+       "qa-only",
+       "benchmark",
+       "presentations"
+      ],
+      "ranked": [
+       "qa-only",
+       "benchmark",
+       "qa",
+       "presentations",
+       "unit-tests"
+      ],
+      "shortlist": [
+       "qa-only"
+      ]
+     },
+     {
+      "id": "E055",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E056",
+      "expected": [
+       "api-design",
+       "mermaid-diagrams",
+       "documents"
+      ],
+      "ranked": [
+       "api-design",
+       "mermaid-diagrams",
+       "subtitle-translation",
+       "documents",
+       "presentations"
+      ],
+      "shortlist": [
+       "api-design"
+      ]
+     },
+     {
+      "id": "E060",
+      "expected": [
+       "release-notes"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E063",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E074",
+      "expected": [
+       "meeting-minutes"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E076",
+      "expected": [
+       "qa",
+       "benchmark",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf"
+      ],
+      "shortlist": [
+       "pdf"
+      ]
+     },
+     {
+      "id": "E077",
+      "expected": [
+       "accessibility-audit"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E078",
+      "expected": [
+       "audio-transcription",
+       "documents"
+      ],
+      "ranked": [
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": [
+       "documents"
+      ]
+     },
+     {
+      "id": "E080",
+      "expected": [],
+      "ranked": [
+       "csv-cleanup",
+       "presentations",
+       "code-review",
+       "benchmark",
+       "mermaid-diagrams"
+      ],
+      "shortlist": [
+       "csv-cleanup"
+      ]
+     },
+     {
+      "id": "E081",
+      "expected": [
+       "imagegen"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E082",
+      "expected": [
+       "qa"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "release-notes"
+      ],
+      "shortlist": [
+       "diagnosing-bugs"
+      ]
+     },
+     {
+      "id": "E084",
+      "expected": [
+       "imagegen",
+       "presentations"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E086",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "presentations",
+       "pdf"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "audio-transcription",
+       "pdf"
+      ],
+      "shortlist": [
+       "meeting-minutes"
+      ]
+     },
+     {
+      "id": "E089",
+      "expected": [],
+      "ranked": [
+       "qa",
+       "documents",
+       "qa-only",
+       "subtitle-translation",
+       "unit-tests"
+      ],
+      "shortlist": [
+       "qa"
+      ]
+     },
+     {
+      "id": "E091",
+      "expected": [
+       "spreadsheets"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E093",
+      "expected": [
+       "qa-only"
+      ],
+      "ranked": [
+       "code-review",
+       "diagnosing-bugs",
+       "api-design"
+      ],
+      "shortlist": [
+       "code-review"
+      ]
+     },
+     {
+      "id": "E094",
+      "expected": [
+       "benchmark"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E096",
+      "expected": [
+       "api-design"
+      ],
+      "ranked": [],
+      "shortlist": []
+     },
+     {
+      "id": "E099",
+      "expected": [
+       "presentations"
+      ],
+      "ranked": [],
+      "shortlist": []
+     }
+    ],
+    "samples": 100,
+    "p50_ms": 9.899,
+    "p95_ms": 12.209,
+    "model": "off",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 6.485,
+    "warmup": {
+     "model": "off",
+     "space": null,
+     "fallback": null,
+     "cache_hits": 0
+    },
+    "cache_hits": 0,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 100,
+     "p50_ms": 17.492,
+     "p95_ms": 20.769
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   },
+   {
+    "cases": 100,
+    "positive_cases": 76,
+    "negative_cases": 24,
+    "required_steps": 104,
+    "recall_at_1": 0.6058,
+    "recall_at_3": 0.8942,
+    "recall_at_5": 0.9712,
+    "complete_at_1": 0.6184,
+    "complete_at_3": 0.8947,
+    "complete_at_5": 0.9605,
+    "shortlist_recall": 0.7212,
+    "shortlist_complete": 0.6842,
+    "mean_shortlist": 1.11,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 0.4286,
+    "forbidden_listed": 22,
+    "calibration": {
+     "ece": 0.0126,
+     "brier": 0.0222,
+     "items": 2000
+    },
+    "exact": null,
+    "breakdown": {
+     "mixed": {
+      "cases": 23,
+      "correct": 22
+     },
+     "none": {
+      "cases": 10,
+      "correct": 10
+     },
+     "multi": {
+      "cases": 18,
+      "correct": 11
+     },
+     "en": {
+      "cases": 37,
+      "correct": 36
+     },
+     "single": {
+      "cases": 40,
+      "correct": 39
+     },
+     "negative": {
+      "cases": 14,
+      "correct": 14
+     },
+     "zh-TW": {
+      "cases": 40,
+      "correct": 34
+     },
+     "explicit": {
+      "cases": 8,
+      "correct": 8
+     },
+     "contrast": {
+      "cases": 10,
+      "correct": 10
+     }
+    },
+    "failures": [
+     {
+      "id": "E008",
+      "expected": [
+       "accessibility-audit",
+       "presentations"
+      ],
+      "ranked": [
+       "qa",
+       "accessibility-audit",
+       "qa-only",
+       "presentations",
+       "api-design"
+      ],
+      "shortlist": [
+       "qa"
+      ]
+     },
+     {
+      "id": "E011",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "spreadsheets"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "presentations",
+       "audio-transcription",
+       "documents",
+       "spreadsheets"
+      ],
+      "shortlist": [
+       "audio-transcription",
+       "documents",
+       "meeting-minutes",
+       "presentations"
+      ]
+     },
+     {
+      "id": "E017",
+      "expected": [
+       "benchmark",
+       "spreadsheets"
+      ],
+      "ranked": [
+       "unit-tests",
+       "code-review",
+       "benchmark",
+       "diagnosing-bugs",
+       "spreadsheets"
+      ],
+      "shortlist": [
+       "unit-tests"
+      ]
+     },
+     {
+      "id": "E028",
+      "expected": [
+       "qa",
+       "accessibility-audit",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "qa-only",
+       "qa",
+       "subtitle-translation"
+      ],
+      "shortlist": [
+       "documents",
+       "pdf"
+      ]
+     },
+     {
+      "id": "E053",
+      "expected": [
+       "qa-only",
+       "benchmark",
+       "presentations"
+      ],
+      "ranked": [
+       "qa-only",
+       "qa",
+       "pdf",
+       "presentations",
+       "benchmark"
+      ],
+      "shortlist": [
+       "qa",
+       "qa-only"
+      ]
+     },
+     {
+      "id": "E076",
+      "expected": [
+       "qa",
+       "benchmark",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "code-review",
+       "diagnosing-bugs",
+       "qa",
+       "qa-only"
+      ],
+      "shortlist": [
+       "pdf"
+      ]
+     },
+     {
+      "id": "E081",
+      "expected": [
+       "imagegen"
+      ],
+      "ranked": [
+       "presentations",
+       "meeting-minutes",
+       "mermaid-diagrams",
+       "qa",
+       "imagegen"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E086",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "presentations",
+       "pdf"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "audio-transcription",
+       "pdf",
+       "documents",
+       "subtitle-translation"
+      ],
+      "shortlist": [
+       "audio-transcription",
+       "meeting-minutes",
+       "pdf"
+      ]
+     }
+    ],
+    "samples": 100,
+    "p50_ms": 13.14,
+    "p95_ms": 14.712,
+    "model": "minilm",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 1256.239,
+    "warmup": {
+     "model": "minilm",
+     "space": "5ae4d04deac9b2cbfdaddcdd57e584c5ef6a19705ce2e1afa0b35416fa26278b",
+     "fallback": null,
+     "cache_hits": 0,
+     "name": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+     "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+     "dimension": 384,
+     "backend": "onnxruntime-cpu",
+     "runtime": "1.27.0",
+     "precision": "quint8-avx2",
+     "weights_sha256": "98a01d88b7de996cdea58c32ca71208c09968d143798814b2ea09d3439dc334f",
+     "max_length": 128,
+     "threads": 4
+    },
+    "cache_hits": 2000,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 100,
+     "p50_ms": 22.495,
+     "p95_ms": 39.825
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   },
+   {
+    "cases": 100,
+    "positive_cases": 76,
+    "negative_cases": 24,
+    "required_steps": 104,
+    "recall_at_1": 0.5673,
+    "recall_at_3": 0.8173,
+    "recall_at_5": 0.8846,
+    "complete_at_1": 0.5526,
+    "complete_at_3": 0.7763,
+    "complete_at_5": 0.8421,
+    "shortlist_recall": 0.5577,
+    "shortlist_complete": 0.5132,
+    "mean_shortlist": 0.77,
+    "empty_on_none": 1.0,
+    "empty_on_negative": 0.5,
+    "forbidden_listed": 13,
+    "calibration": {
+     "ece": 0.0131,
+     "brier": 0.0278,
+     "items": 2000
+    },
+    "exact": null,
+    "breakdown": {
+     "mixed": {
+      "cases": 23,
+      "correct": 21
+     },
+     "none": {
+      "cases": 10,
+      "correct": 10
+     },
+     "multi": {
+      "cases": 18,
+      "correct": 8
+     },
+     "en": {
+      "cases": 37,
+      "correct": 35
+     },
+     "single": {
+      "cases": 40,
+      "correct": 35
+     },
+     "negative": {
+      "cases": 14,
+      "correct": 14
+     },
+     "zh-TW": {
+      "cases": 40,
+      "correct": 27
+     },
+     "explicit": {
+      "cases": 8,
+      "correct": 8
+     },
+     "contrast": {
+      "cases": 10,
+      "correct": 8
+     }
+    },
+    "failures": [
+     {
+      "id": "E008",
+      "expected": [
+       "accessibility-audit",
+       "presentations"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "qa",
+       "accessibility-audit",
+       "qa-only",
+       "code-review"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E011",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "spreadsheets"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "documents",
+       "release-notes",
+       "benchmark",
+       "audio-transcription"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E014",
+      "expected": [
+       "database-migrations"
+      ],
+      "ranked": [
+       "csv-cleanup",
+       "spreadsheets",
+       "meeting-minutes",
+       "documents",
+       "mermaid-diagrams"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E017",
+      "expected": [
+       "benchmark",
+       "spreadsheets"
+      ],
+      "ranked": [
+       "benchmark",
+       "unit-tests",
+       "diagnosing-bugs",
+       "qa",
+       "qa-only"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E028",
+      "expected": [
+       "qa",
+       "accessibility-audit",
+       "documents",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "documents",
+       "release-notes",
+       "accessibility-audit",
+       "qa-only"
+      ],
+      "shortlist": [
+       "documents",
+       "pdf"
+      ]
+     },
+     {
+      "id": "E053",
+      "expected": [
+       "qa-only",
+       "benchmark",
+       "presentations"
+      ],
+      "ranked": [
+       "qa-only",
+       "benchmark",
+       "qa",
+       "diagnosing-bugs",
+       "accessibility-audit"
+      ],
+      "shortlist": [
+       "benchmark",
+       "qa-only"
+      ]
+     },
+     {
+      "id": "E055",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [
+       "release-notes",
+       "diagnosing-bugs",
+       "qa-only",
+       "qa",
+       "accessibility-audit"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E056",
+      "expected": [
+       "api-design",
+       "mermaid-diagrams",
+       "documents"
+      ],
+      "ranked": [
+       "api-design",
+       "mermaid-diagrams",
+       "presentations",
+       "documents",
+       "imagegen"
+      ],
+      "shortlist": [
+       "api-design"
+      ]
+     },
+     {
+      "id": "E063",
+      "expected": [
+       "code-review"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "release-notes",
+       "qa-only",
+       "code-review",
+       "qa"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E076",
+      "expected": [
+       "qa",
+       "benchmark",
+       "pdf"
+      ],
+      "ranked": [
+       "pdf",
+       "qa",
+       "qa-only",
+       "unit-tests",
+       "diagnosing-bugs"
+      ],
+      "shortlist": [
+       "pdf"
+      ]
+     },
+     {
+      "id": "E078",
+      "expected": [
+       "audio-transcription",
+       "documents"
+      ],
+      "ranked": [
+       "documents",
+       "subtitle-translation",
+       "meeting-minutes",
+       "imagegen",
+       "release-notes"
+      ],
+      "shortlist": [
+       "documents"
+      ]
+     },
+     {
+      "id": "E082",
+      "expected": [
+       "qa"
+      ],
+      "ranked": [
+       "diagnosing-bugs",
+       "release-notes",
+       "qa-only",
+       "qa",
+       "csv-cleanup"
+      ],
+      "shortlist": [
+       "diagnosing-bugs"
+      ]
+     },
+     {
+      "id": "E084",
+      "expected": [
+       "imagegen",
+       "presentations"
+      ],
+      "ranked": [
+       "imagegen",
+       "pdf",
+       "release-notes",
+       "diagnosing-bugs",
+       "documents"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E086",
+      "expected": [
+       "audio-transcription",
+       "meeting-minutes",
+       "presentations",
+       "pdf"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "audio-transcription",
+       "pdf",
+       "documents",
+       "release-notes"
+      ],
+      "shortlist": [
+       "audio-transcription",
+       "meeting-minutes"
+      ]
+     },
+     {
+      "id": "E091",
+      "expected": [
+       "spreadsheets"
+      ],
+      "ranked": [
+       "unit-tests",
+       "csv-cleanup",
+       "database-migrations",
+       "spreadsheets",
+       "benchmark"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E096",
+      "expected": [
+       "api-design"
+      ],
+      "ranked": [
+       "release-notes",
+       "qa",
+       "code-review",
+       "documents",
+       "csv-cleanup"
+      ],
+      "shortlist": []
+     },
+     {
+      "id": "E099",
+      "expected": [
+       "presentations"
+      ],
+      "ranked": [
+       "meeting-minutes",
+       "release-notes",
+       "documents",
+       "diagnosing-bugs",
+       "presentations"
+      ],
+      "shortlist": []
+     }
+    ],
+    "samples": 100,
+    "p50_ms": 14.838,
+    "p95_ms": 16.195,
+    "model": "e5",
+    "mode": "local",
+    "actual_mode": "local",
+    "cost": 0,
+    "requests": 0,
+    "cold_ms": 1694.996,
+    "warmup": {
+     "model": "e5",
+     "space": "0efe0fa7be2cfa737184af064b58264930c16f3576fe84ba5d654ac535b3183c",
+     "fallback": null,
+     "cache_hits": 0,
+     "name": "intfloat/multilingual-e5-small",
+     "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+     "dimension": 384,
+     "backend": "onnxruntime-cpu",
+     "runtime": "1.27.0",
+     "precision": "fp32",
+     "weights_sha256": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
+     "max_length": 512,
+     "threads": 4
+    },
+    "cache_hits": 2000,
+    "fallback": null,
+    "fallback_counts": {},
+    "route_and_read": {
+     "samples": 100,
+     "p50_ms": 23.735,
+     "p95_ms": 35.59
+    },
+    "hook": null,
+    "context_tokens": null,
+    "components": null
+   }
+  ],
+  "note": "Offline fixture. Order-free recall of required skills, shortlist shown to the host and silence on no-skill cases. Warm route latencies in ms; hook latency includes startup. Context estimates include the hook hint and shortlisted skill bodies only. Host prompts, tool schemas, caching and task completion are unmeasured."
+ }
+}

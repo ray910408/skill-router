@@ -1,17 +1,28 @@
 import { $, api, button, el, empty, fields, info, label, optionLabel, preview, rev, run, selectOptions } from "./ui.js";
 
 const choices = {
-  mode: ["local", "hybrid", "jev"], privacy: ["minimal", "redacted", "full"],
+  mode: ["local", "hybrid", "jev"], privacy: ["redacted", "full"],
   model: ["minilm", "e5", "onnx", "ollama", "off"], strategy: ["native", "quality", "order"],
-  classification: ["rules", "semantic"],
+  classification: ["semantic", "manual"],
 };
 
-function steps(data) {
+const EFFECTS = { "read-only": "唯讀", modifying: "會修改" };
+
+function percent(value) {
+  return typeof value === "number" ? Math.round(value * 100) + "%" : "—";
+}
+
+function recallList(items, detail) {
   const list = el("ol", "steps");
-  for (const step of data.steps) {
-    list.append(el("li", null, el("strong", null, step.name), el("span", "pill", step.source),
-      el("p", "description", [step.reason, step.strategy, step.origin].filter(Boolean).map(label).join(" · ")),
-      el("code", null, step.id)));
+  for (const item of items) {
+    const effect = item.effect ? EFFECTS[item.effect] || item.effect : "未分類";
+    const parts = detail
+      ? ["信心 " + percent(item.confidence), "關鍵字名次 " + (item.lexical ?? "—"),
+        "語意分數 " + (typeof item.semantic === "number" ? item.semantic.toFixed(3) : "—")]
+      : ["信心 " + percent(item.confidence)];
+    list.append(el("li", null, el("strong", null, item.name || item.id), el("span", "pill", item.source || ""),
+      el("span", item.effect === "modifying" ? "badge pending" : "badge", effect),
+      el("p", "description", parts.join(" · "))));
   }
   return list;
 }
@@ -25,7 +36,7 @@ export function simulate() {
     event.preventDefault();
     run(async () => {
       target.replaceChildren(empty("正在比對技能", "正在檢查本機索引與版本限制。"));
-      const options = { mode: $("mode").value, model: $("model").value, privacy: $("privacy").value };
+      const options = { mode: $("mode").value, model: $("model").value, privacy: $("privacy").value, role: $("role").value };
       let data;
       try {
         data = await api("route", { query: $("task").value, ...options });
@@ -35,25 +46,26 @@ export function simulate() {
       }
       rev(data.revision);
       const result = el("section", "panel padded stack",
-        el("div", "section-title", el("h2", null, label(data.kind)),
+        el("div", "section-title", el("h2", null, "召回結果 · " + (data.role === "replace" ? "取代" : "輔助")),
           el("span", data.requests > 0 ? "badge blocked" : "badge", "外部請求 " + data.requests)),
+        el("p", "hint", "路由器只召回並排序候選技能，不會替你選擇或安排順序；是否使用、用哪個、何種順序由主機模型決定。"),
         info([["路由模式", label(data.mode) + " → " + label(data.actual_mode)],
           ["隱私模式", label(data.privacy)], ["指定模型", label(data.model)],
           ["語意搜尋", data.semantic?.space ? "已使用" : data.semantic?.fallback ? "已退回關鍵字" : "未使用"]]));
       const fallbacks = [...new Set([data.fallback, data.semantic?.fallback].filter(Boolean))];
       if (fallbacks.length) result.append(el("p", "notice warn", "替代處理 · " + fallbacks.map(label).join("、")));
-      if (data.steps.length) {
-        result.append(el("h3", null, "建議讀取順序"), steps(data));
+      const ranked = data.items || [];
+      const shortlist = data.shortlist || [];
+      const shown = shortlist.map(id => ranked.find(item => item.id === id)).filter(Boolean);
+      result.append(el("h3", null, "短名單（主機模型會看到）"));
+      if (shown.length) {
+        result.append(recallList(shown, false));
       } else {
-        result.append(el("p", "hint", "本次沒有建議載入的技能。"));
+        result.append(el("p", "hint", "本次沒有召回任何技能。"));
       }
-      if (data.ranked?.length) {
-        const list = el("ol", "steps");
-        for (const item of data.ranked) {
-          list.append(el("li", null, el("strong", null, item.name || item.id), " ", item.source || ""));
-        }
-        result.append(el("details", null, el("summary", null,
-          "候選前 " + data.ranked.length + " 筆 · 共 " + data.candidates.length + " 筆"), list));
+      if (ranked.length) {
+        result.append(el("details", null, el("summary", null, "完整排名 · " + ranked.length + " 筆"),
+          recallList(ranked, true)));
       }
       if (data.excluded?.length) {
         const excluded = el("details", null, el("summary", null, "排除原因 · " + data.excluded.length));
@@ -72,7 +84,7 @@ export function simulate() {
     for (const key of ["mode", "privacy", "model"]) {
       selectOptions($(key), choices[key], data.values[key], label);
     }
-    target.replaceChildren(el("section", "panel", empty("等待模擬", "輸入任務後，這裡會顯示選版、排除原因與載入順序。")));
+    target.replaceChildren(el("section", "panel", empty("等待模擬", "輸入任務後，這裡會顯示召回的短名單、完整排名與排除原因。")));
   };
 }
 

@@ -1,6 +1,6 @@
 # Local semantic search
 
-Skill Router starts with multilingual MiniLM. You provide the model files. The router never downloads weights, pulls an Ollama model or sends embedding requests to a cloud provider. If a model or dependency is missing, or inference times out, vector search returns an empty list and a reason. Routing can still use BM25, aliases and short phrases. Set `model` to `off` to disable semantic search.
+Skill Router starts with multilingual MiniLM. You provide the model files. The router never downloads weights, pulls an Ollama model or sends embedding requests to a cloud provider. If a model or dependency is missing, or inference times out, vector search returns an empty list and a reason. Recall can still use BM25 and aliases, with lexical-only confidence. Set `model` to `off` to disable semantic search.
 
 ## Install the ONNX dependencies
 
@@ -77,7 +77,7 @@ rows, status = semantic_search(
 print(rows, status)
 ```
 
-On success, `rows` contains all `(id, score)` pairs in descending order of cosine similarity. Ties sort by ID. Calibrate each model separately. Similarity scores vary between models and do not estimate the probability of a correct match.
+On success, `rows` contains all `(id, score)` pairs in descending order of cosine similarity. Ties sort by ID. [Calibrate](calibration.md) each model separately. Similarity scores vary between models and do not estimate the probability of a correct match.
 
 - **Status.** Inspect `model`, `space`, `cache_hits` and `fallback`. Successful searches also identify the loaded model, revision, dimensions and backend. An intentionally disabled model reports `fallback=None`.
 - **Timeout.** The default is 5 seconds and the maximum is 60. Try 20 seconds for a first run over several hundred descriptions. The budget includes waiting for the worker, loading the model and computing vectors. An active request that times out stops its worker. A request that times out in the queue leaves the running request alone.

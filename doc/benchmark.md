@@ -2,6 +2,82 @@
 
 Separate experiments cover [classification and review](classification.md) and [CLI request sizes](host-measurements.md).
 
+## Recall without rules
+
+**Without hand-written rules, the router recalls fewer of the needed skills than the tuned rules did.** On 80 blind requests, the needed skill was in the top three for 85% of steps with MiniLM and 88% with E5. The rule-based router reached 95% and 96%. The rules are gone because they matched only the phrasings they were tuned on (see [ADR 0001](adr/0001-router-recalls-host-model-plans.md)). A cross-encoder rerank did not close the gap and was not adopted; see [below](#cross-encoder-rerank-not-adopted).
+
+The rule-based router read the exact expected skills for every request in the evaluation, holdout and workflow sets. Its rules had been adjusted after each of those sets was first scored, so none of them is unseen any more. A separate author wrote the [blind set](../skill_router/data/blind.json) from the 20 skill descriptions alone, without the code or other cases. It is the only unseen comparison. Both runs used the same skills and cases (fixture hash `41f62874955f`), no external requests and no fallbacks. See the [rule-based results](results/rules-baseline.json) and the [recall results](results/recall.json).
+
+Recall is order-free: the router no longer chooses or orders skills. "Top-three recall" counts needed skills among the three highest-ranked Versions. "Shortlist recall" counts needed skills in the Shortlist that the hook shows the Host model. For the rule-based router, the Shortlist is the skills it selected.
+
+| Blind set, 80 requests | Top-one recall | Top-three recall | Shortlist recall | Silent on no-skill requests | Requests showing a forbidden skill | Calibration error |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rules, MiniLM | 75% | 95% | 75% | 8/8 | 3 | — |
+| Recall, MiniLM, Assist | 60% | 85% | 46% | 8/8 | 7 | 0.010 |
+| Recall, MiniLM, Replace | 60% | 85% | 60% | 8/8 | 7 | 0.010 |
+| Rules, E5 | 71% | 96% | 72% | 8/8 | 3 | — |
+| Recall, E5, Assist | 62% | 88% | 46% | 8/8 | 6 | 0.009 |
+| Recall, E5, Replace | 62% | 88% | 58% | 7/8 | 11 | 0.009 |
+| Rules, lexical only | 70% | 94% | 72% | 8/8 | 3 | — |
+| Recall, lexical only, Replace | 55% | 66% | 55% | 3/8 | 8 | 0.019 |
+
+With MiniLM, the largest losses were multi-step requests (11 of 16 had every needed skill in the top three) and Traditional Chinese requests (25/32, against 31/32 with rules). Lexical-only recall lost the most because the taxonomy's Chinese phrases no longer act as aliases. Assist shows a Version only at 0.7 confidence or more, so its Shortlist is small; Replace shows up to eight from 0.3. A forbidden skill in the Shortlist is not an error by itself: the Host model applies the user's exclusions, which only a live host test can measure.
+
+Confidence is a logistic model fitted on [200 synthetic requests](../skill_router/data/synthetic.json) (`scripts/fit_confidence.py`). A model wrote them from the `calibrate --prompt` output for the 20 skills, without the code or other cases; a different model wrote the blind set. The fit did not use the blind set and the Shortlist bars did not change. The calibration error is the expected calibration error over all ranked Versions. A catalog can be recalibrated on requests the host model writes; see [calibration](calibration.md).
+
+On the other three sets, top-three recall with MiniLM was 91% (holdout), 79% (workflows) and 89% (evaluation), against 96–98% with the tuned rules. E5 gave 92%, 75% and 82%.
+
+### Calibration data
+
+The first fit used the 30-request tuning set and was underconfident on unseen requests, so Assist hid many needed Versions. Refitting on the 200 synthetic requests changed MiniLM as follows. E5 changed by a few points either way.
+
+| MiniLM, tuning fit → synthetic fit | Assist Shortlist recall | Replace Shortlist recall | Top-three recall | Calibration error |
+| --- | ---: | ---: | ---: | ---: |
+| Blind | 31% → 46% | 51% → 60% | 81% → 85% | 0.021 → 0.010 |
+| Holdout | 34% → 53% | 58% → 70% | 91% → 91% | 0.021 → 0.007 |
+| Workflows | 18% → 30% | 37% → 55% | 77% → 79% | 0.053 → 0.034 |
+| Evaluation | 53% → 61% | 69% → 72% | 88% → 89% | 0.010 → 0.013 |
+
+The larger Shortlist also shows more wrong Versions. On the blind set the Assist Shortlist held 45 Versions instead of 27, 37 of them needed instead of 25, and 7 requests showed a forbidden skill instead of 2. Every no-skill request still got an empty Assist Shortlist. With E5, Replace now stays silent on 7 of 8 no-skill requests instead of 4.
+
+### Cross-encoder rerank, not adopted
+
+[ADR 0002](adr/0002-shared-resident-daemon.md) planned a cross-encoder in the daemon. A multilingual MS MARCO model ([cross-encoder/mmarco-mMiniLMv2-L12-H384-v1](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1), quantized ONNX, revision `1427fd6`) scored each of the top 20 Versions against the request. It took about 10 ms per Version, 200 ms per prompt. These runs used the tuning-set calibration.
+
+| Blind set, top-three recall | Without rerank | Cross-encoder order | Cross-encoder as a third confidence feature |
+| --- | ---: | ---: | ---: |
+| MiniLM | 81% | 71% | 85% |
+| E5 | 88% | 71% | 84% |
+
+Ordering by the cross-encoder alone lost recall on all four sets. As a third confidence feature fitted on the tuning set, it raised the MiniLM Assist Shortlist from 31% to 60%, but only because confidence rose overall: at the same number of wrong Shortlist Versions, recall was the same with and without it. With E5 it lowered top-three recall on the blind and holdout sets. The model was trained to match web passages, not short skill descriptions. The probe scripts are not in the repository.
+
+### Hook latency
+
+The resident [daemon](daemon.md) keeps the model loaded between prompts. Times include starting the hook interpreter, measured over 50 blind requests per model on Windows.
+
+| Hook, p95 | Before, new process per prompt | After, warm daemon | First prompt, daemon starting |
+| --- | ---: | ---: | ---: |
+| Lexical only | 339 ms | 154 ms | 349 ms |
+| MiniLM | 1,837 ms | 152 ms | 370 ms |
+| E5 | 2,304 ms | 189 ms | 370 ms |
+
+The first prompt starts the daemon and gets a lexical-only Recall. Earlier runs measured 168–259 ms warm and up to 608 ms for the first prompt; the spread reflects machine load.
+
+### Effect labels
+
+Effect suggestions matched the hand labels for 16 of the 20 fixture skills with MiniLM; the other four stayed unknown pending review, none was wrong. The thresholds were fitted on these same 20 skills, so this is not an unseen estimate. See [classification](classification.md).
+
+### Reproduce
+
+```powershell
+$env:SKILL_ROUTER_MODELS = (Resolve-Path '.local/models').Path
+python scripts/fit_confidence.py  # prints DEFAULT_CALIBRATION for skill_router/recall.py
+skill-router benchmark --db "$env:TEMP\bench.sqlite3" --dataset blind --models off minilm e5 --role assist --hook-samples 50
+skill-router benchmark --db "$env:TEMP\bench.sqlite3" --dataset blind --models off minilm e5 --role replace
+```
+
+The sections below describe the rule-based router and its exact-order metric.
+
 ## Workflow stress test
 
 **MiniLM improved from 22/60 to 29/60 exact matches** on the same 60 new requests. These include 40 ordered workflows. The [baseline](results/workflows-before.json) uses [33d54b1](https://github.com/ray910408/skill-router/commit/33d54b18cf46347838fe17b25773d5934e8fe5ae). The [updated results](results/workflows-after.json) use [7a1005f](https://github.com/ray910408/skill-router/commit/7a1005f020631d777947c1892a4efac65aee2c3a), which adds step-level retrieval, changes similarity thresholds and matches actions with objects. The comparison measures the combined change. Both versions used the same skills, labels, model files and runtime, with zero fallbacks and zero external inference requests.

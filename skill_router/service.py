@@ -19,6 +19,7 @@ from .store import (
     publish,
     read_checked,
     revision,
+    segment,
 )
 
 _MODEL_FALLBACKS = {
@@ -58,7 +59,7 @@ def eligibility(item: dict, agent: str, tools, manual=False) -> list[str]:
 def lexical(db, project, query: str, items: list[dict]) -> dict[str, float]:
     """FTS operators are never supplied by the caller. Also match short CJK fragments."""
     q = normalize(query)
-    tokens = list(dict.fromkeys(re.findall(r"[a-z0-9_]+|[\u3400-\u9fff]+", q)))[:64]
+    tokens = list(dict.fromkeys(re.findall(r"[^\W_]+", segment(query))))[:64]
     score = {}
     if tokens:
         terms = " OR ".join(f'"{token}"' for token in tokens)
@@ -67,7 +68,10 @@ def lexical(db, project, query: str, items: list[dict]) -> dict[str, float]:
             "WHERE words MATCH ? AND r.project=? ORDER BY 2,words.name,words.description,r.id",
             (terms, canonical(project)),
         )
-        score = {row[0]: 1 / (1 + i) for i, row in enumerate(rows)}
+        rows = rows.fetchall()
+        # Equal BM25 scores share a rank, so identical Versions stay equally relevant.
+        levels = sorted({round(row[1], 9) for row in rows})
+        score = {row[0]: 1 / (1 + levels.index(round(row[1], 9))) for row in rows}
     for item in items:
         name = normalize(item["name"])
         if q in (name, item["id"]):
@@ -327,10 +331,15 @@ class Router:
                 **options,
             }
 
-    def route(self, query="", **options) -> dict:
-        from .decisions import route
+    def recall(self, query="", **options) -> dict:
+        from .decisions import recall
 
-        return route(self, query, **options)
+        return recall(self, query, **options)
+
+    def plan(self, steps=None, **options) -> dict:
+        from .decisions import plan
+
+        return plan(self, steps, **options)
 
     def feedback(self, id: str, fingerprint: str, success: bool) -> dict:
         from .decisions import feedback

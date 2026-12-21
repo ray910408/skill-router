@@ -1,0 +1,837 @@
+[
+  {
+    "id": "B001",
+    "query": "Don't run any load test. I just want to understand the difference between p95 and p99 latency.",
+    "required": [],
+    "forbidden": [
+      "benchmark"
+    ],
+    "language": "en",
+    "kind": "negative"
+  },
+  {
+    "id": "B002",
+    "query": "幫我把 contract_a.pdf 和 contract_b.pdf 合併成一份,第二份的第 3 到 5 頁不要。",
+    "required": [
+      "pdf"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "B003",
+    "query": "Design the REST endpoints for a new 'teams' resource, then write the SQL migration for the tables behind it.",
+    "required": [
+      "api-design",
+      "database-migrations"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "B004",
+    "query": "Export the finished invoice layout to a printable PDF, A4, with page numbers in the footer.",
+    "required": [
+      "pdf"
+    ],
+    "forbidden": [
+      "documents"
+    ],
+    "language": "en",
+    "kind": "contrast"
+  },
+  {
+    "id": "B005",
+    "query": "今天下午三點的會議我要請假,幫我寫一則給主管的簡短訊息。",
+    "required": [],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "none"
+  },
+  {
+    "id": "B006",
+    "query": "不用幫我畫圖,我只是想知道 sequence diagram 跟 flowchart 差在哪?",
+    "required": [],
+    "forbidden": [
+      "mermaid-diagrams",
+      "imagegen"
+    ],
+    "language": "zh-TW",
+    "kind": "negative"
+  },
+  {
+    "id": "B007",
+    "query": "測試站的購物車數量加減有問題,幫我重現然後直接修掉,修完再測一次。",
+    "required": [
+      "qa"
+    ],
+    "forbidden": [
+      "qa-only"
+    ],
+    "language": "zh-TW",
+    "kind": "contrast"
+  },
+  {
+    "id": "B008",
+    "query": "Orders occasionally show a total of zero after checkout. No PR yet, I just have logs and a stack trace; find out why it happens.",
+    "required": [
+      "diagnosing-bugs"
+    ],
+    "forbidden": [
+      "code-review"
+    ],
+    "language": "en",
+    "kind": "contrast"
+  },
+  {
+    "id": "B009",
+    "query": "想知道新版 search API 在 50 個並發下的 p95 延遲有沒有比舊版差,測試環境在 staging,幫我跑比較。",
+    "required": [
+      "benchmark"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "B010",
+    "query": "先對 /search 做壓力測試看哪個並發數開始變慢,如果有退化再追查到底是哪一段造成的。",
+    "required": [
+      "benchmark",
+      "diagnosing-bugs"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "B011",
+    "query": "把這份 spec_v2.docx 的標題樣式統一一下,章節編號從 1 開始連續,表格不要超出頁面。",
+    "required": [
+      "documents"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "B012",
+    "query": "套用 mermaid-diagrams skill 畫出登入流程的 sequence diagram。",
+    "required": [
+      "mermaid-diagrams"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "explicit"
+  },
+  {
+    "id": "B013",
+    "query": "幫我畫一張 login flow 的圖,要可以放在 GitHub README 裡面用文字維護的那種,之後會一直改。",
+    "required": [
+      "mermaid-diagrams"
+    ],
+    "forbidden": [
+      "imagegen"
+    ],
+    "language": "mixed",
+    "kind": "contrast"
+  },
+  {
+    "id": "B014",
+    "query": "I'm not asking you to touch the CSV, just explain what a BOM is and why it breaks my header column.",
+    "required": [],
+    "forbidden": [
+      "csv-cleanup"
+    ],
+    "language": "en",
+    "kind": "negative"
+  },
+  {
+    "id": "B015",
+    "query": "Python 的 list comprehension 跟 generator expression 差在哪?",
+    "required": [],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "none"
+  },
+  {
+    "id": "B016",
+    "query": "export.csv 有好多重複列,欄位名稱大小寫不一致,幫我整理乾淨,輸出還是 csv。",
+    "required": [
+      "csv-cleanup"
+    ],
+    "forbidden": [
+      "spreadsheets"
+    ],
+    "language": "zh-TW",
+    "kind": "contrast"
+  },
+  {
+    "id": "B017",
+    "query": "幫我把這張 product.png 的背景去掉,換成純白,產品本身不要動。",
+    "required": [
+      "imagegen"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "B018",
+    "query": "把 handler.py 裡的變數 tmp 改名成 retry_count。",
+    "required": [],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "none"
+  },
+  {
+    "id": "B019",
+    "query": "v2.4 要發了,幫我根據 merged 的 PR 整理一份給使用者看的 changelog,breaking changes 要特別標出來。",
+    "required": [
+      "release-notes"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "B020",
+    "query": "Can you check our signup page for WCAG problems: keyboard traps, missing labels, bad contrast, that kind of thing? Just tell me what's wrong.",
+    "required": [
+      "accessibility-audit"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "B021",
+    "query": "Our settings page needs to be usable with just a keyboard and a screen reader. Tell me where it falls short; no code changes please.",
+    "required": [
+      "accessibility-audit"
+    ],
+    "forbidden": [
+      "qa-only",
+      "qa"
+    ],
+    "language": "en",
+    "kind": "contrast"
+  },
+  {
+    "id": "B022",
+    "query": "annual_report.pdf 的第 12 到 18 頁幫我 extract 出來存成另一個檔。",
+    "required": [
+      "pdf"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "B023",
+    "query": "結帳流程幫我用 Mermaid 畫成 sequence diagram,貼進 README 用:browser、API、payment gateway,還有最後 webhook 回來。",
+    "required": [
+      "mermaid-diagrams"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "B024",
+    "query": "新的 JSON serializer 真的比較快嗎?用 10k 筆一樣的 payload 在測試機上跟舊版比,給我 p50/p95。",
+    "required": [
+      "benchmark"
+    ],
+    "forbidden": [
+      "unit-tests"
+    ],
+    "language": "mixed",
+    "kind": "contrast"
+  },
+  {
+    "id": "B025",
+    "query": "First do a hands-off pass over the staging checkout and list what fails; once that's done, fix the ones you can reproduce.",
+    "required": [
+      "qa-only",
+      "qa"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "B026",
+    "query": "幫我做一個 Q3 行銷費用的 workbook,每個 channel 一個 tab,加一個 summary 分頁含 total 跟 bar chart,財務那邊之後還要自己改數字。",
+    "required": [
+      "spreadsheets"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "B027",
+    "query": "找出 parse_date 為什麼在閏年出錯,找到後補一個會重現這個問題的單元測試。",
+    "required": [
+      "diagnosing-bugs",
+      "unit-tests"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "B028",
+    "query": "用 data.xlsx 裡的數字做一個 revenue model 的 workbook,然後把重點數字做成給 board 的簡短 deck。",
+    "required": [
+      "spreadsheets",
+      "presentations"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "B029",
+    "query": "我有個 sales.xlsx,幫我加一個樞紐分析表按區域跟月份統計,還有一欄用公式算毛利率。",
+    "required": [
+      "spreadsheets"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "B030",
+    "query": "The 'forgot password' button on our staging site does nothing on Safari. Please reproduce it, fix it in the code and re-test.",
+    "required": [
+      "qa"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "B031",
+    "query": "Review PR 77 first, and for any coverage gaps you find, add tests for them afterwards.",
+    "required": [
+      "code-review",
+      "unit-tests"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "B032",
+    "query": "這幾個 bullet points 幫我做成 6 張 slide 的 deck,給 all-hands 用,要有 speaker notes,聽眾不是工程師。",
+    "required": [
+      "presentations"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "B033",
+    "query": "Reply to Dana's email saying I can't make Thursday and propose Friday morning instead; keep it polite and short.",
+    "required": [],
+    "forbidden": [],
+    "language": "en",
+    "kind": "none"
+  },
+  {
+    "id": "B034",
+    "query": "main.ts 第 40 行的 off-by-one 幫我改一下,index 應該從 0 開始。",
+    "required": [],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "none"
+  },
+  {
+    "id": "B035",
+    "query": "Please don't convert anything to PDF, I only want to know whether PDF/A is worth it for archiving.",
+    "required": [],
+    "forbidden": [
+      "pdf"
+    ],
+    "language": "en",
+    "kind": "negative"
+  },
+  {
+    "id": "B036",
+    "query": "把 raw_leads.csv 清乾淨(去重、日期統一),再做成 Excel 報表,要有 pivot 跟圖表。",
+    "required": [
+      "csv-cleanup",
+      "spreadsheets"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "B037",
+    "query": "Convert this JS snippet to TypeScript: const add = (a, b) => a + b;",
+    "required": [],
+    "forbidden": [],
+    "language": "en",
+    "kind": "none"
+  },
+  {
+    "id": "B038",
+    "query": "幫我想三個 side project 的名字,跟咖啡有關。",
+    "required": [],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "none"
+  },
+  {
+    "id": "B039",
+    "query": "Use the code-review skill on PR 310.",
+    "required": [
+      "code-review"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "explicit"
+  },
+  {
+    "id": "B040",
+    "query": "這是昨天董事會的錄音 board.m4a,我需要完整逐字稿。",
+    "required": [
+      "audio-transcription"
+    ],
+    "forbidden": [
+      "meeting-minutes",
+      "subtitle-translation"
+    ],
+    "language": "zh-TW",
+    "kind": "contrast"
+  },
+  {
+    "id": "B041",
+    "query": "What does `git rebase --onto` do?",
+    "required": [],
+    "forbidden": [],
+    "language": "en",
+    "kind": "none"
+  },
+  {
+    "id": "B042",
+    "query": "幫 parse_duration 寫 tests,'1h30m'、空字串、亂碼輸入這些都要有,實作本身不要動。",
+    "required": [
+      "unit-tests"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "B043",
+    "query": "Walk through the onboarding on our test site as a brand-new user and list everything that misbehaves. I'll hand the list to the devs, so leave the repo alone.",
+    "required": [
+      "qa-only"
+    ],
+    "forbidden": [
+      "qa"
+    ],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "B044",
+    "query": "我不要你整理會議紀錄,只是想知道一般會議紀錄裡 action item 應該怎麼寫比較好。",
+    "required": [],
+    "forbidden": [
+      "meeting-minutes"
+    ],
+    "language": "zh-TW",
+    "kind": "negative"
+  },
+  {
+    "id": "B045",
+    "query": "Please invoke the release-notes skill for the 1.9.0 tag.",
+    "required": [
+      "release-notes"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "explicit"
+  },
+  {
+    "id": "B046",
+    "query": "下週二要跟主管報告專案進度,大概十分鐘,幫我做一份簡報,重點是時程延誤的原因跟補救方案。",
+    "required": [
+      "presentations"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "B047",
+    "query": "不要真的去測網站也不要改 code,我只是想知道一般來說 regression testing 是什麼意思。",
+    "required": [],
+    "forbidden": [
+      "qa",
+      "qa-only"
+    ],
+    "language": "zh-TW",
+    "kind": "negative"
+  },
+  {
+    "id": "B048",
+    "query": "Specify the notification API, add a sequence diagram showing how clients call it, and package everything as a design doc in Word.",
+    "required": [
+      "api-design",
+      "mermaid-diagrams",
+      "documents"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "B049",
+    "query": "我們的 cron job 每晚 2 點 randomly 掛掉,stack trace 在 logs/nightly.log,幫我 trace 一下 root cause,先不用修。",
+    "required": [
+      "diagnosing-bugs"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "B050",
+    "query": "用 accessibility-audit 這個 skill 檢查 pricing page。",
+    "required": [
+      "accessibility-audit"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "explicit"
+  },
+  {
+    "id": "B051",
+    "query": "請用 csv-cleanup skill 處理 members.csv。",
+    "required": [
+      "csv-cleanup"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "explicit"
+  },
+  {
+    "id": "B052",
+    "query": "Run the benchmark skill against the staging API with 200 concurrent clients.",
+    "required": [
+      "benchmark"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "explicit"
+  },
+  {
+    "id": "B053",
+    "query": "PR 1203 改了訂單取消的邏輯,幫我看看有沒有漏掉的 edge case 或測試。",
+    "required": [
+      "code-review"
+    ],
+    "forbidden": [
+      "diagnosing-bugs"
+    ],
+    "language": "zh-TW",
+    "kind": "contrast"
+  },
+  {
+    "id": "B054",
+    "query": "訂單金額有些變成 NULL,先查出原因,如果是 schema 的問題,就寫 migration 補上 NOT NULL 約束與回填。",
+    "required": [
+      "diagnosing-bugs",
+      "database-migrations"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "B055",
+    "query": "會議錄音 weekly.mp3 先轉成文字,再整理出決議和待辦事項。",
+    "required": [
+      "audio-transcription",
+      "meeting-minutes"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "B056",
+    "query": "這是昨天 sprint review 的 notes(貼在下面),幫我整理成 minutes,要有 decisions 跟 action items,沒有指定負責人的就寫待指派。",
+    "required": [
+      "meeting-minutes"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "B057",
+    "query": "不要幫我做 slides,也不要改 deck.pptx,我只想知道 storytelling 在 pitch 裡的概念。",
+    "required": [],
+    "forbidden": [
+      "presentations"
+    ],
+    "language": "mixed",
+    "kind": "negative"
+  },
+  {
+    "id": "B058",
+    "query": "talk.vtt 英文字幕翻成繁體中文,時間軸不要動。",
+    "required": [
+      "subtitle-translation"
+    ],
+    "forbidden": [
+      "audio-transcription",
+      "meeting-minutes"
+    ],
+    "language": "mixed",
+    "kind": "contrast"
+  },
+  {
+    "id": "B059",
+    "query": "幫我生成三張產品情境圖,然後放進簡報裡,做成給客戶的提案。",
+    "required": [
+      "imagegen",
+      "presentations"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "B060",
+    "query": "Need a hero picture for our landing page: a cozy cabin in snowy woods at dusk, watercolor feel, 16:9.",
+    "required": [
+      "imagegen"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "B061",
+    "query": "No need to write tests or open the repo; just tell me what mocking vs stubbing means.",
+    "required": [],
+    "forbidden": [
+      "unit-tests"
+    ],
+    "language": "en",
+    "kind": "negative"
+  },
+  {
+    "id": "B062",
+    "query": "Below is the transcript of Monday's planning call. Boil it down to decisions and who owns what.",
+    "required": [
+      "meeting-minutes"
+    ],
+    "forbidden": [
+      "audio-transcription"
+    ],
+    "language": "en",
+    "kind": "contrast"
+  },
+  {
+    "id": "B063",
+    "query": "We're about to build a returns service. Before anyone writes code, sketch the endpoints, payload shapes and error responses so the mobile team can start mocking.",
+    "required": [
+      "api-design"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "B064",
+    "query": "把這份提案用 Word 寫出來,客戶那邊還會改,所以要能編輯。",
+    "required": [
+      "documents"
+    ],
+    "forbidden": [
+      "pdf"
+    ],
+    "language": "zh-TW",
+    "kind": "contrast"
+  },
+  {
+    "id": "B065",
+    "query": "customers.csv 裡面日期格式亂七八糟(有 2024/3/5 也有 05-03-2024),客戶編號開頭的 0 不能掉,順便把重複的列去掉。",
+    "required": [
+      "csv-cleanup"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "B066",
+    "query": "Write the quarterly report in Word with numbered sections, and then also export a PDF copy for the website.",
+    "required": [
+      "documents",
+      "pdf"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "multi"
+  },
+  {
+    "id": "B067",
+    "query": "把舊版跟新版都跑 load test,結果整理進 spreadsheet 並加 chart。",
+    "required": [
+      "benchmark",
+      "spreadsheets"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "B068",
+    "query": "invoices table 要加一個 nullable 的 archived_at timestamp 欄位跟 index,Postgres。down migration 也要寫,不要碰 prod。",
+    "required": [
+      "database-migrations"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "B069",
+    "query": "幫我寫一份 vendor onboarding 的 proposal,要有編號章節跟目錄,最後要給 Word 檔讓法務可以追蹤修訂。",
+    "required": [
+      "documents"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "single"
+  },
+  {
+    "id": "B070",
+    "query": "users 表要加 phone 欄位,既有資料要 backfill 成空字串,還要寫 rollback 的 SQL,先別套用到正式環境。",
+    "required": [
+      "database-migrations"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "B071",
+    "query": "我不需要你寫 migration 也不要動資料庫,只想聽你解釋 online schema change 的概念。",
+    "required": [],
+    "forbidden": [
+      "database-migrations"
+    ],
+    "language": "zh-TW",
+    "kind": "negative"
+  },
+  {
+    "id": "B072",
+    "query": "I have episode03.srt in English. Can you turn it into Japanese captions, keeping the timings exactly as they are?",
+    "required": [
+      "subtitle-translation"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "B073",
+    "query": "整理 3.0 版的更新說明給使用者看,然後做幾張投影片在發表會上講。",
+    "required": [
+      "release-notes",
+      "presentations"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "multi"
+  },
+  {
+    "id": "B074",
+    "query": "幫 utils/price.py 裡的 calc_discount 補單元測試,邊界值跟負數輸入都要涵蓋,用我們現有的 pytest。",
+    "required": [
+      "unit-tests"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "B075",
+    "query": "先不要翻譯字幕檔,我只想問你 SRT 跟 VTT 格式有什麼不同。",
+    "required": [],
+    "forbidden": [
+      "subtitle-translation"
+    ],
+    "language": "zh-TW",
+    "kind": "negative"
+  },
+  {
+    "id": "B076",
+    "query": "Here's interview_final.mp3, about 40 minutes with two speakers. I need a word-for-word text of it with who said what.",
+    "required": [
+      "audio-transcription"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "B077",
+    "query": "每次使用者上傳超過 20MB 的檔案 worker 就會 crash,log 裡面只有一行 segfault,幫我找出原因。",
+    "required": [
+      "diagnosing-bugs"
+    ],
+    "forbidden": [],
+    "language": "zh-TW",
+    "kind": "single"
+  },
+  {
+    "id": "B078",
+    "query": "先幫我審查 landing page 的 accessibility 問題,然後把可以直接改的修掉並重新測試。",
+    "required": [
+      "accessibility-audit",
+      "qa"
+    ],
+    "forbidden": [],
+    "language": "mixed",
+    "kind": "multi"
+  },
+  {
+    "id": "B079",
+    "query": "Can someone look at PR 482? It changes how we compute proration and I'm worried about the leap-year path.",
+    "required": [
+      "code-review"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "single"
+  },
+  {
+    "id": "B080",
+    "query": "Transcribe standup.wav, then write minutes from it, and hand me the minutes as an editable Word file.",
+    "required": [
+      "audio-transcription",
+      "meeting-minutes",
+      "documents"
+    ],
+    "forbidden": [],
+    "language": "en",
+    "kind": "multi"
+  }
+]
