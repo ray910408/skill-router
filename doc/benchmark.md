@@ -98,6 +98,18 @@ The full ranking digests, including scores rounded to eight decimal places, matc
 
 On the 20-skill blind set, warm native hook p95 changed from 50.3 to 45.8 ms for MiniLM and from 49.8 to 50.9 ms for E5. Recall@3 and Assist shortlist recall stayed the same for both. These are separate runs on the same machine, with 50 timed submissions per backend.
 
+The benefit grows with the number of eligible skills. With about 20, as in the blind set, the difference is within run-to-run variation. It becomes noticeable from a few hundred.
+
+A separate in-process check scored synthetic 384-dimensional vectors from a warm SQLite cache on a 4-vCPU Linux x64 cloud container, without a model, query encoding or worker IPC. Medians of 15 runs per size:
+
+| Documents | Python scoring loop (ms) | NumPy from SQLite (ms) | Resident (ms) |
+| ---: | ---: | ---: | ---: |
+| 1,024 | 22.5 | 21.5 | 0.95 |
+| 2,048 | 66.9 | 45.8 | 1.55 |
+| 4,096 | 127.1 | 95.7 | 4.8 |
+
+Reading the vectors from SQLite dominates, so residency matters more than NumPy. Catalogs above the resident limits still use NumPy instead of the Python loop. The default sizes of `scripts/measure_vectors.py` include 4,096 documents to check the raised limit with a real model.
+
 ### Effect labels
 
 Effect suggestions matched the hand labels for 16 of the 20 fixture skills with MiniLM; the other four stayed unknown pending review, none was wrong. The thresholds were fitted on these same 20 skills, so this is not an unseen estimate. See [classification](classification.md).

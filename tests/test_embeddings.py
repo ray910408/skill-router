@@ -7,6 +7,7 @@ import shutil
 import sqlite3
 import struct
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -299,6 +300,133 @@ def test_resident_catalog_ranks_without_reading_vectors_again(tmp_path, monkeypa
     assert warm["cache_hits"] == 3
     assert inputs == [(["q b"], True)]
     assert emb._evaluate("q a", None, options, cache, "changed", resident=resident) is None
+
+
+class _Vectors:
+    space = "test"
+    spec = {"name": "test", "revision": "v1", "normalize": True, "dimension": 2}
+    runtime = {}
+
+    def encode(self, texts, query):
+        return [[1.0 + len(text) % 3, 1.0 + len(text) % 5] for text in texts]
+
+
+class _OnnxVectors(_Vectors, emb._Onnx):
+    def __init__(self):
+        pass
+
+
+@pytest.fixture
+def fake_model(tmp_path, monkeypatch):
+    for name in ("tokenizer.json", "model.onnx"):
+        (tmp_path / name).touch()
+    return {"model": "minilm", "model_dir": tmp_path}
+
+
+def test_resident_catalogs_alternate_without_reloading(tmp_path, monkeypatch, fake_model):
+    monkeypatch.setattr(emb, "_load", lambda *args: _Vectors())
+    cache = tmp_path / "cache"
+    catalogs = [{f"{n}-{i}": f"skill {n} {i}" for i in range(n + 2)} for n in range(5)]
+    resident = emb._Resident()
+    expected = []
+    for docs in catalogs[:4]:
+        digest = emb._catalog_digest(docs)
+        expected.append(emb._evaluate("q", docs, fake_model, cache, digest, resident=resident)[0])
+    reads = []
+    original = emb._read_catalog
+    monkeypatch.setattr(emb, "_read_catalog", lambda *args: reads.append(1) or original(*args))
+    # Two agents or projects with different eligible skills alternate in one worker.
+    for _ in range(2):
+        for docs, wanted in zip(catalogs[:4], expected, strict=True):
+            digest = emb._catalog_digest(docs)
+            ranked, status = emb._evaluate("q", None, fake_model, cache, digest, resident=resident)
+            assert ranked == wanted and status["cache_hits"] == len(docs)
+    assert reads == []
+    # A fifth catalog evicts the least recently used one.
+    emb._evaluate(
+        "q", catalogs[4], fake_model, cache, emb._catalog_digest(catalogs[4]), resident=resident
+    )
+    first = emb._catalog_digest(catalogs[0])
+    assert emb._evaluate("q", None, fake_model, cache, first, resident=resident) is None
+    assert len(resident.catalogs) == 4
+
+
+def test_resident_rows_budget_evicts_older_catalogs(tmp_path, monkeypatch, fake_model):
+    monkeypatch.setattr(emb, "_load", lambda *args: _Vectors())
+    monkeypatch.setattr(emb, "_MAX_RESIDENT_ROWS", 5)
+    cache = tmp_path / "cache"
+    small = {"a": "alpha", "b": "beta", "c": "beta"}  # two distinct descriptions
+    large = {str(i): f"entry {i}" for i in range(4)}
+    resident = emb._Resident()
+    for docs in (small, large):
+        emb._evaluate("q", docs, fake_model, cache, emb._catalog_digest(docs), resident=resident)
+    assert resident.ready and len(resident.catalogs) == 1
+    assert (
+        emb._evaluate("q", None, fake_model, cache, emb._catalog_digest(small), resident=resident)
+        is None
+    )
+
+
+def test_onnx_catalogs_too_large_to_retain_still_use_numpy(tmp_path, monkeypatch, fake_model):
+    pytest.importorskip("numpy")
+    docs = {f"id-{i}": f"description number {i}" for i in range(40)}
+    monkeypatch.setattr(emb, "_load", lambda *args: _Vectors())
+    plain, _ = emb._evaluate("query text", docs, fake_model, tmp_path / "plain")
+    monkeypatch.setattr(emb, "_load", lambda *args: _OnnxVectors())
+    status = {}
+    catalog = emb._read_catalog(_OnnxVectors(), docs, tmp_path / "onnx", status, False)
+    assert catalog.matrix is not None and catalog.stamp is None and catalog.vectors == {}
+    ranked, _ = emb._evaluate("query text", docs, fake_model, tmp_path / "onnx")
+    assert [key for key, _ in ranked] == [key for key, _ in plain]
+    assert all(
+        math.isclose(a, b, abs_tol=1e-12) for (_, a), (_, b) in zip(ranked, plain, strict=True)
+    )
+
+
+def test_worker_keeps_its_model_when_a_resident_miss_reaches_the_deadline(monkeypatch):
+    class Child:
+        def poll(self):
+            return None
+
+    worker = emb._Worker()
+    child = worker.child = Child()
+    options = {"model": "minilm", "timeout": 0.05}
+    data = ["q", {"a": "alpha"}, options, "/cache", "digest"]
+    identity = ("/cache", "minilm", None, "digest")
+    worker.resident[identity] = 1
+    sent = []
+
+    def miss(args, deadline):
+        sent.append(args[1])
+        time.sleep(max(0, deadline - time.monotonic()) + 0.01)
+        return None, False
+
+    monkeypatch.setattr(worker, "_exchange", miss)
+    rows, status = worker.call(data, 0.05)
+    assert rows == [] and status["fallback"] == "timeout"
+    # The pipe is in sync, so the worker was not killed and nothing else was sent.
+    assert worker.child is child and sent == [None] and identity not in worker.resident
+
+
+def test_worker_tracks_the_same_recent_catalogs_as_the_resident_worker(monkeypatch):
+    class Child:
+        def poll(self):
+            return None
+
+    worker = emb._Worker()
+    worker.child = Child()
+    sent = []
+
+    def ready(args, deadline):
+        sent.append(args[1] is not None)
+        return [[], emb._status("minilm")], True
+
+    monkeypatch.setattr(worker, "_exchange", ready)
+    options = {"model": "minilm", "timeout": 5}
+    for digest in ("d0", "d1", "d2", "d3", "d4", "d1"):
+        worker.call(["q", {"a": "alpha"}, options, "/cache", digest], 5)
+    assert sent == [True, True, True, True, True, False]
+    assert [key[3] for key in worker.resident] == ["d2", "d3", "d4", "d1"]
 
 
 def test_large_catalogs_skip_resident_identity(monkeypatch):
