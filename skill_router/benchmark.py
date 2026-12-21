@@ -204,6 +204,9 @@ def _hook_latency(router, model, cases, samples, role, expected, native_hook, de
 
     The first call finds no daemon, starts one and answers lexically. The timed samples run
     after the daemon has loaded the model, as they would for later prompts in a Session.
+    A warm response that differs from the direct Recall, for example after a model timeout
+    on a busy machine, is counted in the result instead of discarding the run. Compare
+    timings only when mismatches and native_fallbacks are both zero.
     """
     if not samples:
         return None
@@ -239,6 +242,8 @@ def _hook_latency(router, model, cases, samples, role, expected, native_hook, de
     )
     times = []
     answered = 0
+    mismatched = Counter()
+    fallbacks = None
     previous = os.environ.get("SKILL_ROUTER_STATE")
     with tempfile.TemporaryDirectory(
         prefix="skill-router-daemon-", ignore_cleanup_errors=True
@@ -285,11 +290,11 @@ def _hook_latency(router, model, cases, samples, role, expected, native_hook, de
                 index = i % len(cases)
                 elapsed, output = hook(cases[index]["query"])
                 if digest(output) != expected[index]:
-                    raise RuntimeError(f"hook response differs for {cases[index]['id']}")
+                    mismatched[cases[index]["id"]] += 1
                 times.append(elapsed)
                 answered += bool(output)
-            if native_hook and daemon.call({"op": "status"}, 5)["native_events"] != samples:
-                raise RuntimeError("native hook fell back during warm samples")
+            if native_hook:
+                fallbacks = samples - daemon.call({"op": "status"}, 5)["native_events"]
         finally:
             try:
                 daemon.call({"op": "stop"}, 5)
@@ -310,6 +315,9 @@ def _hook_latency(router, model, cases, samples, role, expected, native_hook, de
         "client": "native" if native_hook else "python",
         "max_ms": round(max(times), 3),
         "answered": answered,
+        "mismatches": mismatched.total(),
+        "mismatched_cases": sorted(mismatched),
+        "native_fallbacks": fallbacks,
         "cold_ms": round(cold, 3),
     }
 

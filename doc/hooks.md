@@ -26,7 +26,7 @@ Only enable [External rerank](jev.md) if you have permission to send future task
 
 ## Optional native client
 
-The Python adapter works on its own. For frequent submissions, build the small Go client from this checkout. It uses only the Go standard library. Put the executable in a trusted, persistent directory. In PowerShell, with the Python environment active, run
+The Python adapter works on its own. For frequent submissions, build the small Go client from this checkout. It uses only the Go standard library. Put the executable in a trusted, persistent directory, such as the active Python environment. On Windows, with the Python environment active, run in PowerShell
 
 ```powershell
 $hookClient = Join-Path $env:VIRTUAL_ENV "Scripts\skill-router-hook.exe"
@@ -35,9 +35,22 @@ skill-router adapter --agent codex --native-hook $hookClient
 skill-router benchmark --dataset blind --models minilm --hook-samples 50 --native-hook $hookClient
 ```
 
-Use `--agent claude` for Claude Code. Give `--native-hook` an executable path only when the adapter includes a hook. The MCP command stays in Python. Rerun the adapter if you move the executable, Python environment or package.
+On macOS or Linux, with the Python environment active, run in a POSIX shell
 
-On a warm submission the client checks the installed code version and authenticates the loopback daemon before sending the event fields needed for Recall. The daemon uses the same Python argument parser, workspace checks and response formatter as the regular hook. A missing or stale daemon uses Python for startup. The client never retries a submitted event, even when the connection closes before a reply. A deadline or invalid event returns empty JSON. The benchmark compares every warm response with direct Recall and checks how many events the native client delivered.
+```sh
+hook_client="$VIRTUAL_ENV/bin/skill-router-hook"
+go build -trimpath -ldflags "-s -w" -o "$hook_client" ./native/hook.go
+skill-router adapter --agent codex --native-hook "$hook_client"
+skill-router benchmark --dataset blind --models minilm --hook-samples 50 --native-hook "$hook_client"
+```
+
+Use `--agent claude` for Claude Code. Give `--native-hook` an executable path only when the adapter includes a hook. The MCP command stays in Python.
+
+> **The generated hook stores absolute paths** to the native client, the Python interpreter and the installed package. If you move, rename or delete any of them, for example by recreating the virtual environment or moving the checkout behind an editable install, the host cannot run the hook and shows no Shortlist. Rerun the adapter and replace the hook. [`skill-router status`](#replace-the-hosts-catalog) lists each registered hook with any missing files and then reports `ok` as `false`.
+
+On a warm submission the client checks the installed code version and authenticates the loopback daemon before sending the event fields needed for Recall. The daemon uses the same Python argument parser, workspace checks and response formatter as the regular hook. A missing or stale daemon uses Python for startup. The client never retries a submitted event, even when the connection closes before a reply. A deadline or invalid event returns empty JSON. Like the daemon, the client expands a leading `~` in `SKILL_ROUTER_STATE`. Other forms, such as `~user`, reach the daemon through Python, which is slower but returns the same Shortlist.
+
+The benchmark compares every warm response with direct Recall and counts the events the native client delivered. Its hook result reports `mismatches`, `mismatched_cases` and `native_fallbacks` instead of stopping. Compare timings only when both counts are zero.
 
 ## What the hook returns
 
@@ -84,7 +97,9 @@ skill-router status --agent claude --role replace
 skill-router status --agent codex --role replace
 ```
 
-`ok` is `true` when the host's catalog is hidden. For Claude Code, `native_visible` lists the native skills that are still visible, and plugin skills are reported as not checked. With `--role assist`, `ok` is always `true`. The output also shows whether the daemon is running.
+`ok` is `true` when the host's catalog is hidden. For Claude Code, `native_visible` lists the native skills that are still visible, and plugin skills are reported as not checked. With `--role assist`, `ok` is `true` unless a registered hook is broken. The output also shows whether the daemon is running.
+
+`hooks` lists each `UserPromptSubmit` command for this project and agent in the files the adapter's hook is merged into: `~/.claude/settings.json`, `.claude/settings.json` and `.claude/settings.local.json` for Claude Code, and `~/.codex/hooks.json` for Codex. `CLAUDE_CONFIG_DIR` and `CODEX_HOME` replace the home folders. Each entry names its file, its `client`, `python` or `native`, and the `missing` files among the command, interpreter and package it names. Any missing file sets `ok` to `false` in either Role. An MCP-only setup has an empty list.
 
 Use Assist unless you have measured a benefit from Replace. See [benchmark results](benchmark.md).
 
