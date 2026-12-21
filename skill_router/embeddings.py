@@ -37,11 +37,12 @@ _MODELS = {
     ),
 }
 # The worker keeps recently used catalogs, so that agents or projects with different
-# eligible skills can alternate without reloading. Rows count distinct descriptions.
-_MAX_RESIDENT_DOCUMENTS = 4096
-_MAX_RESIDENT_KEY_CHARS = 262144
+# eligible skills can alternate without reloading. Rows count distinct texts: a skill has
+# up to 13 (metadata, example requests, body chunks). 16384 float64 rows take about 50 MB.
+_MAX_RESIDENT_DOCUMENTS = 16384
+_MAX_RESIDENT_KEY_CHARS = 1048576
 _MAX_RESIDENT_CATALOGS = 4
-_MAX_RESIDENT_ROWS = 4096
+_MAX_RESIDENT_ROWS = 16384
 
 
 class _Unavailable(Exception):

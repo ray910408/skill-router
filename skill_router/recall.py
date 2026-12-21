@@ -11,6 +11,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from .classify import normalize
+from .settings import EXAMPLE_LIMIT
 
 LIMIT = 20
 # Reciprocal rank fusion constant. Raw BM25 and cosine scores are never compared.
@@ -23,6 +24,14 @@ LEXICAL_CAP = 0.5
 SHORTLIST = {"assist": (0.7, 3), "replace": (0.3, 8)}
 ROLES = tuple(SHORTLIST)
 FEATURES = ("semantic", "lexical")
+# Shares of the semantic score taken by the mean example request and the mean body chunk.
+# The example weight scored best on the synthetic training requests. Body weights from 0 to
+# 0.1 tied there (short fixture bodies), so 0.05 follows published skill-retrieval results.
+# Compare candidates with scripts/fit_confidence.py --weights.
+EXAMPLE_WEIGHT = 0.75
+BODY_WEIGHT = 0.05
+_CHUNK = 500
+_CHUNKS = 2
 
 # Logistic confidence fitted on 200 synthetic requests (scripts/fit_confidence.py), written
 # the way `calibrate --prompt` asks a host model to write them. A per-catalog calibration
@@ -30,6 +39,44 @@ FEATURES = ("semantic", "lexical")
 DEFAULT_CALIBRATION = json.loads(
     (Path(__file__).parent / "data" / "confidence.json").read_text(encoding="utf-8")
 )
+
+
+def views(items, examples: dict, excerpts: dict) -> dict[str, str]:
+    """Texts to embed per Version: metadata, example requests and the start of the body."""
+    documents = {}
+    for item in items:
+        key = item["id"]
+        documents[key] = f"{item['name']} {item['description']}"[:4096]
+        # User aliases are example requests too. Nothing matches them as keywords here.
+        phrases = list(dict.fromkeys([*examples.get(item["name"], []), *item["aliases"]]))
+        for n, text in enumerate(phrases[:EXAMPLE_LIMIT]):
+            documents[f"{key}:e{n}"] = text
+        body = excerpts.get(key, "")
+        for n in range(min(_CHUNKS, math.ceil(len(body) / _CHUNK))):
+            documents[f"{key}:b{n}"] = body[n * _CHUNK : (n + 1) * _CHUNK]
+    return documents
+
+
+def combine(ranking, body_weight=None, example_weight=None) -> list[tuple[str, float]]:
+    """One cosine per Version. Averages keep extra views from inflating the best match."""
+    weights = {
+        "e": EXAMPLE_WEIGHT if example_weight is None else example_weight,
+        "b": BODY_WEIGHT if body_weight is None else body_weight,
+    }
+    meta, views = {}, defaultdict(lambda: defaultdict(list))
+    for key, score in ranking:
+        version, _, view = key.partition(":")
+        if view:
+            views[version][view[0]].append(score)
+        else:
+            meta[version] = score
+    scores = {}
+    for key, score in meta.items():
+        for kind, weight in weights.items():
+            if found := views[key][kind]:
+                score = (1 - weight) * score + weight * sum(found) / len(found)
+        scores[key] = score
+    return sorted(scores.items(), key=lambda x: (-x[1], x[0]))
 
 
 def _sigmoid(z: float) -> float:
@@ -137,8 +184,12 @@ def rank(
     explicit=None,
     calibration=None,
     limit=LIMIT,
+    examples=frozenset(),
 ):
-    """One resolved Version per name, most relevant first, with eligibility exclusions."""
+    """One resolved Version per name, most relevant first, with eligibility exclusions.
+
+    Versions with example requests use the `<model>+examples` parameters when the table has them.
+    """
     excluded, eligible = [], []
     for item in items:
         if item["unavailable"]:
@@ -163,13 +214,14 @@ def rank(
     lex = {k: positions[lexical[k]] for k in lexical if k in ids}
     table = calibration or DEFAULT_CALIBRATION
     params = table.get(model) if sem else None
+    boosted = table.get(f"{model}+examples", params) if sem else None
 
     def score(key):
         if key not in sem and key not in lex:
             return 0.0
         row = features(sem[key][1] if key in sem else None, lex.get(key))
         if params and key in sem:
-            return confidence(params, row)
+            return confidence(boosted if key in examples else params, row)
         lexical_params = table.get("lexical", DEFAULT_CALIBRATION["lexical"])
         return min(confidence(lexical_params, row), LEXICAL_CAP) if key in lex else 0.0
 

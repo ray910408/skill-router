@@ -153,6 +153,7 @@ def entry(record: Record, project: Path) -> dict:
         "version": record.version,
         "declared_effect": record.effect,
         "allowed_tools": list(record.tools),
+        "excerpt": record.excerpt,
     }
 
 
@@ -212,7 +213,7 @@ def materialize(item: dict, decision: dict) -> dict:
     # Declared > manual > automatic. A manual "" deliberately leaves the Effect unknown.
     effect = item.get("declared_effect") or decision.get("effect", auto.get("effect"))
     return {
-        **item,
+        **{k: v for k, v in item.items() if k != "excerpt"},
         "category": decision.get("category", auto.get("category", "")),
         "tags": sorted(tags),
         "aliases": [],
@@ -236,6 +237,15 @@ def index_facets(db, rowid: int, item: dict):
         db.execute("INSERT OR REPLACE INTO facets(rowid,labels) VALUES(?,?)", (rowid, labels))
     else:
         db.execute("DELETE FROM facets WHERE rowid=?", (rowid,))
+
+
+def excerpts(db, project: Path) -> dict[str, str]:
+    """Body excerpts stay out of every item. Only Recall embeds them."""
+    rows = db.execute(
+        "SELECT id, json_extract(data, '$.excerpt') FROM records WHERE project=?",
+        (canonical(project),),
+    )
+    return {key: text for key, text in rows if text}
 
 
 def fetch(db, project: Path) -> list[dict]:

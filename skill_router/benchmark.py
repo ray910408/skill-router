@@ -52,7 +52,7 @@ def _load(name):
     return json.loads((_DATA / (name + ".json")).read_text(encoding="utf-8"))
 
 
-def _fixture(root, agent, skills):
+def _fixture(root, agent, skills, examples=None):
     for item in skills:
         name = item["name"]
         if not name.replace("-", "").isalnum():
@@ -70,7 +70,8 @@ def _fixture(root, agent, skills):
         file.write_text(doc, encoding="utf-8", newline="\n")
     router = Router(root / "benchmark.sqlite", root, agent)
     source = {"key": "custom:fixture", "root": str(root / "library"), "compatible": [agent]}
-    operation = router.preview([{"action": "config", "values": {"sources": [source]}}])
+    values = {"sources": [source], **({"examples": examples} if examples else {})}
+    operation = router.preview([{"action": "config", "values": values}])
     router.apply(operation["operation"])
     scan = router.scan(only_custom=True)
     if scan["count"] != len(skills) or scan["diagnostics"]:
@@ -415,6 +416,7 @@ def evaluate(
     hook_samples=0,
     role="assist",
     native_hook=None,
+    examples=None,
 ):
     if (
         dataset not in ("tuning", "evaluation", "holdout", "workflows", "blind")
@@ -431,7 +433,7 @@ def evaluate(
     count = _counter(token_table)
     runs = []
     with tempfile.TemporaryDirectory(prefix="skill-router-benchmark-") as folder:
-        router = _fixture(Path(folder), agent, skills)
+        router = _fixture(Path(folder), agent, skills, examples)
         effect = effect_accuracy(router.search(limit=500)["items"], _load("effects"))
         for model in models:
             options = {}
@@ -454,6 +456,7 @@ def evaluate(
     report = {
         "dataset": dataset,
         "fixture_hash": digest([skills, cases]),
+        "examples_hash": digest(examples) if examples else None,
         "agent": agent,
         "role": role,
         "environment": {

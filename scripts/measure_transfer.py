@@ -16,11 +16,11 @@ from skill_router.store import digest
 FIXTURE = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "transfer.json"
 
 
-def evaluate(models, role="assist"):
+def evaluate(models, role="assist", examples=None):
     data = json.loads(FIXTURE.read_text(encoding="utf-8"))
     runs = []
     with TemporaryDirectory() as folder:
-        router = _fixture(Path(folder), "codex", data["skills"])
+        router = _fixture(Path(folder), "codex", data["skills"], examples)
         for model in models:
             try:
                 run = _run(router, data["cases"], model, 30, None, role=role)
@@ -29,7 +29,13 @@ def evaluate(models, role="assist"):
                 runs.append(run)
             finally:
                 _worker.close()
-    return {"fixture_hash": digest(data), "role": role, "runs": runs}
+    examples_hash = digest(examples) if examples else None
+    return {
+        "fixture_hash": digest(data),
+        "examples_hash": examples_hash,
+        "role": role,
+        "runs": runs,
+    }
 
 
 def main():
@@ -38,8 +44,10 @@ def main():
         "--models", nargs="+", default=["off", "minilm", "e5"], choices=("off", "minilm", "e5")
     )
     parser.add_argument("--role", choices=("assist", "replace"), default="assist")
+    parser.add_argument("--examples", type=Path, help="JSON object of example requests")
     args = parser.parse_args()
-    print(json.dumps(evaluate(args.models, args.role), indent=2))
+    examples = json.loads(args.examples.read_text(encoding="utf-8")) if args.examples else None
+    print(json.dumps(evaluate(args.models, args.role, examples), indent=2))
 
 
 if __name__ == "__main__":

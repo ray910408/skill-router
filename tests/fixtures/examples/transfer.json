@@ -1,0 +1,170 @@
+{
+ "meal-planning": [
+  "我是素食者，一週要煮三天，幫我排一週菜單並列出採買清單。",
+  "幫我規劃兩個人一週的晚餐，我週三加班比較晚，要簡單快速的。",
+  "Plan a week of dinners for a family of four with one gluten-free kid, and give me a grocery list.",
+  "I want high-protein lunches for the workweek on a tight schedule. Can you make a meal plan?",
+  "請幫我做 weekly meal plan，低醣飲食，順便附上 grocery list。"
+ ],
+ "recipe-scaling": [
+  "這道滷肉飯食譜是 4 人份，我要煮給 10 個人，材料要怎麼調整？",
+  "幫我把這個蛋糕食譜縮成 2 人份，烤箱時間也要跟著調。",
+  "Can you double this pancake recipe for 12 people and adjust the cooking times?",
+  "This soup serves 6 but I only need 2 portions. How should I convert the ingredients?",
+  "我想把這個 cookie recipe 從 24 片變成 60 片，份量要怎麼換算？"
+ ],
+ "pantry-inventory": [
+  "幫我整理家裡儲藏櫃的庫存，記錄數量和到期日，看看哪些快沒了。",
+  "我有一堆罐頭和乾貨，想建一份清單追蹤保存期限。",
+  "Help me set up an inventory of my kitchen pantry with quantities and expiry dates.",
+  "Which items in my pantry list are running low or about to expire this month?",
+  "請幫我 track 儲藏室的食材，快過期的要標出來。"
+ ],
+ "allergen-screening": [
+  "這份成分表有沒有花生或堅果？我小孩對這兩個過敏。",
+  "幫我看這個餐廳菜單的描述，有沒有蝦蟹等甲殼類，還有交叉污染的風險。",
+  "Check this ingredient list for dairy and egg. My daughter has severe allergies.",
+  "Does this menu description suggest any gluten or sesame cross-contact concerns?",
+  "請幫我看這個 label 有沒有 soy 或 shellfish 的成分。"
+ ],
+ "trip-itinerary": [
+  "我想去京都玩五天，喜歡寺廟和美食，不想太趕，幫我排行程。",
+  "幫我規劃台東三天兩夜的旅遊，帶長輩所以步調要慢。",
+  "Plan a 7-day trip to Italy for two people who love art and slow mornings.",
+  "I have four days in Tokyo and enjoy anime and street food. Can you build an itinerary?",
+  "請幫我安排 3 天的 Bangkok trip，想要輕鬆一點，不要一天跑太多景點。"
+ ],
+ "transit-directions": [
+  "從台北車站到九份要怎麼搭大眾運輸？要轉幾次車、哪一站下？",
+  "我推著嬰兒車，從松山機場到信義區有沒有無障礙的捷運路線？",
+  "How do I get from Shinjuku Station to Asakusa by train and where do I transfer?",
+  "What's the stop order on the bus from the airport to the city center, and is it wheelchair accessible?",
+  "請告訴我從高雄車站到墾丁怎麼搭 bus，中間要不要 transfer。"
+ ],
+ "lodging-comparison": [
+  "這三間飯店哪一間比較划算？幫我比位置、設施、取消規定和總價。",
+  "我在民宿和飯店之間猶豫，請幫我比較含稅的總花費和免費取消條件。",
+  "Compare these two Airbnbs by location, amenities, cancellation policy and total price.",
+  "Which of these three hotels is the best value once cleaning fees and taxes are included?",
+  "請幫我比較這幾間 hotel 的 amenities 跟 cancellation terms。"
+ ],
+ "packing-checklist": [
+  "我要去北海道滑雪五天，只能帶一個登機箱，幫我列行李清單。",
+  "下個月去泰國潛水一週，請幫我做打包清單。",
+  "Make me a packing list for a 3-day hiking trip in cool weather with a small backpack.",
+  "I'm going on a week-long business trip to Berlin in winter. What should I pack in a carry-on?",
+  "請幫我列一份 packing checklist，去沖繩玩四天，天氣會很熱。"
+ ],
+ "houseplant-care": [
+  "我的龜背芋葉子邊緣變黃，家裡光線不太夠，該怎麼照顧？",
+  "多肉植物一直徒長，要多久澆一次水、放哪裡比較好？",
+  "My fiddle leaf fig is dropping leaves. How often should I water it and how much light does it need?",
+  "What's a good watering routine for a pothos in a north-facing room?",
+  "我的 monstera 葉子有褐色斑點，請問是 overwatering 嗎？"
+ ],
+ "garden-pest-id": [
+  "我的番茄葉子被咬出很多小洞，還有黏黏的東西，是什麼蟲？怎麼不用農藥處理？",
+  "玫瑰花苞上有一堆小綠點，是蚜蟲嗎？有沒有溫和的防治方式？",
+  "Something is eating holes in my cabbage leaves at night. What pest is it and how can I deal with it organically?",
+  "There are white powdery bugs on my basil stems. What are they and what's a low-impact fix?",
+  "我的菜園葉子被啃得很慘，請幫我 identify 是哪種 pest。"
+ ],
+ "compost-troubleshooting": [
+  "我的廚餘堆肥一直發臭，還有很多小蟲，是哪裡出問題？",
+  "堆肥太濕黏黏的，而且好幾個月都沒分解，該怎麼調整？",
+  "My compost pile smells like ammonia and has flies. What am I doing wrong?",
+  "The compost bin is too wet and breaking down very slowly. How can I fix it?",
+  "我的 compost 為什麼有 maggots？要怎麼處理比較好？"
+ ],
+ "irrigation-scheduling": [
+  "我的菜園是砂質土，夏天該多久澆一次水、什麼時間澆最好？",
+  "最近常下雨，幫我調整花園的澆水頻率，我想節省用水。",
+  "Plan a watering schedule for my raised beds with tomatoes and peppers during a hot, dry week.",
+  "How should I time my drip irrigation to save water given clay soil and afternoon heat?",
+  "請幫我排 garden 的 watering schedule，要考慮天氣預報跟土壤類型。"
+ ],
+ "photo-cataloging": [
+  "我有一萬多張照片散在各個資料夾，幫我設計好搜尋的相簿和檔名規則。",
+  "想用日期、地點和人物建立標籤系統，方便日後找照片。",
+  "Help me design a folder and tagging structure for my family photo archive so I can search it later.",
+  "What's a consistent filename convention for organizing years of vacation photos by date and subject?",
+  "請幫我規劃照片的 album 結構跟 tag 命名，要能 searchable。"
+ ],
+ "photo-restoration": [
+  "我有一張阿公年輕時的老照片，已經褪色又有刮痕，要怎麼修復又不失原味？",
+  "掃描後的舊照片有折痕和污點，請教我修復步驟。",
+  "How can I repair a faded, scratched 1960s family photo while keeping its vintage look?",
+  "Walk me through removing creases and stains from a scanned old photograph.",
+  "請教我怎麼 restore 一張泛黃的黑白照片，顏色要自然。"
+ ],
+ "photo-captioning": [
+  "幫我替這張海邊日落的照片寫一段簡短說明，要給視障朋友也能讀懂。",
+  "這張照片是一群人在市集買菜，請幫我寫 alt text。",
+  "Write a short, accessible caption for this photo of a dog running on a snowy trail.",
+  "I need alt text for an image showing a crowded night market with lanterns.",
+  "請幫我替這張 photo 寫 caption，描述畫面上看得到的東西就好。"
+ ],
+ "color-palette-design": [
+  "我想把臥室佈置成寧靜的感覺，主色是霧藍色，幫我配一組顏色。",
+  "幫我為活動海報配色，主題是復古秋天，主色用焦橙色。",
+  "Suggest a coordinated color palette for my living room built around a deep green sofa.",
+  "I need a calm, earthy palette for a small poster project. Can you build one from a terracotta anchor?",
+  "請幫我設計一組 color palette，風格要 cozy，用在小型手作專案。"
+ ],
+ "tax-paperwork-organizer": [
+  "報稅季到了，我手上一堆扣繳憑單和收據，幫我分類並看看缺哪些文件。",
+  "幫我把今年的稅務文件整理成清單，找出還沒收到的紀錄。",
+  "Help me sort my tax documents into categories and flag which records I'm still missing.",
+  "I have W-2s, receipts and bank statements scattered around. How should I organize them before filing?",
+  "請幫我整理 tax paperwork，列出 missing 的單據。"
+ ],
+ "invoice-reconciliation": [
+  "幫我核對這幾張發票和銀行對帳單，看有沒有金額或日期對不上。",
+  "供應商的發票和我們的採購單好像有差異，請逐項找出來。",
+  "Compare these invoices against the purchase orders and flag any line-item discrepancies.",
+  "Check my credit card statement against these invoices for mismatched amounts or dates.",
+  "請幫我 reconcile 發票跟 purchase records，找出重複收費的地方。"
+ ],
+ "expense-policy-check": [
+  "公司規定出差餐費每天上限 800 元，我這筆晚餐 950 可以報銷嗎？這是報銷政策。",
+  "我想報計程車費，請對照下面的費用政策說明適用的條件。",
+  "Here's our reimbursement policy. Can I expense a $120 client dinner and what conditions apply?",
+  "Does this proposed conference travel expense comply with the attached expense policy?",
+  "請根據這份 policy 幫我確認 hotel 的費用能不能 reimburse。"
+ ],
+ "budget-forecasting": [
+  "我每月薪水 6 萬，房租和固定支出如下，幫我預測未來半年的現金流。",
+  "這個專案有幾筆固定收入和計畫支出，請推算每月現金餘額。",
+  "Project my household cash flow for the next 12 months based on my income and planned spending.",
+  "Given these recurring bills and a bonus in June, forecast my savings balance month by month.",
+  "請幫我做 budget forecast，假設房租明年漲 5%。"
+ ],
+ "book-club-facilitation": [
+  "我們讀書會下週要討論《百年孤寂》，幫我準備討論問題和聚會流程。",
+  "請為主題是『移民文學』的讀書會設計一場 90 分鐘的討論大綱。",
+  "Prepare discussion questions and a meeting outline for our book club reading Circe.",
+  "Our book club is reading a mystery novel this month. Can you suggest prompts to keep the talk lively?",
+  "請幫我做 book club 的 discussion guide，書是《人間失格》。"
+ ],
+ "reading-progress-log": [
+  "幫我記錄讀書進度：《原子習慣》今天讀到第 120 頁，並寫下心得。",
+  "我想建立年度閱讀目標，今年要讀 30 本，請幫我維護清單。",
+  "Update my reading log: I finished chapter 8 of Dune, now at page 210, with a few notes.",
+  "Keep track of the books I'm reading this year and how close I am to my goal of 24.",
+  "請幫我更新 reading log，這本書讀到 page 85 了。"
+ ],
+ "library-catalog-search": [
+  "我記得有本書作者姓村上，書名好像有『海邊』，幫我查圖書館有沒有，現在能不能借。",
+  "想找關於都市農業的書，最好有電子書版本，幫我用圖書館目錄搜尋。",
+  "Help me search the public library catalog for a large-print edition of a Jane Austen novel that's available now.",
+  "I vaguely remember a book about bees by an author named Lloyd. Can you find it in the library catalog?",
+  "請幫我在 library catalog 找 subject 是 climate change 的 audiobook。"
+ ],
+ "citation-formatting": [
+  "幫我把這本書的資料整理成 APA 第七版的參考文獻格式。",
+  "這是期刊論文的作者、年份和頁碼，請轉成 Chicago 格式的引用。",
+  "Format this journal article as an MLA 9 works-cited entry using the details below.",
+  "Convert these source details into a bibliography in IEEE style.",
+  "請幫我把這些 references 轉成 APA 格式，資料我貼在下面。"
+ ]
+}

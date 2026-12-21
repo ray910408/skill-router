@@ -2,7 +2,7 @@ import threading
 
 import pytest
 
-from skill_router.recall import LEXICAL_CAP, SHORTLIST, fit, rank, shortlist
+from skill_router.recall import LEXICAL_CAP, SHORTLIST, combine, fit, rank, shortlist, views
 from skill_router.service import Router
 from skill_router.store import Conflict
 
@@ -68,6 +68,55 @@ def test_fit_separates_relevant_examples():
     assert params["semantic"] > 0
     with pytest.raises(ValueError):
         fit([({"semantic": 0.1, "lexical": 0.0}, 0)])
+
+
+def test_views_embed_examples_aliases_and_at_most_two_body_chunks():
+    alpha = {**item("a", "alpha"), "aliases": ["壓測"]}
+    beta = {**item("b", "beta"), "aliases": []}
+    docs = views(
+        [alpha, beta],
+        {"alpha": ["load test the API", "壓測"]},
+        {"a": "x" * 1200, "b": "short body"},
+    )
+    many = views([{**beta, "aliases": [f"phrase {n}" for n in range(30)]}], {}, {})
+    assert len(many) == 11 and many["b:e9"] == "phrase 9"
+    assert docs == {
+        "a": "alpha alpha description",
+        "a:e0": "load test the API",
+        "a:e1": "壓測",
+        "a:b0": "x" * 500,
+        "a:b1": "x" * 500,
+        "b": "beta beta description",
+        "b:b0": "short body",
+    }
+
+
+def test_combine_averages_extra_views_so_one_close_example_cannot_dominate():
+    ranking = [
+        ("a:e0", 0.9),
+        ("b", 0.8),
+        ("c", 0.6),
+        ("a:e1", 0.5),
+        ("a:b0", 0.5),
+        ("a", 0.4),
+        ("b:b0", 0.2),
+    ]
+    result = combine(ranking, body_weight=0.1, example_weight=0.5)
+    assert [key for key, _ in result] == ["b", "c", "a"]
+    assert [score for _, score in result] == pytest.approx([0.74, 0.6, 0.545])
+    assert combine([]) == []
+
+
+def test_versions_with_examples_use_their_own_parameters():
+    items = [item("a", "alpha"), item("b", "beta")]
+    overrides = {"alpha": _SETTINGS, "beta": _SETTINGS}
+    table = {"minilm": {"bias": 0.0}, "minilm+examples": {"bias": 5.0}, "lexical": {"bias": 0.0}}
+    args = (items, {}, [("a", 0.5), ("b", 0.5)], overrides, {}, "codex", "minilm")
+    result = rank(*args, calibration=table, examples={"a"})
+    assert {i["id"]: i["confidence"] for i in result["items"]} == {"a": 0.9933, "b": 0.5}
+    # A per-catalog calibration without the examples entry applies to every Version.
+    result = rank(*args, calibration={"minilm": {"bias": 0.0}}, examples={"a"})
+    assert {i["confidence"] for i in result["items"]} == {0.5}
 
 
 def test_relevant_namesake_beats_strategy_preference():
@@ -147,6 +196,25 @@ def test_vector_search_runs_beside_lexical_query(r, monkeypatch):
     result = r.recall("陌生詞彙", model="minilm")
     assert threads and threads[0] != threading.get_ident()
     assert names(result, "shortlist") == ["letter"]
+
+
+def test_example_requests_and_body_reach_recall_as_vectors(r, monkeypatch):
+    seen = {}
+
+    def search(query, docs, config, cache):
+        seen.update(docs)
+        target = next(k for k, d in docs.items() if d == "壓力測試一下這個服務").partition(":")[0]
+        score = {target: 0.5, target + ":e0": 0.95, target + ":b0": 0.4}
+        status = {"model": "minilm", "space": "x", "fallback": None, "cache_hits": 0}
+        return sorted(((k, score.get(k, 0.1)) for k in docs), key=lambda x: -x[1]), status
+
+    monkeypatch.setattr("skill_router.embeddings.semantic_search", search)
+    set_values(r, examples={"benchmark": ["壓力測試一下這個服務"]}, aliases={"pdf": ["報表檔"]})
+    result = r.recall("幫我做一次壓測", model="minilm")
+    assert names(result)[0] == "benchmark" and names(result, "shortlist") == ["benchmark"]
+    benchmark, pdf = (r.search(n)["items"][0]["id"] for n in ("benchmark", "pdf"))
+    assert seen[benchmark + ":b0"] == "Test content." and seen[pdf + ":e0"] == "報表檔"
+    assert not any(key.startswith(r.search("special")["items"][0]["id"]) for key in seen)
 
 
 def test_fallback_keeps_lexical_ranking(r):

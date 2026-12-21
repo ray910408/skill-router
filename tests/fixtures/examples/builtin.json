@@ -1,0 +1,142 @@
+{
+ "qa-only": [
+  "幫我跑一遍結帳流程，把看到的問題和重現步驟列出來就好，先不要動程式碼。",
+  "我們的註冊頁在測試站上好像怪怪的，你去點點看並回報，但請不要修改任何東西。",
+  "Walk through the checkout on staging in a browser and send me a bug list with repro steps. Don't touch the code.",
+  "Can you click around the admin dashboard and tell me what's broken? I only want a report, no fixes yet.",
+  "請用 browser 測一下 login 和 password reset 流程，只要 report 結果，不要 fix。"
+ ],
+ "qa": [
+  "幫我測試會員中心的各個功能，發現壞掉的地方就直接修好，再重測一次。",
+  "網站的搜尋按鈕點了沒反應，請找出原因、改程式並確認修好了。",
+  "Test the signup flow in the browser, fix any bugs you find in the repo, and re-check the pages afterwards.",
+  "The cart page loses items after refresh. Please reproduce it, patch the code, and verify it works.",
+  "幫我跑一次 e2e 式的手動測試，遇到 broken 的表單就直接 fix 然後 retest。"
+ ],
+ "benchmark": [
+  "幫我測這支 API 在 100 個並發下的 p95 和 p99 延遲，並跟上個版本比較。",
+  "新版本好像變慢了，請做壓力測試，看看吞吐量和記憶體用量有沒有退步。",
+  "Run a load test against the /search endpoint at 50, 200 and 500 concurrent users and report latency percentiles.",
+  "Compare throughput and CPU usage between the v1.4 build and the current branch under the same workload.",
+  "請用 wrk 或 k6 跑 benchmark，report 一下 requests per second 跟 regression。"
+ ],
+ "pdf": [
+  "把這三份報告合併成一個 PDF，並且只留下第 2 到第 5 頁。",
+  "幫我把這份合約 PDF 拆成每章一個檔案，再在第一頁加上浮水印註解。",
+  "Extract pages 10-20 from this PDF and save them as a separate file.",
+  "I need a printable fillable form as a PDF with exact A4 layout for our event registration.",
+  "請幫我 merge 這幾個 PDF 檔，順便檢查一下總共有幾頁、有沒有 annotation。"
+ ],
+ "spreadsheets": [
+  "幫我做一份月度收支 Excel，要有公式自動加總，還要一張圓餅圖。",
+  "把這些銷售資料整理成樞紐分析表，分成按地區和按產品兩張工作表。",
+  "Build an Excel workbook with a loan amortization schedule using formulas so I can change the interest rate.",
+  "Update my budget spreadsheet: add a new sheet for Q3 and a chart comparing actual vs planned.",
+  "請建立一個 xlsx，用 VLOOKUP 對照兩張 sheet，並加上 conditional formatting。"
+ ],
+ "code-review": [
+  "幫我看這個 PR 的 diff，有沒有邏輯錯誤或漏掉的測試，列出優先順序就好，不要直接改。",
+  "請審查這次改動，特別注意向下相容性和邊界情況。",
+  "Review this pull request and give me prioritized findings with file and line references.",
+  "Can you look over my diff for correctness issues and missing test coverage? Don't edit anything.",
+  "幫我 review 一下這個 branch 的 changes，看看有沒有 edge case 沒處理到。"
+ ],
+ "presentations": [
+  "我下週要對主管簡報季度成果，請幫我規劃投影片架構和每頁重點。",
+  "幫我把這份大綱做成 10 頁的簡報，每頁加上講者備註。",
+  "Create a slide deck for a 15-minute product pitch aimed at investors.",
+  "Edit my existing PowerPoint: tighten slide 4 and add a chart summarizing the results.",
+  "請幫我設計一份給新進員工的 onboarding PPT，要有 speaker notes。"
+ ],
+ "imagegen": [
+  "幫我畫一張咖啡店的插畫，風格要溫暖手繪感。",
+  "把這張產品照片的背景去掉，換成純白色。",
+  "Generate a mockup image of a sneaker on a minimalist pastel background.",
+  "Create an original illustration of a fox reading a book under a tree for my blog header.",
+  "請幫我做一張活動 banner 圖片，主題是 summer sale，色調要清爽。"
+ ],
+ "documents": [
+  "幫我寫一份專案提案的 Word 文件，要有編號章節和統一的標題樣式。",
+  "把這份報告改成 docx 範本，之後同事可以直接套用格式。",
+  "Draft a long-form proposal in Word with numbered sections and a table of contents.",
+  "Revise this DOCX with tracked changes so my manager can see every edit I made.",
+  "請用 Word 幫我整理年度報告，段落樣式和 heading 要一致。"
+ ],
+ "api-design": [
+  "我們要做一個訂單系統的 REST API，幫我先設計資源模型和 OpenAPI 規格。",
+  "請規劃這組 API 的分頁方式、錯誤格式和版本策略，還沒要開始寫程式。",
+  "Design the endpoints and response schemas for a user-notification service before we implement it.",
+  "Help me define status codes and error payloads for our public API so frontend and backend teams can agree.",
+  "幫我寫一份 OpenAPI yaml，包含 request body 跟 pagination 的 contract。"
+ ],
+ "diagnosing-bugs": [
+  "服務每次處理特定訂單就會當掉，這是 stack trace 和 log，幫我找出根本原因。",
+  "計算出來的總價偶爾會少一塊錢，幫我縮小到最小重現步驟並找到問題。",
+  "Our worker keeps crashing with a segfault. Here are the logs and core dump; help me isolate the root cause.",
+  "This function returns wrong results only on the second call. Walk me through finding why and how to verify the fix.",
+  "請根據這段 traceback 幫我 debug，找出為什麼會出現 NullPointerException。"
+ ],
+ "subtitle-translation": [
+  "把這個 SRT 字幕檔翻成繁體中文，時間軸和編號都不要動。",
+  "這份 WebVTT 英文字幕請翻成日文，每行長度要適合閱讀。",
+  "Translate this .srt file from English to Spanish and keep all the timestamps intact.",
+  "Convert the captions in this VTT to French, adjusting line breaks so they fit on screen.",
+  "請幫我把 episode01.srt 翻譯成 English，保留 cue numbering 跟 timecode。"
+ ],
+ "csv-cleanup": [
+  "這份客戶名單有重複列，日期格式也亂七八糟，幫我清理成統一的 CSV。",
+  "幫我把欄位名稱統一成小寫底線，並且保留前面的 0，像郵遞區號和電話。",
+  "Dedupe this CSV and normalize the dates to YYYY-MM-DD without breaking quoted commas.",
+  "Clean up this TSV export: standardize column headers and keep leading zeros in the ID column.",
+  "請幫我 clean 這個 csv，重複的 row 刪掉，date 欄位格式要一致。"
+ ],
+ "audio-transcription": [
+  "這是一段訪談錄音，幫我轉成逐字稿，並標示是誰在說話。",
+  "把這個 mp3 的電話會議錄音轉成文字，每段加上時間標記。",
+  "Transcribe this recorded interview with speaker labels and timestamps.",
+  "I have a podcast episode as a wav file. Please give me a verbatim transcript.",
+  "請幫我把這段 meeting recording 轉成 text，要分講者。"
+ ],
+ "release-notes": [
+  "根據這次合併的 PR 和 issue，幫我寫一份給使用者看的更新說明。",
+  "把 v2.3 到 v2.5 的變更整理成 changelog，分成新功能、修正和不相容變更。",
+  "Write user-facing release notes for this version from the merged pull requests below.",
+  "Summarize the commits since last tag into a changelog with a section for breaking changes and migration steps.",
+  "請幫我整理這個 release 的 notes，新功能跟 bug fixes 要分開寫。"
+ ],
+ "database-migrations": [
+  "我要在 users 表加一個 email_verified 欄位，幫我寫可回滾的 SQL migration。",
+  "請規劃新增索引和唯一限制的遷移腳本，包含資料回填和驗證步驟，先不要在正式資料庫執行。",
+  "Write a reversible migration to split the address column into street and city, with a backfill step.",
+  "I need a Postgres migration that adds an orders table with foreign keys and a rollback script.",
+  "幫我寫 schema migration，加一個 index 在 created_at 上，並附上 rollback。"
+ ],
+ "unit-tests": [
+  "幫這個計算折扣的函式寫單元測試，要涵蓋邊界值和錯誤輸入。",
+  "請為 utils 模組補測試，用我們現有的 pytest 框架。",
+  "Write unit tests for this parser class covering empty input, malformed data and expected outputs.",
+  "Add deterministic tests with isolated fixtures for the pricing module using Jest.",
+  "請幫我寫 test cases，這個 function 的 edge case 跟 exception 都要 cover 到。"
+ ],
+ "accessibility-audit": [
+  "幫我檢查這個網站符不符合 WCAG，特別是鍵盤操作和螢幕閱讀器標籤。",
+  "請評估我們首頁的色彩對比和焦點順序，列出障礙並給修正建議。",
+  "Audit our checkout pages for accessibility barriers like missing labels and poor focus order.",
+  "Does this site work with a screen reader? Check semantic structure and contrast and tell me how to fix issues.",
+  "請做一次 a11y 檢查，看看 keyboard navigation 跟 alt text 有沒有問題。"
+ ],
+ "meeting-minutes": [
+  "這是今天會議的逐字稿，幫我整理成會議紀錄，列出決議和待辦事項與負責人。",
+  "根據我的筆記產出會議記錄，沒確定的事情放在待討論問題。",
+  "Turn these rough meeting notes into structured minutes with decisions, action items and owners.",
+  "Here's the transcript from our sprint planning. Extract open questions and deadlines without making up assignments.",
+  "請幫我把這份 meeting notes 整理成 minutes，action items 要有 owner 和 due date。"
+ ],
+ "mermaid-diagrams": [
+  "幫我用 Mermaid 畫出登入流程的流程圖，我要能放進 README 繼續編輯。",
+  "請寫一個 Mermaid 的循序圖，表示前端、後端和資料庫之間的呼叫。",
+  "Create a Mermaid state diagram for an order that goes from pending to shipped to delivered.",
+  "Update this Mermaid ER diagram to add a new payments table linked to orders.",
+  "請用 mermaid 畫 flowchart，描述 CI/CD pipeline 的步驟。"
+ ]
+}
