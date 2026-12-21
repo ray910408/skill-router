@@ -17,7 +17,7 @@ jev = ["typesafe-sdk==0.7.6", "httpx2>=2,<3"]
 dashboard = ["fastapi>=0.115,<1", "jinja2>=3.1,<4", "uvicorn>=0.34,<1"]
 mcp = ["mcp>=1.28,<2", "jsonschema>=4,<5", "anyio>=4,<5"]
 semantic = ["numpy>=2,<3", "onnxruntime>=1.20,<2", "tokenizers>=0.21,<1"]
-dev = ["pytest>=8.4,<10", "ruff>=0.12,<1", "httpx2>=2,<3"]
+dev = ["pytest>=8.4,<10", "ruff>=0.12,<0.16", "httpx2>=2,<3"]
 
 [project.scripts]
 skill-router = "skill_router.cli:main"

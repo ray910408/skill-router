@@ -163,6 +163,78 @@ def _codex_instructions(project: Path) -> bool:
     return include
 
 
+def _hook_files(router) -> list[Path]:
+    """The host files that the adapter's hook snippet is merged into."""
+    if router.agent == "claude":
+        home = Path(os.getenv("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+        return [
+            home / "settings.json",
+            router.project / ".claude" / "settings.json",
+            router.project / ".claude" / "settings.local.json",
+        ]
+    if router.agent == "codex":
+        return [Path(os.getenv("CODEX_HOME") or Path.home() / ".codex") / "hooks.json"]
+    return []
+
+
+def _argv(handler) -> list[str] | None:
+    command, args = handler.get("command"), handler.get("args")
+    if not isinstance(command, str):
+        return None
+    if isinstance(args, list) and all(isinstance(value, str) for value in args):
+        return [command, *args]
+    if os.name == "nt":
+        # The adapter writes Codex commands with list2cmdline and no embedded quotes.
+        return [part.strip('"') for part in shlex.split(command, posix=False)]
+    return shlex.split(command)
+
+
+def _value(argv, flag):
+    return argv[argv.index(flag) + 1] if flag in argv[:-1] else None
+
+
+def _registered_hooks(router) -> list[dict]:
+    """Check that every path a registered hook for this project and agent names still exists.
+
+    The adapter writes absolute paths. Moving the Python environment, the package or the
+    native client leaves a hook that silently shows no Shortlist.
+    """
+    found = []
+    for path in _hook_files(router):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"cannot read {path.name}") from exc
+        hooks = data.get("hooks") if isinstance(data, dict) else None
+        groups = hooks.get("UserPromptSubmit") if isinstance(hooks, dict) else None
+        for group in groups if isinstance(groups, list) else []:
+            handlers = group.get("hooks") if isinstance(group, dict) else None
+            for handler in handlers if isinstance(handlers, list) else []:
+                try:
+                    argv = _argv(handler) if isinstance(handler, dict) else None
+                except ValueError:
+                    continue
+                if not argv:
+                    continue
+                project = _value(argv, "--project")
+                if project is None or Path(project).resolve() != router.project:
+                    continue
+                if _value(argv, "--agent") not in (None, router.agent):
+                    continue
+                if argv[1:4] == ["-I", "-m", "skill_router"] and "hook" in argv:
+                    client, needed = "python", [Path(argv[0])]
+                elif len(argv) >= 4 and Path(argv[2]).name == "skill_router":
+                    client = "native"
+                    needed = [Path(argv[0]), Path(argv[1]), Path(argv[2]) / "hooks.py"]
+                else:
+                    continue
+                missing = [str(p) for p in needed if not p.is_file()]
+                found.append({"file": str(path), "client": client, "missing": missing})
+    return found
+
+
 def status(router, role="assist") -> dict:
     """Read-only check that the host matches the Role, and whether the daemon is running."""
     from . import daemon
@@ -182,7 +254,10 @@ def status(router, role="assist") -> dict:
     else:
         hidden = False
     result["native_hidden"] = hidden
-    result["ok"] = hidden if role == "replace" else True
+    # An MCP-only setup has no hook. A registered hook must still name existing files.
+    result["hooks"] = _registered_hooks(router)
+    broken = any(hook["missing"] for hook in result["hooks"])
+    result["ok"] = (hidden if role == "replace" else True) and not broken
     try:
         result["daemon"] = daemon.call({"op": "status"}, 1)
     except (daemon.Unavailable, OSError, RuntimeError):

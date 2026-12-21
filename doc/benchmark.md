@@ -73,7 +73,16 @@ On Windows x64 with Python 3.13.9 and Go 1.26.1, the optional [native client](ho
 | MiniLM | 200.7 / 209.3 | 43.5 / 50.3 | 85% | 46.25% |
 | E5 | 207.3 / 235.6 | 43.0 / 49.8 | 87.5% | 46.25% |
 
-One cold lexical launch took 593 ms with the native client and 515 ms with Python. In a separate comparison alternating five fresh daemon starts per client with lexical Replace, the median was 354 ms with the native client and 496 ms with Python. The stripped executable was 3,180,032 bytes. These local measurements exclude the host model's response time. Use the same benchmark command with and without `--native-hook` to repeat the comparison.
+One cold lexical launch took 593 ms with the native client and 515 ms with Python. In a separate comparison alternating five fresh daemon starts per client with lexical Replace, the median was 354 ms with the native client and 496 ms with Python. The stripped executable was 3,180,032 bytes. These local measurements exclude the host model's response time. Use the same benchmark command with and without `--native-hook` to repeat the comparison, and check that `mismatches` and `native_fallbacks` are 0 in each hook result.
+
+The numbers above are from Windows. Starting a Python process costs a different amount on each platform, so the saving per prompt differs too. On a 4-vCPU Linux x64 cloud container with Python 3.13.18 and Go 1.24.7, lexical Assist ran the 80 blind cases and 50 warm hook submissions per client in two alternating rounds. The local models were not installed, so only the lexical backend was measured.
+
+| Linux round | Python p50 / p95 (ms) | Native p50 / p95 (ms) |
+| --- | ---: | ---: |
+| 1 | 48.8 / 54.0 | 5.6 / 6.4 |
+| 2 | 43.9 / 56.2 | 5.3 / 6.6 |
+
+Both clients had 0 mismatches, the native client had 0 fallbacks, and Recall@3 was 66.25% for both. The native client saved about 40–50 ms per prompt on Linux, against about 155–175 ms for lexical on Windows. The single cold launches took 130 and 135 ms with Python and 91 ms with the native client. The stripped Linux executable was 2,924,836 bytes.
 
 ### Resident vector cache
 

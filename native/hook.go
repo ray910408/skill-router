@@ -28,6 +28,8 @@ type state struct {
 }
 
 // Keep in sync with daemon.version. A stale daemon goes through Python's update path.
+// A mismatch would silently route every prompt through Python, so tests/test_daemon.py
+// compares the two and CI requires those tests to run.
 func version(pkg, python string) string {
 	files, err := os.ReadDir(pkg)
 	if err != nil {
@@ -48,15 +50,28 @@ func version(pkg, python string) string {
 	return hex.EncodeToString(hash[:8])
 }
 
-func current(pkg, python string) (state, bool) {
-	var s state
+// Mirror daemon.home(), which applies Python's expanduser to the setting or its default.
+// Other "~user" forms are left as written and go through Python's startup path.
+func stateDir() (string, bool) {
 	dir := os.Getenv("SKILL_ROUTER_STATE")
 	if dir == "" {
+		dir = "~/.skill-router"
+	}
+	if dir == "~" || strings.HasPrefix(dir, "~/") || strings.HasPrefix(dir, "~"+string(filepath.Separator)) {
 		home, err := os.UserHomeDir()
 		if err != nil {
-			return s, false
+			return "", false
 		}
-		dir = filepath.Join(home, ".skill-router")
+		dir = filepath.Join(home, dir[1:])
+	}
+	return dir, true
+}
+
+func current(pkg, python string) (state, bool) {
+	var s state
+	dir, ok := stateDir()
+	if !ok {
+		return s, false
 	}
 	file, err := os.Open(filepath.Join(dir, "daemon.json"))
 	if err != nil {
