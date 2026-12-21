@@ -4,13 +4,23 @@
     "lexical": 5.592351
   },
   "minilm": {
-    "bias": -8.187641,
-    "semantic": 14.858095,
-    "lexical": 3.13728
+    "bias": -8.277489,
+    "semantic": 15.25462,
+    "lexical": 3.155956
   },
   "e5": {
-    "bias": -51.005776,
-    "semantic": 58.278391,
-    "lexical": 3.70016
+    "bias": -51.61069,
+    "semantic": 58.995701,
+    "lexical": 3.714322
+  },
+  "minilm+examples": {
+    "bias": -10.233364,
+    "semantic": 20.75404,
+    "lexical": 3.237766
+  },
+  "e5+examples": {
+    "bias": -63.831274,
+    "semantic": 72.179047,
+    "lexical": 4.035854
   }
 }

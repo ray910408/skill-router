@@ -85,6 +85,7 @@ def arguments(argv):
     bench.add_argument("--model-dir", type=Path, help="custom ONNX directory")
     bench.add_argument("--ollama-model")
     bench.add_argument("--role", choices=("assist", "replace"), default="assist")
+    bench.add_argument("--examples", type=Path, help="JSON object of example requests")
     bench.add_argument(
         "--hook-samples", type=int, default=0, help="time the hook command N times per model"
     )
@@ -130,6 +131,13 @@ def arguments(argv):
     calibrate.add_argument("cases", nargs="?", type=Path, help="JSON array of labeled requests")
     calibrate.add_argument("--prompt", action="store_true", help="print the request-writing prompt")
     calibrate.add_argument("--count", type=int, default=80)
+    examples = commands.add_parser(
+        "examples", help="preview example requests, written by the host model, for semantic Recall"
+    )
+    options(examples)
+    examples.add_argument("requests", nargs="?", type=Path, help="JSON object of skill requests")
+    examples.add_argument("--prompt", action="store_true", help="print the request-writing prompt")
+    examples.add_argument("--count", type=int, default=5)
     read = commands.add_parser("read", help="read one approved skill at the given fingerprint")
     options(read)
     read.add_argument("id")
@@ -209,6 +217,7 @@ def command(args):
             hook_samples=args.hook_samples,
             native_hook=args.native_hook,
             role=args.role,
+            examples=args.examples and json.loads(args.examples.read_text(encoding="utf-8")),
         )
     if args.command == "dashboard":
         if not 0 <= args.port <= 65535:
@@ -267,6 +276,14 @@ def command(args):
         if args.prompt:
             return prompt(router, args.count)
         return calibrate(router, json.loads(args.cases.read_text(encoding="utf-8")))
+    if args.command == "examples":
+        from .calibrate import examples, examples_prompt
+
+        if args.prompt == bool(args.requests):
+            raise ValueError("use --prompt or a requests file")
+        if args.prompt:
+            return examples_prompt(router, args.count)
+        return examples(router, json.loads(args.requests.read_text(encoding="utf-8")))
     if args.command == "model-check":
         return router.model_check()
     if args.command == "read":

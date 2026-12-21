@@ -24,6 +24,10 @@ class Source:
     settings_home: Path | None = None
 
 
+# The start of the body adds evidence beyond the description. Never shown or sent.
+EXCERPT_CHARS = 1000
+
+
 @dataclass(frozen=True, slots=True)
 class Record:
     source: Source
@@ -38,6 +42,7 @@ class Record:
     version: str
     effect: str | None = None
     tools: tuple[str, ...] = ()
+    excerpt: str = ""
 
 
 def _link(path: Path) -> bool:
@@ -273,6 +278,7 @@ def _record(source: Source, path: Path, settings: dict, row: dict | None = None)
         version,
         effect,
         tuple(tool.strip() for tool in allowed if tool.strip()),
+        " ".join(body.split())[:EXCERPT_CHARS],
     )
 
 

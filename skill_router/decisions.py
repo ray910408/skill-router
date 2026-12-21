@@ -5,9 +5,9 @@ import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 
-from .recall import LIMIT, ROLES, SHORTLIST, rank, shortlist
+from .recall import LIMIT, ROLES, SHORTLIST, combine, rank, shortlist, views
 from .settings import effective, effective_many, validate
-from .store import Conflict, canonical, connect, digest, encode, revision, writing
+from .store import Conflict, canonical, connect, digest, encode, excerpts, revision, writing
 
 _PLAN_STEPS = 12
 
@@ -97,9 +97,8 @@ def recall(
                 config[key] = value
         before = revision(db)
         items = router._items(db, config, manual=bool(explicit))
-        documents = {
-            i["id"]: f"{i['name']} {i['description']}"[:4096] for i in items if not i["unavailable"]
-        }
+        eligible = [i for i in items if not i["unavailable"]]
+        documents = views(eligible, config["examples"], excerpts(db, router.project))
         cache = router.database.with_suffix(".vectors.sqlite")
         # Vector search runs beside the lexical query and the settings reads.
         with ThreadPoolExecutor(1) as pool:
@@ -109,6 +108,7 @@ def recall(
             use_quality = any(o["values"]["strategy"] == "quality" for o in overrides.values())
             quality = _quality(db, router.agent, items) if use_quality else {}
             ranking, status = vectors.result()
+    ranking = combine(ranking)
     calibration = calibration or config.get("calibration") or None
     result = rank(
         items,
@@ -121,6 +121,7 @@ def recall(
         explicit=explicit,
         calibration=calibration,
         limit=limit,
+        examples={key.partition(":")[0] for key in documents if ":e" in key},
     )
     result.update(
         role=role,

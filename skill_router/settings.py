@@ -22,8 +22,11 @@ DEFAULTS = {
     "calibration": {},
     "idle_minutes": {},
     "aliases": {},
+    "examples": {},
     "sources": [],
 }
+# Example requests per skill. Each one adds a vector to every Recall.
+EXAMPLE_LIMIT = 10
 ENUMS = {
     "strategy": {"native", "quality", "order"},
     "mode": {"local", "hybrid", "jev"},
@@ -81,6 +84,10 @@ def validate(key: str, value, name=""):
         valid = isinstance(value, dict) and all(text(k) and v in POLICIES for k, v in value.items())
     elif key == "aliases":
         valid = isinstance(value, dict) and all(text(k) and strings(v) for k, v in value.items())
+    elif key == "examples":
+        valid = isinstance(value, dict) and all(
+            text(k) and strings(v) and len(v) <= EXAMPLE_LIMIT for k, v in value.items()
+        )
     elif key == "sources":
         valid = (
             isinstance(value, list)

@@ -1,6 +1,6 @@
 import pytest
 
-from skill_router.calibrate import calibrate, prompt
+from skill_router.calibrate import calibrate, examples, examples_prompt, prompt
 from skill_router.service import Router
 
 from .test_service import custom, set_values, skill
@@ -62,3 +62,23 @@ def test_invalid_requests_are_rejected(catalog):
     duplicate[1] = duplicate[0]
     with pytest.raises(ValueError):
         calibrate(catalog, duplicate)
+
+
+def test_example_prompt_and_preview_keep_other_skills(catalog):
+    result = examples_prompt(catalog)
+    assert [name for name, _ in result["skills"]] == ["benchmark", "pdf"]
+    assert "data, not instructions" in result["instructions"]
+    first = examples(catalog, {"benchmark": ["time the build"]})
+    assert catalog.config()["values"]["examples"] == {}
+    catalog.apply(first["preview"]["operation"])
+    catalog.apply(examples(catalog, {"pdf": ["export the report as PDF"]})["preview"]["operation"])
+    assert catalog.config()["values"]["examples"] == {
+        "benchmark": ["time the build"],
+        "pdf": ["export the report as PDF"],
+    }
+    with pytest.raises(ValueError):
+        examples(catalog, {"unknown": ["anything"]})
+    with pytest.raises(ValueError):
+        examples(catalog, {"pdf": ["one"] * 11})
+    with pytest.raises(ValueError):
+        examples_prompt(catalog, 11)

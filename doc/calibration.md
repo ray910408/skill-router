@@ -1,6 +1,6 @@
 # Calibrate confidence for your catalog
 
-The built-in confidence parameters were fitted on [200 synthetic requests](../skill_router/data/synthetic.json) that a model wrote from the built-in skills, following the prompt in step 1. Calibration fits them on your catalog instead, so the Shortlist bars of 0.7 (Assist) and 0.3 (Replace) mean more for your skills.
+The built-in confidence parameters were fitted on [200 synthetic requests](../skill_router/data/synthetic.json) that a model wrote from the built-in skills, following the prompt in step 1. Calibration fits them on your catalog instead, so the Shortlist bars of 0.7 (Assist) and 0.3 (Replace) mean more for your skills. The bundled `confidence.json` holds separate entries for Versions without example requests (`minilm`, `e5`, `lexical`) and with them (`minilm+examples`, `e5+examples`). A calibration from this command has no `+examples` entries, so its model entry applies to every Version.
 
 The Host model writes the training requests. The router never logs or uses real user requests.
 

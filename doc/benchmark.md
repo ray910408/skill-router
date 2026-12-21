@@ -53,6 +53,79 @@ The fit command prints the bundled JSON values. To evaluate the baseline, use th
 same measurement script and fixture against that checkout. Use `skill-router benchmark`
 with each original dataset for the remaining counts.
 
+## Example requests and body excerpts
+
+Vector search can embed two more views per skill: example requests (the `examples` setting and aliases) and a body excerpt. See [Search and ranking](catalog.md#search-and-ranking). The baseline is the PR 7 branch (`9409788`). The counts cover the same five sets as above (372 requests, 426 required steps). The transfer set alone has 68 steps and 12 `none` requests. Overall there are 41 `none` requests. Each cell reads "transfer | all five". Runs used Windows x64, warm local models and zero fallbacks.
+
+The example fixtures [builtin.json](../tests/fixtures/examples/builtin.json) and [transfer.json](../tests/fixtures/examples/transfer.json) have 5 requests per skill (2 Traditional Chinese, 2 English, 1 mixed). A separate model wrote them from skill names and descriptions only and never saw a benchmark request.
+
+MiniLM, baseline → branch without examples → branch with examples:
+
+| Assist unless noted | Baseline | No examples | With examples |
+| --- | ---: | ---: | ---: |
+| Top three | 68 \| 374 | 68 \| 375 | 66 \| 387 |
+| Top five | 68 \| 406 | 68 \| 405 | 67 \| 413 |
+| Required steps shown | 31 \| 196 | 32 \| 198 | 41 \| 219 |
+| Replace, required steps shown | 55 \| 288 | 55 \| 289 | 58 \| 315 |
+| Requests with a forbidden skill | 0 \| 25 | 0 \| 24 | 1 \| 21 |
+| Silent on `none` | 12 \| 41 | 12 \| 41 | 12 \| 41 |
+| Replace, silent on `none` | 11 \| 40 | 10 \| 39 | 10 \| 38 |
+
+E5:
+
+| Assist unless noted | Baseline | No examples | With examples |
+| --- | ---: | ---: | ---: |
+| Top three | 66 \| 365 | 66 \| 365 | 65 \| 382 |
+| Top five | 68 \| 390 | 68 \| 390 | 68 \| 412 |
+| Required steps shown | 18 \| 144 | 18 \| 143 | 13 \| 139 |
+| Replace, required steps shown | 28 \| 220 | 28 \| 220 | 22 \| 209 |
+| Requests with a forbidden skill | 1 \| 20 | 1 \| 20 | 1 \| 19 |
+| Silent on `none` | 12 \| 41 | 12 \| 41 | 12 \| 41 |
+| Replace, silent on `none` | 11 \| 39 | 11 \| 39 | 11 \| 38 |
+
+Top-three hits per set, baseline → with examples:
+
+| Set | MiniLM | E5 |
+| --- | ---: | ---: |
+| Transfer | 68 → 66 | 66 → 65 |
+| Blind | 68 → 75 | 70 → 74 |
+| Workflows | 88 → 90 | 83 → 89 |
+| Holdout | 58 → 58 | 60 → 60 |
+| Evaluation | 92 → 98 | 86 → 94 |
+
+Without examples, the ranking and the Shortlists stay within one or two hits of the baseline. With examples, ranking improves on the four built-in sets (top three +13 with MiniLM, +17 with E5). The unseen transfer catalog lost two top-three hits with MiniLM and one with E5. With MiniLM, the Shortlists show more required skills and fewer forbidden ones. With E5, the Shortlists become slightly smaller. The example requests and the benchmark requests were both written by language models, so these synthetic results can overstate the gain. They do not measure task completion.
+
+The weights were compared on the 200 synthetic training requests only. The table shows top-three hits out of 217 required steps (MiniLM / E5). In the first group, the body weight is 0.1.
+
+| Example weight | 0.25 | 0.5 | 0.75 | 1.0 |
+| --- | ---: | ---: | ---: | ---: |
+| With examples | 197 / 192 | 200 / 193 | 202 / 196 | 200 / 196 |
+
+| Body weight, example weight 0.75 | 0 | 0.05 | 0.1 |
+| --- | ---: | ---: | ---: |
+| With examples | 203 / 195 | 202 / 196 | 202 / 196 |
+
+Without examples, body weights 0, 0.05, 0.1 and 0.2 gave 197, 196, 196 and 195 with MiniLM and 192 for all four with E5. The fixture bodies are short (at most 597 characters), so the body weight of 0.05 comes from published skill-retrieval results, not from this data. Real SKILL.md bodies are longer.
+
+Taking the maximum over views was considered and rejected. With the parameters fitted without examples, MiniLM showed a forbidden skill on 53 requests instead of 25, and the unseen transfer catalog lost top-three hits. A separate fit made the no-example case nearly silent. The router averages the views instead.
+
+Latency for MiniLM, p95 in ms over 80 warm blind requests:
+
+| Skills | PR 7 | No examples | 5 examples per skill |
+| --- | ---: | ---: | ---: |
+| 20 | 27.20 | 28.66 | 29.21 |
+| 256 | 38.23 | 42.33 | 50.63 |
+| 1,024 | 70.81 | 87.79 | about 113 |
+
+Body chunks double the documents, which explains the rise without examples. The 1,024-skill value with examples is for a warm request after the cache filled. The first Recall on that catalog timed out after 60 s; see [Search and ranking](catalog.md#search-and-ranking). These are single runs on one machine, and small differences can reflect load.
+
+```console
+python scripts/fit_confidence.py --examples tests/fixtures/examples/builtin.json
+python scripts/fit_confidence.py --examples tests/fixtures/examples/builtin.json --weights 0.25,0.1 0.5,0.1 0.75,0.1 1,0.1 0.75,0 0.75,0.05
+python scripts/measure_transfer.py --examples tests/fixtures/examples/transfer.json
+skill-router benchmark --dataset blind --examples tests/fixtures/examples/builtin.json
+```
+
 ## Earlier Recall without rules
 
 **Without hand-written rules, the router recalls fewer of the needed skills than the tuned rules did.** On 80 blind requests, the needed skill was in the top three for 85% of steps with MiniLM and 88% with E5. The rule-based router reached 95% and 96%. The rules are gone because they matched only the phrasings they were tuned on (see [ADR 0001](adr/0001-router-recalls-host-model-plans.md)). A cross-encoder rerank did not close the gap and was not adopted; see [below](#cross-encoder-rerank-not-adopted).
@@ -217,6 +290,7 @@ Effect suggestions matched the hand labels for 16 of the 20 fixture skills with 
 ```powershell
 $env:SKILL_ROUTER_MODELS = (Resolve-Path '.local/models').Path
 python scripts/fit_confidence.py  # prints the bundled confidence parameters
+python scripts/fit_confidence.py --examples tests/fixtures/examples/builtin.json  # fits the +examples parameters
 skill-router benchmark --db "$env:TEMP\bench.sqlite3" --dataset blind --models off minilm e5 --role assist --hook-samples 50
 skill-router benchmark --db "$env:TEMP\bench.sqlite3" --dataset blind --models off minilm e5 --role replace
 ```
