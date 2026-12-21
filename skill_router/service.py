@@ -63,15 +63,17 @@ def lexical(db, project, query: str, items: list[dict]) -> dict[str, float]:
     score = {}
     if tokens:
         terms = " OR ".join(f'"{token}"' for token in tokens)
+        # Keep MATCH as the outer scan. Starting from project_records instead runs
+        # the full-text query once for every row in the project.
         rows = db.execute(
-            "SELECT r.id,bm25(words,8,1,5,2) FROM words JOIN records r ON r.rowid=words.rowid "
-            "WHERE words MATCH ? AND r.project=? ORDER BY 2,words.name,words.description,r.id",
+            "SELECT r.id,bm25(words,8,1,5,2) FROM words CROSS JOIN records r ON r.rowid=words.rowid "
+            "WHERE words MATCH ? AND r.project=?",
             (terms, canonical(project)),
         )
-        rows = rows.fetchall()
         # Equal BM25 scores share a rank, so identical Versions stay equally relevant.
-        levels = sorted({round(row[1], 9) for row in rows})
-        score = {row[0]: 1 / (1 + levels.index(round(row[1], 9))) for row in rows}
+        costs = {key: round(cost, 9) for key, cost in rows}
+        weights = {cost: 1 / (1 + n) for n, cost in enumerate(sorted(set(costs.values())))}
+        score = {key: weights[cost] for key, cost in costs.items()}
     for item in items:
         name = normalize(item["name"])
         if q in (name, item["id"]):
@@ -270,12 +272,16 @@ class Router:
         }
 
     def _items(self, db, config: dict, *, manual=False) -> list[dict]:
-        custom = {s.key: s for s in _custom(config, self.project)}
+        custom = {s.key: s for s in _custom(config, self.project) if s.enabled}
+        # Resolve each active root once per request. A link may move between requests.
+        roots = {}
         items = fetch(db, self.project)
         for item in items:
             if item["agent"] == "custom":
                 src = custom.get(item["source"])
-                if not src or not src.enabled or str(src.root.resolve()) != item["root"]:
+                if src and src.key not in roots:
+                    roots[src.key] = str(src.root.resolve())
+                if not src or roots[src.key] != item["root"]:
                     item["enabled"] = False
                 else:
                     item["compatible"] = sorted(set(item["compatible"]) & set(src.compatible))

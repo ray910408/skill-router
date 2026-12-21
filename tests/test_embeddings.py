@@ -271,6 +271,20 @@ def test_completed_local_batches_survive_timeout_without_partial_ranking(tmp_pat
     assert len(rows) == 17 and status["cache_hits"] == 16
 
 
+def test_sqlite_creates_resident_cache_before_header_is_opened(tmp_path, monkeypatch):
+    cache = tmp_path / "vectors.db"
+    opened = []
+    original = emb._open_header
+
+    def observe(path):
+        opened.append(path.is_file())
+        return original(path)
+
+    monkeypatch.setattr(emb, "_open_header", observe)
+    catalog = emb._read_catalog(_Vectors(), DOCS, cache, {}, True)
+    assert opened == [True] and catalog.stamp is not None
+
+
 def test_resident_catalog_ranks_without_reading_vectors_again(tmp_path, monkeypatch):
     class Encoder:
         space = "test"

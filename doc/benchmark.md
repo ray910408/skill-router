@@ -121,6 +121,42 @@ With the pinned MiniLM files on the same Linux container, `scripts/measure_vecto
 
 The ranking digests matched at every size. The default sizes of the script now include 4,096 documents.
 
+### Full Recall on larger catalogs
+
+On Windows x64 (Python 3.13.9, SQLite 3.51.0, MiniLM), we timed 80 warm calls to
+`Router.recall` per size. The baseline was `65b33ae`. Each request now resolves each
+active custom root once and searches the full-text index once before filtering by
+project. Equal scores still share a rank.
+
+| Skills | Baseline p50 / p95 (ms) | Updated p50 / p95 (ms) | p95 reduction |
+| ---: | ---: | ---: | ---: |
+| 20 | 14.27 / 17.35 | 11.91 / 14.04 | 19% |
+| 256 | 73.47 / 110.00 | 17.37 / 19.56 | 82% |
+| 1,024 | 275.43 / 509.63 | 37.18 / 40.22 | 92% |
+
+The harness repeats the 20 fixture descriptions with unique names under one custom
+root, disables classification and uses the blind queries. Both revisions use the same
+temporary index and paths so IDs and tie breaks match. The ranked entries, confidence,
+Shortlists and exclusions matched for every query. There were no fallbacks or external
+requests. The baseline ran first, with a fresh worker and an untimed warm-up for each
+revision. These are scaling measurements on one machine. They exclude scanning, hook
+startup, reading bodies and host reasoning. They do not measure accuracy on new skills.
+
+With the same catalog schema in both checkouts, run
+
+```console
+python scripts/measure_recall.py --baseline ../skill-router-baseline --model minilm --sizes 20 256 1024
+```
+
+Omit `--baseline` for one checkout. The digest includes temporary IDs and is comparable
+only within one pair. A different digest makes the paired run fail.
+
+For direct E5 Recall on the original 20-skill fixture, the first p95 rose from 18.46 to 21.25 ms. Three additional pairs with alternating run order gave a median p95 of 18.00 ms before and 15.70 ms after. Each run had 80 warm requests with unchanged quality.
+
+With 50 warm native hook submissions per backend, p95 fell from 39.02 to 30.64 ms
+for lexical search, 47.86 to 43.05 ms for MiniLM and 48.87 to 46.87 ms for E5.
+All responses matched direct Recall, with zero native fallbacks.
+
 ### Effect labels
 
 Effect suggestions matched the hand labels for 16 of the 20 fixture skills with MiniLM; the other four stayed unknown pending review, none was wrong. The thresholds were fitted on these same 20 skills, so this is not an unseen estimate. See [classification](classification.md).

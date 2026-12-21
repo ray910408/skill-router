@@ -158,6 +158,22 @@ func run() []byte {
 					delete(event, key)
 				}
 			}
+			// The shared daemon may have been started in a different project.
+			// Let Python resolve relative paths (including symlink/..) from this client.
+			var cwd string
+			if json.Unmarshal(event["cwd"], &cwd) != nil {
+				return empty
+			}
+			if !filepath.IsAbs(cwd) {
+				base, err := os.Getwd()
+				if err != nil {
+					return empty
+				}
+				event["client_cwd"], err = json.Marshal(base)
+				if err != nil {
+					return empty
+				}
+			}
 			data, err := json.Marshal(event)
 			if err != nil {
 				return empty

@@ -281,9 +281,11 @@ def native(tmp_path_factory):
     return target
 
 
-def invoke(command, event):
+def invoke(command, event, *, cwd=None):
     raw = event if isinstance(event, bytes) else json.dumps(event).encode()
-    result = subprocess.run(command, input=raw, capture_output=True, timeout=10, check=True)
+    result = subprocess.run(
+        command, input=raw, capture_output=True, timeout=10, check=True, cwd=cwd
+    )
     assert not result.stderr
     return json.loads(result.stdout)
 
@@ -368,6 +370,27 @@ def test_native_client_obeys_the_same_contract(native, catalog, running, monkeyp
     assert status["native_events"] == 1 and status["sessions"] == 2
     monkeypatch.setenv("SKILL_ROUTER_DAEMON", "off")
     assert invoke(command, event) == wanted["hook"]
+    assert daemon.call({"op": "status"}, 5)["native_events"] == 1
+
+
+def test_native_relative_cwd_belongs_to_the_submitting_client(
+    native, catalog, running, monkeypatch
+):
+    monkeypatch.delenv("SKILL_ROUTER_DAEMON")
+    monkeypatch.chdir(catalog.project)
+    flags = ["--project", str(catalog.project), "--db", str(catalog.database), "--role", "replace"]
+    command = native_command(native, flags)
+    event = native_event(".", prompt="Measure performance", client_cwd=str(catalog.project))
+    # An event field cannot claim the daemon's cwd on behalf of another client.
+    assert invoke(command, event, cwd=catalog.project.parent) == {}
+    # Old native clients lack a trustworthy client cwd.
+    assert daemon.call({"op": "hook_event", "flags": flags, "event": native_event(".")}, 5) == {
+        "hook": {}
+    }
+    assert daemon.call({"op": "status"}, 5)["native_events"] == 0
+    monkeypatch.chdir(catalog.project.parent)
+    answer = invoke(command, event, cwd=catalog.project)
+    assert "benchmark" in answer["hookSpecificOutput"]["additionalContext"]
     assert daemon.call({"op": "status"}, 5)["native_events"] == 1
 
 

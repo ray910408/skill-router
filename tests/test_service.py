@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -74,6 +75,28 @@ def router(tmp_path, monkeypatch):
     return r
 
 
+def test_resolve_custom_root_once_per_request_and_recheck_after_a_move(router, monkeypatch):
+    root = Path(router.config()["values"]["sources"][0]["root"])
+    resolve = Path.resolve
+    calls = []
+    destination = resolve(root)
+
+    def tracked(path, *args, **kwargs):
+        if path == root:
+            calls.append(path)
+            return destination
+        return resolve(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "resolve", tracked)
+    assert router.recall("Measure performance", model="off")["items"]
+    assert calls == [root]
+    destination = root.parent / "moved"
+    result = router.recall("Measure performance", model="off")
+    assert calls == [root, root]
+    assert not result["items"] and len(result["excluded"]) == 3
+    assert all("disabled" in item["reasons"] for item in result["excluded"])
+
+
 def test_search_filters_effect_and_user_aliases(router):
     benchmark = router.search("Measure")["items"][0]
     assert benchmark["name"] == "benchmark" and benchmark["effect"] == "read-only"
@@ -88,6 +111,27 @@ def test_search_filters_effect_and_user_aliases(router):
     set_values(router, aliases={"benchmark": ["壓測"], "other": ["對照表"]})
     assert router.search("壓測")["items"][0]["name"] == "benchmark"
     assert router.search("對照表")["total"] == 1
+
+
+def test_shared_index_only_returns_lexical_matches_from_the_current_project(tmp_path):
+    from skill_router.service import lexical
+    from skill_router.store import connect
+
+    projects = []
+    for label in ("first", "second"):
+        project = tmp_path / label
+        root = project / "library"
+        skill(root, label, "Inspect shared records")
+        r = Router(tmp_path / "shared.db", project)
+        set_values(r, sources=[custom(root)], classification="manual", model="off")
+        r.scan(only_custom=True)
+        projects.append(r)
+    for router in projects:
+        [match] = router.search("inspecting")["items"]
+        assert match["name"] == router.project.name
+        with connect(router.database) as db:
+            assert set(lexical(db, router.project, "inspecting", [])) == {match["id"]}
+        assert router.recall("inspecting")["items"][0]["id"] == match["id"]
 
 
 def test_cjk_fragments_and_english_inflections_match(tmp_path):

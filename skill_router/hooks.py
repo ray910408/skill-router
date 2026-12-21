@@ -335,7 +335,16 @@ def _hook_flags(flags):
 
 
 def native_request(flags, event):
-    return _event_request(_hook_flags(tuple(flags)), event)
+    args = _hook_flags(tuple(flags))
+    cwd = Path(event["cwd"])
+    if not cwd.is_absolute():
+        # Older clients did not send their working directory. Never infer it from
+        # the daemon, which can serve multiple projects from one process.
+        cwd = Path(event.get("client_cwd", "")) / cwd
+        if not cwd.is_absolute():
+            return None
+        event = {**event, "cwd": cwd}
+    return _event_request(args, event)
 
 
 def run_hook(args, raw: bytes, *, use_daemon=True, supervised=False) -> dict:

@@ -301,18 +301,11 @@ def _catalog_digest(documents: dict[str, str]) -> str | None:
     return digest.hexdigest()
 
 
-def _open_header(cache: Path, *, create=False):
+def _open_header(cache: Path):
     try:
         return cache.open("rb", buffering=0)
-    except FileNotFoundError:
-        if create:
-            try:
-                return cache.open("a+b", buffering=0)
-            except OSError:
-                pass
     except OSError:
-        pass
-    return None
+        return None
 
 
 def _cache_stamp(cache: Path, file) -> tuple | None:
@@ -437,13 +430,13 @@ def _read_catalog(encoder, documents, cache: Path, status: dict, resident: bool)
 
     stamp = None
     cache.parent.mkdir(parents=True, exist_ok=True)
-    with ExitStack() as resources:
-        file = _open_header(cache, create=True) if resident else None
+    # Let SQLite create the file with its usual permissions, including under a liberal umask.
+    with ExitStack() as resources, closing(sqlite3.connect(cache, timeout=0.25)) as db:
+        file = _open_header(cache) if resident else None
         # On POSIX, closing any descriptor for this inode can release SQLite's locks.
         # Keep the header descriptor open until after closing SQLite's connection.
         if file is not None:
             resources.enter_context(file)
-        db = resources.enter_context(closing(sqlite3.connect(cache, timeout=0.25)))
         db.execute(
             "CREATE TABLE IF NOT EXISTS vectors (space TEXT, digest TEXT, vector BLOB NOT NULL,"
             " PRIMARY KEY(space, digest)) WITHOUT ROWID"

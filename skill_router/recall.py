@@ -159,7 +159,8 @@ def rank(
     sem = {key: (n, score) for n, (key, score) in enumerate(ranked)}
     # Equal scores share a rank, so identical Versions stay equally relevant.
     levels = sorted({lexical[k] for k in lexical if k in ids}, reverse=True)
-    lex = {k: levels.index(lexical[k]) for k in lexical if k in ids}
+    positions = {score: n for n, score in enumerate(levels)}
+    lex = {k: positions[lexical[k]] for k in lexical if k in ids}
     table = calibration or DEFAULT_CALIBRATION
     params = table.get(model) if sem else None
 
