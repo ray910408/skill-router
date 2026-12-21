@@ -15,7 +15,8 @@ import subprocess
 import sys
 import threading
 import time
-from contextlib import closing
+from contextlib import ExitStack, closing, suppress
+from dataclasses import dataclass
 from functools import lru_cache
 from itertools import batched
 from pathlib import Path
@@ -34,6 +35,8 @@ _MODELS = {
         "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
     ),
 }
+_MAX_RESIDENT_DOCUMENTS = 1024
+_MAX_RESIDENT_KEY_CHARS = 65536
 
 
 class _Unavailable(Exception):
@@ -278,33 +281,140 @@ def _vector(values, spec: dict) -> tuple[float, ...]:
     return tuple(values)
 
 
-def _rank(
-    encoder, query: str | list[str], documents: dict[str, str], cache: Path, status: dict
-) -> list:
-    batch_query = isinstance(query, list)
-    queries = query if batch_query else [query]
-    targets = [_vector(row, encoder.spec) for row in encoder.encode(queries, query=True)]
-    if len(targets) != len(queries):
-        raise _Unavailable("invalid_output")
-    dimension = len(targets[0])
+def _catalog_digest(documents: dict[str, str]) -> str | None:
+    if (
+        len(documents) > _MAX_RESIDENT_DOCUMENTS
+        or sum(map(len, documents)) > _MAX_RESIDENT_KEY_CHARS
+    ):
+        return None
+    digest = hashlib.sha256()
+    for key in sorted(documents):
+        key_bytes, text_bytes = key.encode(), documents[key].encode()
+        digest.update(struct.pack("<II", len(key_bytes), len(text_bytes)))
+        digest.update(key_bytes)
+        digest.update(text_bytes)
+    return digest.hexdigest()
+
+
+def _open_header(cache: Path, *, create=False):
+    try:
+        return cache.open("rb", buffering=0)
+    except FileNotFoundError:
+        if create:
+            try:
+                return cache.open("a+b", buffering=0)
+            except OSError:
+                pass
+    except OSError:
+        pass
+    return None
+
+
+def _cache_stamp(cache: Path, file) -> tuple | None:
+    try:
+        file.seek(0)
+        header = file.read(28)
+        stat = os.fstat(file.fileno())
+        live = cache.stat()
+    except OSError:
+        return None
+    # Rollback-mode commits update the change counter in the database header.
+    # WAL commits can change the visible vectors without updating this header.
+    if (
+        len(header) == 28
+        and header.startswith(b"SQLite format 3\x00")
+        and header[18:20] == b"\x01\x01"
+        and (stat.st_dev, stat.st_ino) == (live.st_dev, live.st_ino)
+    ):
+        return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns, header)
+    return None
+
+
+@dataclass(slots=True)
+class _Catalog:
+    keys: dict[str, str]
+    vectors: dict[str, tuple[float, ...]]
+    norms: dict[str, float]
+    stamp: tuple | None = None
+    matrix: object | None = None
+
+    def scores(self, target):
+        norm = math.hypot(*target)
+        if self.matrix is not None:
+            import numpy as np
+
+            # Avoid starting a BLAS thread pool for a single query.
+            values = np.einsum("ij,j->i", self.matrix, target) / norm
+            if not np.isfinite(values).all():
+                raise _Unavailable("invalid_output")
+            return dict(zip(self.norms, values.clip(-1.0, 1.0).tolist(), strict=True))
+        scores = {}
+        for key, vector in self.vectors.items():
+            score = math.sumprod(target, vector) / norm / self.norms[key]
+            if not math.isfinite(score):
+                raise _Unavailable("invalid_output")
+            scores[key] = min(1.0, max(-1.0, score))
+        return scores
+
+
+@dataclass(slots=True)
+class _Resident:
+    identity: tuple | None = None
+    catalog: _Catalog | None = None
+
+    def get(self, cache, identity):
+        if self.identity != identity:
+            return None
+        file = _open_header(cache)
+        if file is None:
+            return None
+        with file:
+            if _cache_stamp(cache, file) != self.catalog.stamp:
+                return None
+            with closing(sqlite3.connect(cache, timeout=0.25)) as db:
+                db.execute("BEGIN")
+                db.execute("PRAGMA schema_version").fetchone()
+                if _cache_stamp(cache, file) != self.catalog.stamp:
+                    return None
+        return self.catalog
+
+
+def _read_catalog(encoder, documents, cache: Path, status: dict, resident: bool) -> _Catalog:
     space = encoder.space
-    status.update(
-        space=space,
-        name=encoder.spec["name"],
-        revision=encoder.spec["revision"],
-        dimension=dimension,
-        **encoder.runtime,
-    )
     keys = {key: _hash(text) for key, text in documents.items()}
     unique = {keys[key]: text for key, text in documents.items()}
-    packed = struct.Struct(f"<{dimension}d")
+    packed = struct.Struct(f"<{encoder.spec['dimension']}d")
     vectors = {}
+    norms = {}
+    matrix = None
+    if resident and isinstance(encoder, _Onnx):
+        # Built-in ONNX already uses NumPy. Stream into contiguous rows instead
+        # of keeping one Python object per coordinate alongside the matrix.
+        import numpy as np
+
+        matrix = np.empty((len(unique), encoder.spec["dimension"]), dtype=np.float64)
+
+    def remember(digest, row, norm):
+        if matrix is None:
+            vectors[digest] = row
+        else:
+            matrix[len(norms)] = row
+        norms[digest] = norm
+
+    stamp = None
     cache.parent.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(cache, timeout=0.25)) as db:
+    with ExitStack() as resources:
+        file = _open_header(cache, create=True) if resident else None
+        # On POSIX, closing any descriptor for this inode can release SQLite's locks.
+        # Keep the header descriptor open until after closing SQLite's connection.
+        if file is not None:
+            resources.enter_context(file)
+        db = resources.enter_context(closing(sqlite3.connect(cache, timeout=0.25)))
         db.execute(
             "CREATE TABLE IF NOT EXISTS vectors (space TEXT, digest TEXT, vector BLOB NOT NULL,"
             " PRIMARY KEY(space, digest)) WITHOUT ROWID"
         )
+        version = db.execute("PRAGMA data_version").fetchone() if file is not None else None
         for batch in batched(unique, 500, strict=False):
             marks = ",".join("?" for _ in batch)
             matches = db.execute(
@@ -316,9 +426,9 @@ def _rank(
                     row = packed.unpack(blob)
                     norm = math.hypot(*row)
                     if math.isfinite(norm) and norm > 0:
-                        vectors[digest] = row
-        missing = [digest for digest in unique if digest not in vectors]
-        status["cache_hits"] = sum(key in vectors for key in keys.values())
+                        remember(digest, row, norm)
+        missing = [digest for digest in unique if digest not in norms]
+        status["cache_hits"] = sum(key in norms for key in keys.values())
 
         def publish(digests):
             with db:
@@ -331,39 +441,51 @@ def _rank(
         for chunk in batched(missing, 16, strict=False):
             encoded = encoder.encode([unique[k] for k in chunk], query=False)
             for digest, values in zip(chunk, encoded, strict=True):
-                vectors[digest] = _vector(values, encoder.spec)
+                row = _vector(values, encoder.spec)
+                remember(digest, row, math.hypot(*row))
+                if matrix is not None:
+                    vectors[digest] = row  # Only this batch needs packing for SQLite.
             # Complete local batches survive a timeout without returning partial rankings.
             if isinstance(encoder, _Onnx):
                 publish(chunk)
+                if matrix is not None:
+                    vectors.clear()
         if isinstance(encoder, _Ollama):
             if encoder._local_digest() != encoder.digest:
                 raise _Unavailable("ollama_model_changed")
             if missing:
                 publish(missing)
+        if file is not None:
+            # Hold a read transaction while sampling the cache generation. data_version
+            # detects any writes by other connections between the initial read and here.
+            with suppress(sqlite3.Error):
+                db.execute("BEGIN")
+                db.execute("PRAGMA schema_version").fetchone()
+                if db.execute("PRAGMA data_version").fetchone() == version:
+                    stamp = _cache_stamp(cache, file)
+    if matrix is not None:
+        matrix /= np.asarray(list(norms.values()))[:, None]
+    return _Catalog(keys, vectors, norms, stamp, matrix)
 
-    norms = {key: math.hypot(*v) for key, v in vectors.items()}
+
+def _rank_catalog(catalog: _Catalog, targets: list[tuple[float, ...]]) -> list:
     rankings = []
     for target in targets:
-        target_norm = math.hypot(*target)
-        scores = {}
-        for key, vector in vectors.items():
-            score = math.sumprod(target, vector) / target_norm / norms[key]
-            if not math.isfinite(score):
-                raise _Unavailable("invalid_output")
-            scores[key] = min(1.0, max(-1.0, score))
+        scores = catalog.scores(target)
         rankings.append(
             sorted(
-                ((key, scores[digest]) for key, digest in keys.items()), key=lambda x: (-x[1], x[0])
+                ((key, scores[digest]) for key, digest in catalog.keys.items()),
+                key=lambda x: (-x[1], x[0]),
             )
         )
-    return rankings if batch_query else rankings[0]
+    return rankings
 
 
 def _status(model: str, reason: str | None = None) -> dict:
     return {"model": model, "space": None, "fallback": reason, "cache_hits": 0}
 
 
-def _evaluate(query, documents, config, cache):
+def _evaluate(query, documents, config, cache, catalog_digest=None, *, resident=None):
     model = config["model"]
     status = _status(model)
     try:
@@ -379,7 +501,37 @@ def _evaluate(query, documents, config, cache):
                 for stat in ((folder / name).stat() for name in files)
             )
             encoder = _load(model, folder, stamps)
-        return _rank(encoder, query, documents, Path(cache), status), status
+        cache = Path(cache)
+        identity = (cache, encoder.space, catalog_digest)
+        catalog = None
+        if documents is None:
+            catalog = resident.get(cache, identity)
+            if catalog is None:
+                return None
+        elif resident is not None:
+            resident.identity = resident.catalog = None
+
+        batch_query = isinstance(query, list)
+        queries = query if batch_query else [query]
+        targets = [_vector(row, encoder.spec) for row in encoder.encode(queries, query=True)]
+        if len(targets) != len(queries):
+            raise _Unavailable("invalid_output")
+        status.update(
+            space=encoder.space,
+            name=encoder.spec["name"],
+            revision=encoder.spec["revision"],
+            dimension=len(targets[0]),
+            **encoder.runtime,
+        )
+        if catalog is None:
+            retain = resident is not None and model in _MODELS and catalog_digest is not None
+            catalog = _read_catalog(encoder, documents, cache, status, retain)
+        else:
+            status["cache_hits"] = len(catalog.keys)
+        rankings = _rank_catalog(catalog, targets)
+        if catalog.stamp is not None:
+            resident.identity, resident.catalog = identity, catalog
+        return rankings if batch_query else rankings[0], status
     except _Unavailable as error:
         reason = str(error)
     except FileNotFoundError:
@@ -406,8 +558,14 @@ class _Worker:
     def __init__(self):
         self.lock = threading.Lock()
         self.child = None
+        self.resident = None
 
     def close(self):
+        with self.lock:
+            self._close()
+
+    def _close(self):
+        self.resident = None
         child, self.child = self.child, None
         if child is not None:
             child.kill()
@@ -415,13 +573,35 @@ class _Worker:
             child.stdin.close()
             child.stdout.close()
 
-    def call(self, data: bytes, timeout: float):
+    def _exchange(self, args: list, deadline: float):
+        child = self.child
+        data = json.dumps(args, ensure_ascii=False).encode()
+        replies = []
+
+        def exchange():
+            try:
+                child.stdin.write(data + b"\n")
+                child.stdin.flush()
+                replies.append(child.stdout.readline())
+            except (OSError, ValueError):
+                pass
+
+        task = threading.Thread(target=exchange, daemon=True)
+        task.start()
+        task.join(max(0, deadline - time.monotonic()))
+        if task.is_alive() or time.monotonic() >= deadline:
+            raise TimeoutError
+        if not replies or not replies[0]:
+            raise OSError("worker exited")
+        return json.loads(replies[0])
+
+    def call(self, data: list, timeout: float):
         deadline = time.monotonic() + timeout
         if not self.lock.acquire(timeout=timeout):
             raise TimeoutError
         try:
             if self.child is None or self.child.poll() is not None:
-                self.close()
+                self._close()
                 self.child = subprocess.Popen(
                     [sys.executable, "-I", str(Path(__file__).resolve()), "--worker"],
                     env={
@@ -434,27 +614,17 @@ class _Worker:
                     stderr=subprocess.DEVNULL,
                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 )
-            child = self.child
-            replies = []
-
-            def exchange():
-                try:
-                    child.stdin.write(data + b"\n")
-                    child.stdin.flush()
-                    replies.append(child.stdout.readline())
-                except (OSError, ValueError):
-                    pass
-
-            task = threading.Thread(target=exchange, daemon=True)
-            task.start()
-            task.join(max(0, deadline - time.monotonic()))
-            if task.is_alive():
-                raise TimeoutError
-            if not replies or not replies[0]:
-                raise OSError("worker exited")
-            return json.loads(replies[0])
+            query, _, options, path, digest = data
+            identity = (path, options["model"], options.get("model_dir"), digest)
+            answer = None
+            if digest is not None and self.resident == identity:
+                answer, ready = self._exchange([query, None, options, path, digest], deadline)
+            if answer is None:
+                answer, ready = self._exchange(data, deadline)
+            self.resident = identity if ready else None
+            return answer
         except BaseException:
-            self.close()
+            self._close()
             raise
         finally:
             self.lock.release()
@@ -529,6 +699,10 @@ def _search(query, documents, config, cache):
         return [], _status(model)
     if model not in ("minilm", "e5", "onnx", "ollama"):
         return [], _status("unknown", "invalid_config")
+    if isinstance(query, list):
+        query = list(query)
+    if isinstance(documents, dict):
+        documents = dict(documents)
     queries = query if isinstance(query, list) else [query]
     if (
         any(not isinstance(q, str) or not q.strip() for q in queries)
@@ -551,7 +725,8 @@ def _search(query, documents, config, cache):
         path = str(Path(cache).absolute())
         if path.startswith(("\\\\", "//")):
             raise _Unavailable("invalid_config")
-        data = json.dumps([query, documents, options, path], ensure_ascii=False).encode()
+        digest = _catalog_digest(documents) if model in _MODELS else None
+        data = [query, documents, options, path, digest]
         rows, status = _worker.call(data, options["timeout"])
         if isinstance(query, list):
             return [[(key, score) for key, score in ranking] for ranking in rows], status
@@ -567,7 +742,11 @@ def _search(query, documents, config, cache):
 
 
 if __name__ == "__main__" and sys.argv[1:] == ["--worker"]:
+    resident = _Resident()
     for line in sys.stdin.buffer:
-        answer = _evaluate(*json.loads(line))
-        print(json.dumps(answer, allow_nan=False), flush=True)
+        answer = _evaluate(*json.loads(line), resident=resident)
+        ready = (
+            resident.catalog is not None and answer is not None and answer[1]["fallback"] is None
+        )
+        print(json.dumps([answer, ready], allow_nan=False), flush=True)
         del line, answer

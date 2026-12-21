@@ -5,7 +5,9 @@ import math
 import os
 import shutil
 import sqlite3
+import struct
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -264,6 +266,118 @@ def test_completed_local_batches_survive_timeout_without_partial_ranking(tmp_pat
         )
     rows, status = emb._evaluate("q", docs, options, db)
     assert len(rows) == 17 and status["cache_hits"] == 16
+
+
+def test_resident_catalog_ranks_without_reading_vectors_again(tmp_path, monkeypatch):
+    class Encoder:
+        space = "test"
+        spec = {"name": "test", "revision": "v1", "normalize": True, "dimension": 2}
+        runtime = {}
+
+        def encode(self, texts, query):
+            inputs.append((texts, query))
+            return [[0.0, 1.0] if text.endswith(" b") else [1.0, 0.0] for text in texts]
+
+    inputs = []
+    monkeypatch.setattr(emb, "_load", lambda *args: Encoder())
+    for name in ("tokenizer.json", "model.onnx"):
+        (tmp_path / name).touch()
+    cache = tmp_path / "cache"
+    options = {"model": "minilm", "model_dir": tmp_path}
+    docs = {**DOCS, "c": DOCS["a"]}
+    digest = emb._catalog_digest(docs)
+    assert digest == emb._catalog_digest(dict(reversed(list(docs.items()))))
+    resident = emb._Resident()
+    result, cold = emb._evaluate("q a", docs, options, cache, digest, resident=resident)
+    assert result == [("a", 1.0), ("c", 1.0), ("b", 0.0)]
+    assert cold["cache_hits"] == 0
+    assert inputs == [(["q a"], True), (list(DOCS.values()), False)]
+    monkeypatch.setattr(emb, "_read_catalog", lambda *args: pytest.fail("catalog was reloaded"))
+    inputs.clear()
+    result, warm = emb._evaluate("q b", None, options, cache, digest, resident=resident)
+    assert result == [("b", 1.0), ("a", 0.0), ("c", 0.0)]
+    assert warm["cache_hits"] == 3
+    assert inputs == [(["q b"], True)]
+    assert emb._evaluate("q a", None, options, cache, "changed", resident=resident) is None
+
+
+def test_large_catalogs_skip_resident_identity(monkeypatch):
+    monkeypatch.setattr(emb, "_MAX_RESIDENT_DOCUMENTS", 1)
+    assert emb._catalog_digest(DOCS) is None
+    monkeypatch.setattr(emb, "_MAX_RESIDENT_KEY_CHARS", 1)
+    assert emb._catalog_digest({"long": "text"}) is None
+
+
+@pytest.mark.skipif(os.environ.get("SKILL_ROUTER_MODEL_TESTS") != "1", reason="needs ONNX models")
+def test_resident_ipc_handles_concurrency_external_changes_and_restart(tmp_path, monkeypatch):
+    sent_documents = []
+    exchange = emb._worker._exchange
+
+    def capture(args, deadline):
+        sent_documents.append(args[1] is not None)
+        return exchange(args, deadline)
+
+    monkeypatch.setattr(emb._worker, "_exchange", capture)
+    cache = tmp_path / "cache.sqlite"
+    config = {"model": "minilm", "timeout": 30}
+    docs = {"pdf": "Generate PDF reports", "qa": "Test websites"}
+
+    def search(query, cache_path=cache):
+        return emb.semantic_search(query, docs, config, cache_path)
+
+    baseline, cold = search(docs["pdf"])
+    assert cold["fallback"] is None and cold["cache_hits"] == 0
+    assert sent_documents == [True]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first, second = list(pool.map(search, [docs["pdf"], docs["qa"]]))
+    assert first[0] == baseline and second[0][0][0] == "qa"
+    assert first[1]["cache_hits"] == second[1]["cache_hits"] == 2
+    assert sent_documents == [True, False, False]
+
+    # A different cache path receives its own population even for the same catalog.
+    assert search(docs["pdf"], tmp_path / "other.sqlite")[1]["cache_hits"] == 0
+    assert search(docs["pdf"])[0] == baseline
+    assert sent_documents[-2:] == [True, True]
+
+    with closing(sqlite3.connect(cache)) as db, db:
+        column = db.execute(
+            "SELECT vector FROM vectors WHERE digest=?", (emb._hash(docs["pdf"]),)
+        ).fetchone()[0]
+        vector = struct.Struct("<384d")
+        db.execute(
+            "UPDATE vectors SET vector=? WHERE digest=?",
+            (vector.pack(*(-number for number in vector.unpack(column))), emb._hash(docs["pdf"])),
+        )
+    ranking, state = search(docs["pdf"])
+    assert ranking[0][0] == "qa" and state["cache_hits"] == 2
+    assert sent_documents[-2:] == [False, True]
+
+    # WAL mode bypasses resident vectors while preserving exact reads from SQLite.
+    with closing(sqlite3.connect(cache)) as db:
+        assert db.execute("PRAGMA journal_mode=wal").fetchone() == ("wal",)
+        with db:
+            db.execute(
+                "UPDATE vectors SET vector=? WHERE digest=?", (column, emb._hash(docs["pdf"]))
+            )
+        assert search(docs["pdf"])[0] == baseline
+        assert sent_documents[-2:] == [False, True]
+        assert search(docs["pdf"])[0] == baseline
+        assert sent_documents[-1] is True
+        assert db.execute("PRAGMA journal_mode=delete").fetchone() == ("delete",)
+
+    assert search(docs["pdf"])[0] == baseline
+    emb._worker.close()
+    assert search(docs["pdf"])[0] == baseline
+    assert sent_documents[-2:] == [True, True]
+    assert search(docs["pdf"])[0] == baseline
+    assert sent_documents[-1] is False
+    cache.unlink()
+    assert search(docs["pdf"])[1]["cache_hits"] == 0
+    assert sent_documents[-2:] == [False, True]
+    docs["qa"] = docs["pdf"]
+    ranking, state = search(docs["pdf"])
+    assert ranking == [("pdf", baseline[0][1]), ("qa", baseline[0][1])]
+    assert state["cache_hits"] == 2 and sent_documents[-1] is True
 
 
 @pytest.mark.skipif(
