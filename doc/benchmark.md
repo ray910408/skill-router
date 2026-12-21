@@ -75,6 +75,20 @@ On Windows x64 with Python 3.13.9 and Go 1.26.1, the optional [native client](ho
 
 One cold lexical launch took 593 ms with the native client and 515 ms with Python. In a separate comparison alternating five fresh daemon starts per client with lexical Replace, the median was 354 ms with the native client and 496 ms with Python. The stripped executable was 3,180,032 bytes. These local measurements exclude the host model's response time. Use the same benchmark command with and without `--native-hook` to repeat the comparison.
 
+### Resident vector cache
+
+Run `python scripts/measure_vectors.py` from the checkout with the local MiniLM files. To compare an earlier revision, copy the same script to its `scripts/` directory. Each size starts with a new worker and a new temporary cache, warms up once, then measures all 80 blind queries against distinct numbered descriptions. Timings include query encoding, worker IPC and cosine scoring. This measures scaling only. The numbered descriptions have no relevance labels.
+
+| Documents | SQLite p50 / p95 (ms) | Resident p50 / p95 (ms) | Worker RSS before / after (MiB) |
+| ---: | ---: | ---: | ---: |
+| 20 | 8.68 / 10.63 | 7.74 / 9.52 | 573.5 / 572.3 |
+| 256 | 16.57 / 18.77 | 8.48 / 10.52 | 577.6 / 574.9 |
+| 1,024 | 56.31 / 58.19 | 11.07 / 13.21 | 579.9 / 577.5 |
+
+The full ranking digests, including scores rounded to eight decimal places, matched at every size. The optional `psutil` reading sums the worker and its children after the last query. It includes the Windows Python launcher and model, may count shared pages twice and does not measure peak memory. The small RSS differences can reflect allocator variation.
+
+On the 20-skill blind set, warm native hook p95 changed from 50.3 to 45.8 ms for MiniLM and from 49.8 to 50.9 ms for E5. Recall@3 and Assist shortlist recall stayed the same for both. These are separate runs on the same machine, with 50 timed submissions per backend.
+
 ### Effect labels
 
 Effect suggestions matched the hand labels for 16 of the 20 fixture skills with MiniLM; the other four stayed unknown pending review, none was wrong. The thresholds were fitted on these same 20 skills, so this is not an unseen estimate. See [classification](classification.md).
