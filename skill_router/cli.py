@@ -52,6 +52,8 @@ def arguments(argv):
     dashboard = commands.add_parser("dashboard", help="serve the local web dashboard")
     options(dashboard)
     dashboard.add_argument("--port", type=int, default=8765, help="0 picks a free local port")
+    model_check = commands.add_parser("model-check", help="check the project's saved local model")
+    options(model_check)
     scan = commands.add_parser("scan", help="replace one project snapshot")
     bench = commands.add_parser("benchmark", help="score the built-in synthetic cases offline")
     options(bench)
@@ -197,6 +199,8 @@ def command(args):
             previous=args.previous,
             simulate=args.simulate,
         )
+    if args.command == "model-check":
+        return router.model_check()
     if args.command == "read":
         return router.read_skill(
             args.id, args.fingerprint, manual=args.manual, plan_id=args.plan_id

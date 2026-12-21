@@ -145,6 +145,12 @@ def _execute(base, action, data, previews, lock):
         return decision
     if action == "config":
         return router.config(_text(data.get("name", "")))
+    if action == "model-check":
+        _check(set(data) == {"project", "agent"})
+        result = router.model_check()
+        if router.config()["revision"]["settings"] != result["revision"]["settings"]:
+            raise Conflict("settings changed during model check")
+        return result
     if action == "benchmark":
         return router.benchmark()
     if action == "preview":

@@ -86,6 +86,22 @@ On success, `rows` contains all `(id, score)` pairs in descending order of cosin
 - **Privacy and isolation.** SQLite stores a vector space ID, description hashes and document vectors. It stores neither the task text nor its vector. Treat document vectors as private. Identical descriptions can share a vector. Changes to models, weights, tokenizers, prefixes, pooling, dimensions or normalization create a different vector space.
 - **Partial progress.** ONNX saves completed batches of up to 16 documents. They remain available after a timeout, while the timed-out request returns no partial ranking. Encoding each document separately prevents other inputs from changing dynamic quantization scales. Ollama results enter the cache only after the model digest matches before and after inference.
 
+## Check the saved model
+
+In Dashboard Settings, click the local model check button for the active project. Run the following command to check from a terminal.
+
+```powershell
+skill-router model-check --project .
+```
+
+Include `--db` if you use a separate catalog database. The check uses the project's saved effective model and timeout. Apply pending settings before checking them. It runs a synthetic query and document through the local embedding pipeline and discards their temporary vector cache. The first check can include model loading time.
+
+- `ready` means the model embedded and ranked the sample. The response includes the local `backend` and vector `dimension`.
+- `disabled` means the effective model is `off`.
+- `unavailable` includes a `fallback` code such as `model_missing`, `dependency_missing` or `timeout`. Routing can still use keyword search.
+
+The CLI reports the configuration snapshot in `revision`. A completed check returns exit code zero for all three statuses. Scripts can read `status` to determine readiness.
+
 ## Custom ONNX models
 
 Set `model` to `onnx` and point `model_dir` to a trusted standalone `model.onnx`, its local `tokenizer.json` and a `model.json` file. The last file specifies preprocessing, input names, output shape and pooling. This example describes a MiniLM-compatible model.

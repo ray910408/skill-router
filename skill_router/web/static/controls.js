@@ -141,19 +141,74 @@ function sourceControls(data, sources) {
   }
 }
 
+const modelFailures = {
+  cache_error: "無法使用暫存空間",
+  dependency_missing: "缺少推論相依套件",
+  inference_error: "本機推論失敗",
+  invalid_input: "測試輸入無效",
+  invalid_output: "模型輸出無效",
+  io_error: "無法讀取本機模型",
+  ollama_error: "本機 Ollama 推論失敗",
+  ollama_model_changed: "檢查期間 Ollama 模型已變更",
+  ollama_model_missing: "Ollama 缺少指定的本機模型",
+};
+
+function modelReadiness(revision) {
+  const status = el("p", "hint", "尚未檢查");
+  status.setAttribute("role", "status");
+  const hint = el("p", "hint", "檢查目前專案已套用的模型設定。請先套用想檢查的變更。");
+  hint.id = "model-check-hint";
+  const check = el("button", "secondary", "檢查本機模型");
+  check.type = "button";
+  check.setAttribute("aria-describedby", hint.id);
+  const panel = el("div", "setting", el("div", "stack compact", hint, status),
+    el("div", "actions", check));
+  const stale = "設定已變更，請重新整理設定後再檢查。";
+  check.onclick = async () => {
+    if (check.getAttribute("aria-disabled") === "true") return;
+    check.setAttribute("aria-disabled", "true");
+    status.textContent = "正在檢查本機模型…";
+    try {
+      const data = await api("model-check");
+      if (!panel.isConnected) return;
+      if (data.revision.settings !== revision.settings) {
+        status.textContent = stale;
+      } else if (data.status === "ready") {
+        const backend = data.backend === "ollama-local" ? "本機 Ollama" : "ONNX Runtime CPU";
+        status.textContent = `可用 · ${label(data.model)} · ${backend} · ${data.dimension} 維`;
+      } else if (data.status === "disabled") {
+        status.textContent = "已關閉語意搜尋";
+      } else {
+        const reason = modelFailures[data.fallback] || label(data.fallback);
+        status.textContent = `無法使用 · ${label(data.model)} · ${reason}`;
+      }
+    } catch (error) {
+      if (panel.isConnected) {
+        status.textContent = error.status === 409 ? stale : "無法完成檢查。請確認 Dashboard 的連線狀態。";
+      }
+    } finally {
+      check.removeAttribute("aria-disabled");
+    }
+  };
+  return panel;
+}
+
 export function settings() {
+  let modelPanel;
   const reload = async () => {
     const name = $("skill-name").value.trim();
     const scope = $("scope").value;
+    modelPanel?.remove();
     const [data, catalog] = await Promise.all([api("config", { name }), api("search")]);
+    if (name !== $("skill-name").value.trim() || scope !== $("scope").value) return;
     rev(data.revision);
     const keys = name ? ["strategy", "order", "pin"] : ["strategy", "order", "mode", "privacy", "model", "classification"];
     $("config-title").textContent = label(scope) + "設定" + (name ? " · " + name : "");
     $("config-rows").replaceChildren();
     const controls = keys.map(key => [key, configControl(data, key, scope)]);
     if (!name) {
-      const status = data.model_status || (data.values.model === "off" ? "已關閉" : "尚未驗證，請在路由模擬檢查實際使用的模型。");
-      $("config-rows").append(el("p", "hint", "模型狀態 · " + status));
+      modelPanel = modelReadiness(data.revision);
+      $("config-rows").append(modelPanel);
       $("config-rows").append(el("p", "hint", "語意分類支援 MiniLM 和 E5。請在套用後執行 skill-router scan，完全自動的來源會直接採用建議。"));
     }
     $("config-form").hidden = false;
@@ -173,7 +228,10 @@ export function settings() {
     sourceControls(data, catalog.sources);
   };
   $("config-scope").onsubmit = e => { e.preventDefault(); run(reload); };
-  $("config-scope").oninput = () => { $("config-form").hidden = $("source-section").hidden = true; };
+  $("config-scope").oninput = () => {
+    modelPanel?.remove();
+    $("config-form").hidden = $("source-section").hidden = true;
+  };
   return reload;
 }
 

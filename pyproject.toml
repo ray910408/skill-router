@@ -26,7 +26,7 @@ skill-router = "skill_router.cli:main"
 include = ["skill_router*"]
 
 [tool.setuptools.package-data]
-skill_router = ["web/static/*.css", "web/static/*.js", "web/templates/*.html", "data/*.json"]
+skill_router = ["web/static/*.css", "web/static/*.js", "web/static/*.svg", "web/templates/*.html", "data/*.json"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

@@ -4,10 +4,11 @@ import json
 import re
 from dataclasses import replace
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from . import changes
 from .classify import normalize
-from .settings import AGENT_NAMES, effective, text
+from .settings import AGENT_NAMES, ENUMS, effective, text
 from .sources import Source, check_policy, discover, from_codex, scan_source
 from .store import (
     Conflict,
@@ -19,6 +20,26 @@ from .store import (
     read_checked,
     revision,
 )
+
+_MODEL_FALLBACKS = {
+    "cache_error",
+    "dependency_missing",
+    "inference_error",
+    "invalid_config",
+    "invalid_input",
+    "invalid_model_spec",
+    "invalid_output",
+    "io_error",
+    "model_mismatch",
+    "model_missing",
+    "ollama_error",
+    "ollama_model_changed",
+    "ollama_model_missing",
+    "ollama_unavailable",
+    "ollama_unverified",
+    "timeout",
+    "worker_error",
+}
 
 
 def eligibility(item: dict, agent: str, tools, manual=False) -> list[str]:
@@ -113,6 +134,60 @@ class Router:
         with connect(self.database) as db:
             db.execute("BEGIN")
             return {**effective(db, self.project, name), "revision": revision(db)}
+
+    def model_check(self) -> dict:
+        """Exercise the saved project's local embedding pipeline using synthetic text."""
+        config = self.config()
+        values = config["values"]
+        model = values["model"]
+        result = {
+            "status": "unavailable",
+            "model": model if isinstance(model, str) and model in ENUMS["model"] else "unknown",
+            "backend": None,
+            "dimension": None,
+            "fallback": None,
+            "revision": config["revision"],
+        }
+        if result["model"] == "unknown":
+            return {**result, "fallback": "invalid_config"}
+        if model == "off":
+            return {**result, "status": "disabled"}
+
+        from .embeddings import semantic_search
+
+        options = {
+            key: values[key]
+            for key in ("model", "model_dir", "timeout", "ollama_model", "ollama_port")
+        }
+        try:
+            with TemporaryDirectory(prefix="skill-router-model-check-") as directory:
+                ranking, details = semantic_search(
+                    "Find a blue notebook.",
+                    {"sample": "A notebook with a blue cover."},
+                    options,
+                    Path(directory) / "vectors.sqlite3",
+                )
+        except OSError:
+            return {**result, "fallback": "cache_error"}
+
+        reason = details.get("fallback")
+        if reason is not None:
+            if not isinstance(reason, str) or reason not in _MODEL_FALLBACKS:
+                reason = "inference_error"
+            return {**result, "fallback": reason}
+        backend = "ollama-local" if model == "ollama" else "onnxruntime-cpu"
+        dimension = details.get("dimension")
+        match ranking:
+            case [("sample", score)] if (
+                type(score) in (int, float)
+                and -1 <= score <= 1
+                and details.get("model") == model
+                and details.get("backend") == backend
+                and type(dimension) is int
+                and 1 <= dimension <= 16384
+            ):
+                return {**result, "status": "ready", "backend": backend, "dimension": dimension}
+        return {**result, "fallback": "invalid_output"}
 
     def preview(self, changeset: list, *, undo=None, expected=None) -> dict:
         with connect(self.database) as db:

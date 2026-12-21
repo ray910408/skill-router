@@ -3,6 +3,7 @@
 /.local/
 /.playwright-mcp/
 /.serena/
+/.codegraph/
 /.skill-router/
 /reports/
 .env

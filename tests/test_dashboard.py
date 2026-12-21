@@ -97,6 +97,7 @@ def test_pages_and_assets_are_local(router):
     with browser(create_app(router, TOKEN, 8765)) as client:
         response = client.get("/")
         assert TOKEN not in response.text
+        assert 'href="/static/mark.svg"' in response.text
         assert "default-src 'none'" in response.headers["content-security-policy"]
         assert response.headers["cache-control"] == "no-store"
         assert response.headers["referrer-policy"] == "no-referrer"
@@ -106,10 +107,19 @@ def test_pages_and_assets_are_local(router):
             assert response.status_code == 200
             assert 'lang="zh-Hant"' in response.text
             assert 'aria-current="page"' in response.text
+            assert 'href="/static/mark.svg"' in response.text
             assert 'src="https:' not in response.text
             assert TOKEN not in response.text
             assert str(router.database) not in response.text
-        for file in ("app.js", "unlock.js", "controls.js", "catalog.js", "ui.js", "style.css"):
+        for file in (
+            "app.js",
+            "unlock.js",
+            "controls.js",
+            "catalog.js",
+            "ui.js",
+            "style.css",
+            "mark.svg",
+        ):
             response = client.get("/static/" + file)
             assert response.status_code == 200
             assert "innerHTML" not in response.text
@@ -229,6 +239,26 @@ def test_classification_selector_allows_local_suggestions_with_preview_and_undo(
     undo = post("preview", undo=preview["operation"], revision=selected["revision"]).json()
     assert post("apply", operation=undo["operation"]).status_code == 200
     assert post("config").json()["values"]["classification"] == "rules"
+
+
+def test_model_check_only_uses_saved_local_settings(router, post):
+    result = post("model-check").json()
+    assert result["status"] == "disabled" and result["model"] == "off"
+    assert result["revision"] == router.config()["revision"]
+    for key in ("model", "model_dir", "ollama_port", "allow_external", "query", "timeout"):
+        assert post("model-check", **{key: "unexpected"}).status_code == 400
+
+
+def test_model_check_rejects_stale_settings(router, post, monkeypatch):
+    def check(context):
+        assert not context.allow_external
+        before = context.config()["revision"]
+        op = router.preview([{"action": "config", "values": {"model": "e5"}}])
+        router.apply(op["operation"])
+        return {"status": "disabled", "revision": before}
+
+    monkeypatch.setattr(Router, "model_check", check)
+    assert post("model-check").status_code == 409
 
 
 def test_simulation_and_benchmark_are_read_only(router, post, monkeypatch):
