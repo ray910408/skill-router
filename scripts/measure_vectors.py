@@ -66,7 +66,7 @@ def measure(model, size, samples):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=("minilm", "e5"), default="minilm")
-    parser.add_argument("--sizes", nargs="+", type=int, default=[20, 256, 1024])
+    parser.add_argument("--sizes", nargs="+", type=int, default=[20, 256, 1024, 4096])
     parser.add_argument("--samples", type=int, default=80)
     args = parser.parse_args()
     if min(args.sizes) < 1 or args.samples < 1:

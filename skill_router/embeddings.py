@@ -15,6 +15,7 @@ import subprocess
 import sys
 import threading
 import time
+from collections import OrderedDict
 from contextlib import ExitStack, closing, suppress
 from dataclasses import dataclass
 from functools import lru_cache
@@ -35,8 +36,12 @@ _MODELS = {
         "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
     ),
 }
-_MAX_RESIDENT_DOCUMENTS = 1024
-_MAX_RESIDENT_KEY_CHARS = 65536
+# The worker keeps recently used catalogs, so that agents or projects with different
+# eligible skills can alternate without reloading. Rows count distinct descriptions.
+_MAX_RESIDENT_DOCUMENTS = 4096
+_MAX_RESIDENT_KEY_CHARS = 262144
+_MAX_RESIDENT_CATALOGS = 4
+_MAX_RESIDENT_ROWS = 4096
 
 
 class _Unavailable(Exception):
@@ -357,26 +362,55 @@ class _Catalog:
         return scores
 
 
-@dataclass(slots=True)
+def _evict(entries: OrderedDict, rows) -> None:
+    """Drop the least recently used entries beyond the slot and row budgets.
+
+    The parent and the worker apply the same rule in the same order, so their views of
+    which catalogs are resident stay in step. A mismatch only costs one extra exchange.
+    """
+    while len(entries) > _MAX_RESIDENT_CATALOGS or (
+        sum(map(rows, entries.values())) > _MAX_RESIDENT_ROWS
+    ):
+        entries.popitem(last=False)
+
+
 class _Resident:
-    identity: tuple | None = None
-    catalog: _Catalog | None = None
+    """Recently used catalogs in the worker, bounded by count and by retained rows."""
+
+    def __init__(self):
+        self.catalogs = OrderedDict()
+        self.ready = False  # whether the current request's catalog is resident
 
     def get(self, cache, identity):
-        if self.identity != identity:
+        catalog = self.catalogs.get(identity)
+        if catalog is None or not self._current(cache, catalog):
+            self.catalogs.pop(identity, None)
             return None
+        self.catalogs.move_to_end(identity)
+        self.ready = True
+        return catalog
+
+    def discard(self, identity):
+        self.catalogs.pop(identity, None)
+
+    def put(self, identity, catalog):
+        self.catalogs.pop(identity, None)
+        self.catalogs[identity] = catalog
+        _evict(self.catalogs, lambda entry: len(entry.norms))
+        self.ready = identity in self.catalogs
+
+    @staticmethod
+    def _current(cache, catalog) -> bool:
         file = _open_header(cache)
         if file is None:
-            return None
+            return False
         with file:
-            if _cache_stamp(cache, file) != self.catalog.stamp:
-                return None
+            if _cache_stamp(cache, file) != catalog.stamp:
+                return False
             with closing(sqlite3.connect(cache, timeout=0.25)) as db:
                 db.execute("BEGIN")
                 db.execute("PRAGMA schema_version").fetchone()
-                if _cache_stamp(cache, file) != self.catalog.stamp:
-                    return None
-        return self.catalog
+                return _cache_stamp(cache, file) == catalog.stamp
 
 
 def _read_catalog(encoder, documents, cache: Path, status: dict, resident: bool) -> _Catalog:
@@ -387,9 +421,9 @@ def _read_catalog(encoder, documents, cache: Path, status: dict, resident: bool)
     vectors = {}
     norms = {}
     matrix = None
-    if resident and isinstance(encoder, _Onnx):
-        # Built-in ONNX already uses NumPy. Stream into contiguous rows instead
-        # of keeping one Python object per coordinate alongside the matrix.
+    if isinstance(encoder, _Onnx):
+        # ONNX already uses NumPy. Stream into contiguous rows instead of keeping one
+        # Python object per coordinate, also for catalogs too large to stay resident.
         import numpy as np
 
         matrix = np.empty((len(unique), encoder.spec["dimension"]), dtype=np.float64)
@@ -509,7 +543,7 @@ def _evaluate(query, documents, config, cache, catalog_digest=None, *, resident=
             if catalog is None:
                 return None
         elif resident is not None:
-            resident.identity = resident.catalog = None
+            resident.discard(identity)
 
         batch_query = isinstance(query, list)
         queries = query if batch_query else [query]
@@ -529,8 +563,8 @@ def _evaluate(query, documents, config, cache, catalog_digest=None, *, resident=
         else:
             status["cache_hits"] = len(catalog.keys)
         rankings = _rank_catalog(catalog, targets)
-        if catalog.stamp is not None:
-            resident.identity, resident.catalog = identity, catalog
+        if resident is not None and catalog.stamp is not None:
+            resident.put(identity, catalog)
         return rankings if batch_query else rankings[0], status
     except _Unavailable as error:
         reason = str(error)
@@ -558,14 +592,14 @@ class _Worker:
     def __init__(self):
         self.lock = threading.Lock()
         self.child = None
-        self.resident = None
+        self.resident = OrderedDict()  # identity -> distinct descriptions, as in the worker
 
     def close(self):
         with self.lock:
             self._close()
 
     def _close(self):
-        self.resident = None
+        self.resident = OrderedDict()
         child, self.child = self.child, None
         if child is not None:
             child.kill()
@@ -589,7 +623,9 @@ class _Worker:
         task = threading.Thread(target=exchange, daemon=True)
         task.start()
         task.join(max(0, deadline - time.monotonic()))
-        if task.is_alive() or time.monotonic() >= deadline:
+        # Only an outstanding request desynchronizes the pipe and needs the worker killed.
+        # A reply that arrived by the time the wait ended is complete and kept.
+        if task.is_alive():
             raise TimeoutError
         if not replies or not replies[0]:
             raise OSError("worker exited")
@@ -614,14 +650,23 @@ class _Worker:
                     stderr=subprocess.DEVNULL,
                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 )
-            query, _, options, path, digest = data
+            query, documents, options, path, digest = data
             identity = (path, options["model"], options.get("model_dir"), digest)
             answer = None
-            if digest is not None and self.resident == identity:
+            if digest is not None and identity in self.resident:
                 answer, ready = self._exchange([query, None, options, path, digest], deadline)
+                if answer is None and time.monotonic() >= deadline:
+                    # Nothing is outstanding, so keep the worker and its loaded model.
+                    self.resident.pop(identity, None)
+                    return [[], _status(options["model"], "timeout")]
             if answer is None:
                 answer, ready = self._exchange(data, deadline)
-            self.resident = identity if ready else None
+            if ready:
+                self.resident.pop(identity, None)
+                self.resident[identity] = len(set(documents.values()))
+                _evict(self.resident, int)
+            else:
+                self.resident.pop(identity, None)
             return answer
         except BaseException:
             self._close()
@@ -744,9 +789,8 @@ def _search(query, documents, config, cache):
 if __name__ == "__main__" and sys.argv[1:] == ["--worker"]:
     resident = _Resident()
     for line in sys.stdin.buffer:
+        resident.ready = False
         answer = _evaluate(*json.loads(line), resident=resident)
-        ready = (
-            resident.catalog is not None and answer is not None and answer[1]["fallback"] is None
-        )
+        ready = resident.ready and answer is not None and answer[1]["fallback"] is None
         print(json.dumps([answer, ready], allow_nan=False), flush=True)
         del line, answer
