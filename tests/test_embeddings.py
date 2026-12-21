@@ -237,6 +237,8 @@ def test_timeout_stops_worker_and_next_query_can_recover(ollama, tmp_path):
 
 
 def test_completed_local_batches_survive_timeout_without_partial_ranking(tmp_path, monkeypatch):
+    pytest.importorskip("numpy")  # ONNX catalogs are scored with NumPy
+
     class Encoder(emb._Onnx):
         def __init__(self):
             self.spec = {"name": "test", "revision": "v1", "normalize": True, "dimension": 2}
