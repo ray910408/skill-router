@@ -199,7 +199,7 @@ def test_fail_open_and_mismatched_workspace(tmp_path, monkeypatch):
 @pytest.mark.host
 @pytest.mark.skipif(os.environ.get("SKILL_ROUTER_HOST_TESTS") != "1", reason="opt-in host probe")
 @pytest.mark.parametrize("agent", ["codex", "claude"])
-def test_real_host_passes_router_plan_to_loopback(monkeypatch, agent):
+def test_real_host_passes_router_shortlist_to_loopback(monkeypatch, agent):
     """Run the actual hook against the fixture host, preserving the probe's native checks."""
     host = codex if agent == "codex" else claude
     original = codex._fixture if agent == "codex" else claude._fixtures
@@ -220,8 +220,8 @@ from skill_router.cli import arguments
 from skill_router.hooks import run_hook
 raw=sys.stdin.buffer.read()
 Path({str(project / "received")!r}).write_text(json.loads(raw)['prompt'],encoding='utf-8')
-args=arguments(['hook','--project',{str(project)!r},'--db',{str(router.database)!r},'--agent','{agent}'])
-print(json.dumps(run_hook(args,raw)))
+args=arguments(['hook','--project',{str(project)!r},'--db',{str(router.database)!r},'--agent','{agent}','--role','replace'])
+print(json.dumps(run_hook(args,raw,use_daemon=False)))
 """,
             encoding="utf-8",
         )
@@ -230,11 +230,11 @@ print(json.dumps(run_hook(args,raw)))
 
     if agent == "codex":
         monkeypatch.setattr(codex, "_fixture", setup)
-        monkeypatch.setattr(codex, "_MARKER", "Skill Router suggests")
+        monkeypatch.setattr(codex, "_MARKER", "Skill Router recall.")
     else:
         monkeypatch.setattr(claude, "_fixtures", setup)
         monkeypatch.setattr(claude, "_PROMPT", "SR_FIXTURE_PROMPT $benchmark")
-        monkeypatch.setattr(claude, "_CONTEXT", "Skill Router suggests")
+        monkeypatch.setattr(claude, "_CONTEXT", "Skill Router recall.")
     result = host.run()
     if result.get("status") == "not_installed":
         pytest.skip(f"missing {agent}")

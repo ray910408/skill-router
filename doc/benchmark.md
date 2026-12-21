@@ -63,6 +63,18 @@ The resident [daemon](daemon.md) keeps the model loaded between prompts. Times i
 
 The first prompt starts the daemon and gets a lexical-only Recall. Earlier runs measured 168–259 ms warm and up to 608 ms for the first prompt; the spread reflects machine load.
 
+### Native client comparison
+
+On Windows x64 with Python 3.13.9 and Go 1.26.1, the optional [native client](hooks.md#optional-native-client) reduced warm hook latency. The Python baseline used revision `4ace290`. The comparison changed the transport only and kept the original embedding worker. Each backend ran the 80 blind cases and 50 warm hook submissions. Each native response matched the direct Recall response and none of the timed native requests fell back to Python.
+
+| Backend | Python p50 / p95 (ms) | Native p50 / p95 (ms) | Recall@3, both | Assist shortlist recall, both |
+| --- | ---: | ---: | ---: | ---: |
+| Lexical | 189.5 / 213.9 | 33.3 / 38.7 | 66.25% | 0% |
+| MiniLM | 200.7 / 209.3 | 43.5 / 50.3 | 85% | 46.25% |
+| E5 | 207.3 / 235.6 | 43.0 / 49.8 | 87.5% | 46.25% |
+
+One cold lexical launch took 593 ms with the native client and 515 ms with Python. In a separate comparison alternating five fresh daemon starts per client with lexical Replace, the median was 354 ms with the native client and 496 ms with Python. The stripped executable was 3,180,032 bytes. These local measurements exclude the host model's response time. Use the same benchmark command with and without `--native-hook` to repeat the comparison.
+
 ### Effect labels
 
 Effect suggestions matched the hand labels for 16 of the 20 fixture skills with MiniLM; the other four stayed unknown pending review, none was wrong. The thresholds were fitted on these same 20 skills, so this is not an unseen estimate. See [classification](classification.md).

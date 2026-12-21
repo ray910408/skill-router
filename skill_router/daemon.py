@@ -33,9 +33,11 @@ def home() -> Path:
 
 def version() -> str:
     """Changes when the installed code changes, so an old daemon is replaced."""
-    stamps = sorted((p.name, p.stat().st_mtime_ns) for p in _PACKAGE.glob("*.py"))
-    raw = json.dumps([str(_PACKAGE), sys.executable, stamps])
-    return hashlib.sha256(raw.encode()).hexdigest()[:16]
+    # Match the portable UTF-8 stamp in native/hook.go, including editable installs.
+    fields = [str(_PACKAGE), sys.executable]
+    for path in sorted(_PACKAGE.glob("*.py"), key=lambda p: p.name):
+        fields.extend((path.name, str(path.stat().st_mtime_ns)))
+    return hashlib.sha256("\0".join(fields).encode()).hexdigest()[:16]
 
 
 def _state() -> dict:
@@ -176,6 +178,7 @@ class Daemon:
         self.started = clock()
         self.sessions = {}
         self.in_flight = 0
+        self.native_events = 0
         self.lock = threading.Lock()
         self.stopping = threading.Event()
         self.token = secrets.token_hex(32)
@@ -229,10 +232,20 @@ class Daemon:
                 "uptime": round(self.clock() - self.started, 3),
                 "sessions": len(self.sessions),
                 "in_flight": self.in_flight,
+                "native_events": self.native_events,
             }
 
     def handle(self, request: dict):
         op = request.get("op")
+        if op == "hook_event":
+            from .hooks import native_request
+
+            request = native_request(request["flags"], request["event"])
+            if request is None:
+                return {"hook": {}}
+            with self.lock:
+                self.native_events += 1
+            op = request["op"]
         if op == "status":
             return self.status()
         if op == "stop":

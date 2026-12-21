@@ -1,12 +1,17 @@
 import json
+import os
+import shutil
+import socket
+import subprocess
 import threading
 import time
 from argparse import Namespace
+from pathlib import Path
 
 import pytest
 
 from skill_router import daemon
-from skill_router.hooks import run_hook
+from skill_router.hooks import adapter, native_command, run_hook
 from skill_router.service import Router
 
 from .test_service import custom, set_values, skill
@@ -192,8 +197,6 @@ def test_mcp_recall_and_activity_use_the_daemon(catalog, private_daemon_state, m
 
 
 def test_client_sends_nothing_but_a_nonce_to_an_impostor():
-    import socket
-
     received = []
     server = socket.create_server(("127.0.0.1", 0))
 
@@ -218,3 +221,98 @@ def test_client_sends_nothing_but_a_nonce_to_an_impostor():
     server.close()
     sent = b"".join(received)
     assert b"nonce" in sent and b"SECRET_TOKEN" not in sent and b"PRIVATE_TASK" not in sent
+
+
+@pytest.fixture(scope="module")
+def native(tmp_path_factory):
+    go = shutil.which("go")
+    if not go:
+        pytest.skip("optional Go compiler unavailable")
+    target = tmp_path_factory.mktemp("native") / ("hook.exe" if os.name == "nt" else "hook")
+    source = Path(__file__).resolve().parents[1] / "native" / "hook.go"
+    subprocess.run(
+        [go, "build", "-trimpath", "-o", str(target), str(source)],
+        env={**os.environ, "GOTOOLCHAIN": "local", "GOPROXY": "off"},
+        timeout=120,
+        check=True,
+    )
+    return target
+
+
+def invoke(command, event):
+    raw = event if isinstance(event, bytes) else json.dumps(event).encode()
+    result = subprocess.run(command, input=raw, capture_output=True, timeout=10, check=True)
+    assert not result.stderr
+    return json.loads(result.stdout)
+
+
+def test_native_client_obeys_the_same_contract(native, catalog, running, monkeypatch):
+    monkeypatch.delenv("SKILL_ROUTER_DAEMON")
+    router = Router(catalog.database, catalog.project, "claude", ["tool one", "tool-two"])
+    config = adapter(router, native_hook=native, role="replace")
+    spec = config["hook"]["hooks"]["UserPromptSubmit"][0]["hooks"][0]
+    command = [spec["command"], *spec["args"]]
+    assert command[0] == str(native) and "tool one" in command
+    assert config["mcp"] == adapter(router, role="replace")["mcp"]
+    event = {
+        "hook_event_name": "UserPromptSubmit",
+        "prompt": "Measure performance 多語",
+        "cwd": str(router.project),
+        "session_id": "同一個 session",
+    }
+    wanted = daemon.call(request(router, op="hook", query=event["prompt"], role="replace"), 5)
+    assert invoke(command, event) == wanted["hook"] != {}
+    assert invoke(command, {**event, "cwd": str(router.project.parent)}) == {}
+    assert invoke(command, {**event, "hook_event_name": "Stop"}) == {}
+    assert invoke(command, b"not-json") == {}
+    assert invoke(command, b" " * (256 * 1024) + b"{}") == {}
+    status = daemon.call({"op": "status"}, 5)
+    assert status["native_events"] == 1 and status["sessions"] == 2
+    monkeypatch.setenv("SKILL_ROUTER_DAEMON", "off")
+    assert invoke(command, event) == wanted["hook"]
+    assert daemon.call({"op": "status"}, 5)["native_events"] == 1
+
+
+def test_native_client_never_replays_after_a_lost_reply(native, catalog, monkeypatch):
+    monkeypatch.delenv("SKILL_ROUTER_DAEMON")
+    seen = []
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        server.settimeout(4)
+        state = {
+            "port": server.getsockname()[1],
+            "token": "test-token",
+            "version": daemon.version(),
+        }
+        (daemon.home() / "daemon.json").write_text(json.dumps(state), encoding="utf-8")
+
+        def drop():
+            conn, _ = server.accept()
+            with conn:
+                conn.settimeout(3)
+                nonce = json.loads(daemon._read_line(conn, time.monotonic() + 3))["nonce"]
+                proof = daemon._proof(state["token"], nonce)
+                conn.sendall(json.dumps({"proof": proof}).encode() + b"\n")
+                seen.append(json.loads(daemon._read_line(conn, time.monotonic() + 3)))
+            # Any retry will connect here before the client can exit.
+            server.settimeout(1)
+            try:
+                extra, _ = server.accept()
+            except TimeoutError:
+                return
+            extra.close()
+            seen.append("retried")
+
+        thread = threading.Thread(target=drop, daemon=True)
+        thread.start()
+        flags = ["--project", str(catalog.project), "--db", str(catalog.database)]
+        cmd = native_command(native, flags)
+        event = {
+            "hook_event_name": "UserPromptSubmit",
+            "cwd": str(catalog.project),
+            "prompt": "test query",
+            "unrelated": "never forward this",
+        }
+        assert invoke(cmd, event) == {}
+        thread.join(5)
+        assert not thread.is_alive() and len(seen) == 1
+        assert seen[0]["event"]["prompt"] == "test query" and "unrelated" not in seen[0]["event"]
