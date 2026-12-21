@@ -42,6 +42,7 @@ def arguments(argv):
     )
     options(setup)
     setup.add_argument("--mcp-only", action="store_true")
+    setup.add_argument("--native-hook", type=Path, help="path to the optional native hook client")
     setup.add_argument("--role", choices=("assist", "replace"), default="assist")
     setup.add_argument("--admin", action="store_true")
     hook = commands.add_parser("hook", help="handle one UserPromptSubmit event on stdin")
@@ -78,6 +79,9 @@ def arguments(argv):
     )
     bench.add_argument("--timeout", type=float, default=20)
     bench.add_argument("--token-table", type=Path)
+    bench.add_argument(
+        "--native-hook", type=Path, help="time this native client with --hook-samples"
+    )
     bench.add_argument("--model-dir", type=Path, help="custom ONNX directory")
     bench.add_argument("--ollama-model")
     bench.add_argument("--role", choices=("assist", "replace"), default="assist")
@@ -203,6 +207,7 @@ def command(args):
             model_dir=args.model_dir,
             ollama_model=args.ollama_model,
             hook_samples=args.hook_samples,
+            native_hook=args.native_hook,
             role=args.role,
         )
     if args.command == "dashboard":
@@ -216,7 +221,13 @@ def command(args):
     if args.command == "adapter":
         from .hooks import adapter
 
-        return adapter(router, mcp_only=args.mcp_only, admin=args.admin, role=args.role)
+        return adapter(
+            router,
+            mcp_only=args.mcp_only,
+            admin=args.admin,
+            role=args.role,
+            native_hook=args.native_hook,
+        )
     if args.command == "mcp":
         try:
             from .mcp_server import serve

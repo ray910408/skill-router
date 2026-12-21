@@ -6,6 +6,7 @@ import re
 import shlex
 import subprocess
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 
@@ -28,7 +29,21 @@ def display(value, limit=96):
     return value if len(value) <= limit else value[: limit - 1] + "…"
 
 
-def adapter(router, *, mcp_only=False, admin=False, role="assist"):
+def native_command(binary, flags, deadline=2.5):
+    """Both the adapter and the benchmark use the same trusted interpreter and package."""
+    binary = Path(binary).resolve()
+    if not binary.is_file() or not os.access(binary, os.X_OK):
+        raise ValueError("native hook must name an executable file")
+    return [
+        str(binary),
+        sys.executable,
+        str(Path(__file__).resolve().parent),
+        str(deadline),
+        *flags,
+    ]
+
+
+def adapter(router, *, mcp_only=False, admin=False, role="assist", native_hook=None):
     """Print merge fragments. Do not edit profiles, register trust, or override other hooks."""
     exe = str(Path(sys.executable).absolute())
     common = [
@@ -53,6 +68,8 @@ def adapter(router, *, mcp_only=False, admin=False, role="assist"):
             router.external_privacy,
         ]
     hook_enabled = not mcp_only and router.agent in ("codex", "claude")
+    if native_hook and not hook_enabled:
+        raise ValueError("native hook needs a hook-enabled adapter")
     # Give at most one transport permission to bill a new submission.
     mcp_args = [*base, "mcp", *common, *([] if hook_enabled else external)]
     mcp = {"command": exe, "args": [*mcp_args, *(["--admin"] if admin else [])]}
@@ -70,12 +87,15 @@ def adapter(router, *, mcp_only=False, admin=False, role="assist"):
             + json.dumps(mcp["args"], ensure_ascii=False)
         )
     if hook_enabled:
-        args = [*base, "hook", *common, *external]
+        flags = [*common, *external]
+        command = (
+            native_command(native_hook, flags) if native_hook else [exe, *base, "hook", *flags]
+        )
         handler = {"type": "command", "timeout": 4}
         if router.agent == "claude":
-            handler.update(command=exe, args=args)
+            handler.update(command=command[0], args=command[1:])
         else:
-            handler.update(command=_command([exe, *args]))
+            handler.update(command=_command(command))
         result.update(mode="hook+mcp", hook={"hooks": {"UserPromptSubmit": [{"hooks": [handler]}]}})
     if role == "replace":
         result["hide_native"] = _hide_native(router)
@@ -202,47 +222,72 @@ def response(recall: dict) -> dict:
     }
 
 
-def run_hook(args, raw: bytes, *, use_daemon=True) -> dict:
-    """Ask the resident daemon, or recall lexically in a bounded child while it starts.
+def _event_request(args, event):
+    if not args.db.is_file() or not 0.1 <= args.deadline <= 30 or not isinstance(event, dict):
+        return None
+    if (
+        event.get("hook_event_name") != "UserPromptSubmit"
+        or Path(event["cwd"]).resolve() != args.project.resolve()
+        or not isinstance(event["prompt"], str)
+        or not 0 < len(event["prompt"].strip()) <= 8192
+    ):
+        return None
+    session = event.get("session_id")
+    context = {
+        "project": str(args.project.resolve()),
+        "db": str(args.db.resolve()),
+        "agent": args.agent,
+        "tools": args.tool,
+        "mode": args.mode,
+        "privacy": args.privacy,
+        "role": args.role,
+        "session": session if isinstance(session, str) and len(session) <= 256 else None,
+        "allow_external": args.allow_external,
+    }
+    timeout = max(0.05, args.deadline - 0.45)
+    return {**context, "op": "hook", "query": event["prompt"], "timeout": timeout}
 
-    An invalid event, missing index or timeout never blocks submission.
-    """
+
+@lru_cache(maxsize=16)
+def _hook_flags(flags):
+    # Only adapter settings are reused. Events never enter this cache.
+    from .cli import arguments
+
+    try:
+        return arguments(["hook", *flags])
+    except SystemExit:
+        raise ValueError("invalid hook arguments") from None
+
+
+def native_request(flags, event):
+    return _event_request(_hook_flags(tuple(flags)), event)
+
+
+def run_hook(args, raw: bytes, *, use_daemon=True, supervised=False) -> dict:
+    """Ask the resident daemon, or recall lexically in a bounded child while it starts."""
     if args.agent == "cursor":
         return {"continue": True}
     try:
-        if len(raw) > 256 * 1024 or not args.db.is_file() or not 0.1 <= args.deadline <= 30:
+        if len(raw) > 256 * 1024:
             return {}
-        event = json.loads(raw)
-        if (
-            event.get("hook_event_name") != "UserPromptSubmit"
-            or Path(event["cwd"]).resolve() != args.project.resolve()
-            or not isinstance(event["prompt"], str)
-            or not 0 < len(event["prompt"].strip()) <= 8192
-        ):
+        request = _event_request(args, json.loads(raw))
+        if request is None:
             return {}
-        session = event.get("session_id")
-        context = {
-            "project": str(args.project.resolve()),
-            "db": str(args.db.resolve()),
-            "agent": args.agent,
-            "tools": args.tool,
-            "mode": args.mode,
-            "privacy": args.privacy,
-            "role": args.role,
-            "session": session if isinstance(session, str) and len(session) <= 256 else None,
-            "allow_external": args.allow_external,
-        }
-        timeout = max(0.05, args.deadline - 0.45)
         model = None
         if use_daemon and os.environ.get("SKILL_ROUTER_DAEMON") != "off":
             from . import daemon
 
-            request = {**context, "op": "hook", "query": event["prompt"], "timeout": timeout}
             try:
                 return daemon.call(request, args.deadline)["hook"]
             except daemon.Unavailable:
-                daemon.start(warm=context)
+                daemon.start(
+                    warm={k: v for k, v in request.items() if k not in ("query", "op", "timeout")}
+                )
                 model = "off"  # The starting request gets a lexical-only Recall.
+        request["model"] = model
+        if supervised:
+            # The native parent already enforces the deadline.
+            return _answer(request)
         # Use an isolated interpreter with the installed package's parent as import root.
         # Pass the event via stdin, never as a process argument.
         child = [
@@ -252,9 +297,7 @@ def run_hook(args, raw: bytes, *, use_daemon=True) -> dict:
             "import sys;sys.path.insert(0,sys.argv[1]);from skill_router.hooks import _worker;_worker()",
             str(Path(__file__).resolve().parent.parent),
         ]
-        payload = json.dumps(
-            {**context, "prompt": event["prompt"], "timeout": timeout, "model": model}
-        )
+        payload = json.dumps(request)
         completed = subprocess.run(
             child, input=payload.encode(), capture_output=True, check=True, timeout=args.deadline
         )
@@ -271,10 +314,18 @@ def run_hook(args, raw: bytes, *, use_daemon=True) -> dict:
         return {}
 
 
+def native_fallback():
+    args = _hook_flags(tuple(sys.argv[1:]))
+    print(json.dumps(run_hook(args, sys.stdin.buffer.read(256 * 1024 + 1), supervised=True)))
+
+
 def _worker():
+    print(json.dumps(_answer(json.load(sys.stdin.buffer))))
+
+
+def _answer(data):
     from .service import Router
 
-    data = json.load(sys.stdin.buffer)
     router = Router(
         Path(data["db"]),
         Path(data["project"]),
@@ -285,6 +336,6 @@ def _worker():
         external_privacy=data["privacy"],
     )
     recall = router.recall(
-        data["prompt"], role=data["role"], timeout=data["timeout"], model=data.get("model")
+        data["query"], role=data["role"], timeout=data["timeout"], model=data.get("model")
     )
-    print(json.dumps(response(recall)))
+    return response(recall)

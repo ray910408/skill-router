@@ -15,7 +15,7 @@ from collections import Counter
 from pathlib import Path
 
 from .embeddings import _worker
-from .hooks import response
+from .hooks import native_command, response
 from .service import Router
 from .store import digest, encode
 
@@ -199,7 +199,7 @@ def _observe(decision, names):
     }
 
 
-def _hook_latency(router, model, cases, samples, role="assist", deadline=2.5):
+def _hook_latency(router, model, cases, samples, role, expected, native_hook, deadline=2.5):
     """Wall time of the hook command, including interpreter startup.
 
     The first call finds no daemon, starts one and answers lexically. The timed samples run
@@ -212,24 +212,31 @@ def _hook_latency(router, model, cases, samples, role="assist", deadline=2.5):
     op = router.preview([{"action": "config", "values": {"model": model}}])
     router.apply(op["operation"])
     # Same isolated interpreter as the adapter's `-I -m skill_router`, without requiring installation.
-    command = [
-        sys.executable,
-        "-I",
-        "-c",
-        "import sys;sys.path.insert(0,sys.argv.pop(1));from skill_router.cli import main;raise SystemExit(main())",
-        str(Path(__file__).resolve().parent.parent),
-        "hook",
+    flags = [
         "--project",
         str(router.project),
         "--db",
         str(router.database),
         "--agent",
         router.agent,
-        "--deadline",
-        str(deadline),
         "--role",
         role,
     ]
+    command = (
+        native_command(native_hook, flags, deadline)
+        if native_hook
+        else [
+            sys.executable,
+            "-I",
+            "-c",
+            "import sys;sys.path.insert(0,sys.argv.pop(1));from skill_router.cli import main;raise SystemExit(main())",
+            str(Path(__file__).resolve().parent.parent),
+            "hook",
+            "--deadline",
+            str(deadline),
+            *flags,
+        ]
+    )
     times = []
     answered = 0
     previous = os.environ.get("SKILL_ROUTER_STATE")
@@ -247,9 +254,13 @@ def _hook_latency(router, model, cases, samples, role="assist", deadline=2.5):
             }
             start = time.perf_counter()
             done = subprocess.run(
-                command, input=json.dumps(event).encode(), capture_output=True, timeout=30
+                command,
+                input=json.dumps(event).encode(),
+                capture_output=True,
+                timeout=30,
+                check=True,
             )
-            return (time.perf_counter() - start) * 1000, bool(json.loads(done.stdout or b"{}"))
+            return (time.perf_counter() - start) * 1000, json.loads(done.stdout)
 
         try:
             cold, _ = hook(cases[0]["query"])
@@ -271,12 +282,21 @@ def _hook_latency(router, model, cases, samples, role="assist", deadline=2.5):
                         raise RuntimeError("daemon did not start") from None
                     time.sleep(0.1)
             for i in range(samples):
-                elapsed, shown = hook(cases[i % len(cases)]["query"])
+                index = i % len(cases)
+                elapsed, output = hook(cases[index]["query"])
+                if digest(output) != expected[index]:
+                    raise RuntimeError(f"hook response differs for {cases[index]['id']}")
                 times.append(elapsed)
-                answered += shown
+                answered += bool(output)
+            if native_hook and daemon.call({"op": "status"}, 5)["native_events"] != samples:
+                raise RuntimeError("native hook fell back during warm samples")
         finally:
             try:
                 daemon.call({"op": "stop"}, 5)
+                # The reply precedes the end of the accept loop and release of daemon.lock.
+                until = time.monotonic() + 3
+                while (Path(state) / "daemon.json").exists() and time.monotonic() < until:
+                    time.sleep(0.02)
             except (daemon.Unavailable, OSError, RuntimeError):
                 pass
             if previous is None:
@@ -287,6 +307,7 @@ def _hook_latency(router, model, cases, samples, role="assist", deadline=2.5):
             router.apply(op["operation"])
     return {
         **_latencies(times),
+        "client": "native" if native_hook else "python",
         "max_ms": round(max(times), 3),
         "answered": answered,
         "cold_ms": round(cold, 3),
@@ -303,12 +324,13 @@ def _latencies(samples):
     }
 
 
-def _run(router, cases, model, timeout, count, hook_samples=0, role="assist"):
+def _run(router, cases, model, timeout, count, hook_samples=0, role="assist", native_hook=None):
     rows = router.search(limit=500)["items"]
     names = {row["id"]: row["name"] for row in rows}
     latencies = []
     reads = []
     observed = []
+    expected = []
     fallback = Counter()
     parts = Counter()
     if count:
@@ -331,6 +353,8 @@ def _run(router, cases, model, timeout, count, hook_samples=0, role="assist"):
             fallback[decision["fallback"]] += 1
         cache_hits += decision["semantic"]["cache_hits"]
         row = _observe(decision, names)
+        if hook_samples:
+            expected.append(digest(response(decision)))
         bodies = [
             router.read_skill(r["id"], r["fingerprint"])["content"]
             for r in rows
@@ -357,7 +381,7 @@ def _run(router, cases, model, timeout, count, hook_samples=0, role="assist"):
         "fallback": ", ".join(sorted(fallback)) or None,
         "fallback_counts": dict(fallback),
         "route_and_read": _latencies(reads),
-        "hook": _hook_latency(router, model, cases, hook_samples, role),
+        "hook": _hook_latency(router, model, cases, hook_samples, role, expected, native_hook),
         "context_tokens": None,
         "components": None,
     }
@@ -382,6 +406,7 @@ def evaluate(
     ollama_model=None,
     hook_samples=0,
     role="assist",
+    native_hook=None,
 ):
     if (
         dataset not in ("tuning", "evaluation", "holdout", "workflows", "blind")
@@ -389,6 +414,8 @@ def evaluate(
         or len(models) != len(set(models))
         or not 0 <= hook_samples <= 500
         or role not in ("assist", "replace")
+        or native_hook
+        and not hook_samples
     ):
         raise ValueError("use a built-in dataset and distinct models")
     skills = _load("skills")
@@ -408,7 +435,9 @@ def evaluate(
                 op = router.preview([{"action": "config", "values": options}])
                 router.apply(op["operation"])
             try:
-                runs.append(_run(router, cases, model, timeout, count, hook_samples, role))
+                runs.append(
+                    _run(router, cases, model, timeout, count, hook_samples, role, native_hook)
+                )
             finally:
                 _worker.close()
             if options:

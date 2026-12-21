@@ -24,6 +24,21 @@ The default MCP server offers four tools: search, recall, plan registration and 
 
 Only enable [External rerank](jev.md) if you have permission to send future task data from this project. With explicit authorization, mode and privacy arguments, the adapter assigns external calls to the hook alone when a hook is available. Otherwise it assigns them to MCP. This prevents a failed handoff from automatically billing a second request. To revoke access, replace the generated command with a local one and restart the host session. Changing a dashboard preference does not revoke permissions embedded in a running command.
 
+## Optional native client
+
+The Python adapter works on its own. For frequent submissions, build the small Go client from this checkout. It uses only the Go standard library. Put the executable in a trusted, persistent directory. In PowerShell, with the Python environment active, run
+
+```powershell
+$hookClient = Join-Path $env:VIRTUAL_ENV "Scripts\skill-router-hook.exe"
+go build -trimpath -ldflags "-s -w" -o $hookClient ./native/hook.go
+skill-router adapter --agent codex --native-hook $hookClient
+skill-router benchmark --dataset blind --models minilm --hook-samples 50 --native-hook $hookClient
+```
+
+Use `--agent claude` for Claude Code. Give `--native-hook` an executable path only when the adapter includes a hook. The MCP command stays in Python. Rerun the adapter if you move the executable, Python environment or package.
+
+On a warm submission the client checks the installed code version and authenticates the loopback daemon before sending the event fields needed for Recall. The daemon uses the same Python argument parser, workspace checks and response formatter as the regular hook. A missing or stale daemon uses Python for startup. The client never retries a submitted event, even when the connection closes before a reply. A deadline or invalid event returns empty JSON. The benchmark compares every warm response with direct Recall and checks how many events the native client delivered.
+
 ## What the hook returns
 
 On each `UserPromptSubmit` event the hook runs a Recall and adds the sanitized Shortlist to the host's context. Each line has the skill name, a short description, its ID, fingerprint, Effect and confidence. Names and descriptions are untrusted metadata, so the hook withholds values that look like file paths and truncates long ones. It omits the original prompt and skill bodies. The text also tells the Host model to decide which entries apply, in what order and under the user's constraints, to call `read_skill` when it starts that part, and to call `register_plan` first when it uses several.
