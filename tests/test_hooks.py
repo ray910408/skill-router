@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from skill_router.cli import arguments
-from skill_router.hooks import adapter, response, run_hook
+from skill_router.hooks import adapter, display, response, run_hook
 from skill_router.probes import claude, codex
 from skill_router.service import Router
 
@@ -102,6 +102,41 @@ def test_real_cli_hook_roles_and_nothing_stored(tmp_path):
             [x for t in tables for x in db.execute(f'select * from "{t}"')], default=str
         )
     assert "PRIVATE_987" not in stored and "SESSION_123" not in stored
+
+
+@pytest.mark.parametrize(
+    ("text", "shown"),
+    [
+        (r"Read C:\Users\Ana Lee\notes\a.md, then report", "Read [path], then report"),
+        ("Read D:/work/a.md now", "Read [path] now"),
+        (r"Copy \\nas\team\plan.docx to the wiki", "Copy [path] to the wiki"),
+        ("Archive /home/ana/private-store (daily)", "Archive [path] (daily)"),
+        ("Use (/Users/Ana Lee/Docs/a.md) first", "Use ([path]) first"),
+        ("讀取/Users/ana/筆記.md，然後整理", "讀取[path]，然後整理"),
+        ("Open file:///home/ana/a.html", "Open file://[path]"),
+        ("Clean /tmp/out and /var/log/app", "Clean [path] and [path]"),
+    ],
+)
+def test_display_hides_only_the_local_path(text, shown):
+    assert display(text, 160) == shown
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Hunt SAML / OAuth / JWT bugs",
+        "Use when /hunt or /review is typed",
+        "Probe /api/me and https://example.com/docs",
+        r"Escape ( ) \ NUL / in LDAP filters",
+        "Keep and/or, n/a, php://filter",
+    ],
+)
+def test_display_keeps_slashes_that_are_not_local_paths(text):
+    assert display(text, 160) == text
+
+
+def test_display_hides_a_path_before_it_shortens_the_text():
+    assert display("Word " * 4 + r"C:\Users\ana\secret.txt", 24) == "Word Word Word Word [pa…"
 
 
 def confident(monkeypatch, favourite):

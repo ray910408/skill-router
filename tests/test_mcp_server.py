@@ -233,7 +233,7 @@ async def test_recall_without_hook_withholds_metadata_and_never_selects(router):
         await call(session, "recall_skills", query="pdf PRIVATE_TASK_987")
         every = await call(session, "recall_skills", query="archive example")
         custom = next(i for i in every["items"] if i["name"] == "custom")
-        assert "private-store" not in custom["description"] and "path" not in custom
+        assert custom["description"] == "Archive [path]" and "path" not in custom
         with sqlite3.connect(router.database) as db:
             tables = [r[0] for r in db.execute("select name from sqlite_master where type='table'")]
             stored = json.dumps(

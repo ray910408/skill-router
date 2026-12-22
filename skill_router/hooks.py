@@ -18,14 +18,25 @@ def _command(parts):
     return shlex.join(parts)
 
 
-_PATH = re.compile(r"\\|(?<!\w)/|/(?:home|Users|private|etc|tmp|var|mnt)/", re.I)
+# A drive, network share or well-known root, then the rest of the path. Up to three spaced words
+# belong to a folder name when a slash follows, as in "C:\Users\Ana Lee\notes".
+# shortcut: a last segment is cut at its first space, and unknown roots such as /data stay visible.
+_LOCAL = re.compile(
+    r"""(?: (?<![A-Za-z])[A-Za-z]:[\\/]
+          | \\\\(?=[^\s\\/])
+          | /(?:home|Users|private|etc|tmp|var|mnt|media|root|opt|srv|usr|Volumes)/ )
+        (?: [^\s\\/"'<>|;,，。；、]* (?:[ ][^\s\\/"'<>|;,，。；、]+){0,3} [\\/] )*
+        [^\s\\/"'<>|;,，。；、)\]}）」]*""",
+    re.I | re.X,
+)
 
 
 def display(value, limit=96):
     # Source labels, descriptions and custom tags are untrusted metadata.
-    if not isinstance(value, str) or _PATH.search(value):
+    if not isinstance(value, str):
         return "[withheld]"
-    value = " ".join(value.split())
+    # Before the cut, so that a shortened path cannot slip through.
+    value = _LOCAL.sub("[path]", " ".join(value.split()))
     return value if len(value) <= limit else value[: limit - 1] + "…"
 
 

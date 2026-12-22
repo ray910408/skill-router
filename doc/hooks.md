@@ -56,7 +56,7 @@ The benchmark compares every warm response with direct Recall and counts the eve
 
 ## What the hook returns
 
-On each `UserPromptSubmit` event the hook runs a Recall and adds the sanitized Shortlist to the host's context. Each line has the skill name, a short description, its ID, fingerprint, Effect and confidence. Names and descriptions are untrusted metadata, so the hook withholds values that look like file paths and truncates long ones. It omits the original prompt and skill bodies. The text also tells the Host model to decide which entries apply, in what order and under the user's constraints, to call `read_skill` when it starts that part, and to call `register_plan` first when it uses several.
+On each `UserPromptSubmit` event the hook runs a Recall and adds the sanitized Shortlist to the host's context. Each line has the skill name, a short description, its ID, fingerprint, Effect and confidence. Names and descriptions are untrusted metadata, so the hook replaces local paths such as `C:\Users\...` or `/home/...` with `[path]` and truncates long values. Other slashes, such as `SAML / OAuth`, `/review` or a URL path, stay visible. It omits the original prompt and skill bodies. The text also tells the Host model to decide which entries apply, in what order and under the user's constraints, to call `read_skill` when it starts that part, and to call `register_plan` first when it uses several.
 
 What the Shortlist holds depends on the [Role](routing.md#shortlist-by-role).
 
