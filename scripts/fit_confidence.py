@@ -2,9 +2,9 @@
 
 Usage: python scripts/fit_confidence.py [--dataset synthetic] [--examples FILE]
 Prints skill_router/data/confidence.json. Never fit on evaluation sets. With --examples it also
-fits `<model>+examples`, used for Versions that have example requests. --weights E,B ... reports
+fits `<model>+examples`, used for Versions that have example requests. --weights W ... reports
 top-three hits and the fitted parameters on the same training requests for each candidate
-recall.EXAMPLE_WEIGHT and recall.BODY_WEIGHT.
+recall.EXAMPLE_WEIGHT.
 """
 
 import argparse
@@ -38,7 +38,7 @@ def rows(router, cases, model):
 
 
 def hits(router, cases, model):
-    """Required skills in the top three, the measure used to choose the body weight."""
+    """Required skills in the top three, the measure used to choose the example weight."""
     found = 0
     for case in cases:
         result = router.recall(case["query"], model=model, limit=3)
@@ -72,7 +72,7 @@ def main():
     parser.add_argument("--dataset", default="synthetic", choices=("synthetic", "tuning"))
     parser.add_argument("--models", nargs="+", default=["minilm", "e5"])
     parser.add_argument("--examples", type=Path, help="JSON object of example requests")
-    parser.add_argument("--weights", nargs="+", help="example,body weight pairs to compare")
+    parser.add_argument("--weights", nargs="+", help="example weights to compare")
     args = parser.parse_args()
     cases = _load(args.dataset)
     examples = json.loads(args.examples.read_text(encoding="utf-8")) if args.examples else None
@@ -81,9 +81,9 @@ def main():
         router = _fixture(Path(folder), "codex", _load("skills"), args.weights and examples)
         if examples and not args.weights:
             return print(json.dumps(with_examples(router, cases, args.models, examples), indent=2))
-        for pair in args.weights or []:
-            recall.EXAMPLE_WEIGHT, recall.BODY_WEIGHT = map(float, pair.split(","))
-            report = {"weights": pair, "required": sum(len(c["required"]) for c in cases)}
+        for weight in args.weights or []:
+            recall.EXAMPLE_WEIGHT = float(weight)
+            report = {"weight": weight, "required": sum(len(c["required"]) for c in cases)}
             for model in args.models:
                 data = [(r, y) for r, y in rows(router, cases, model) if r["semantic"] is not None]
                 report[model] = {"top3": hits(router, cases, model), **fit(data, keys=FEATURES)}

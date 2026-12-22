@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from .recall import LIMIT, ROLES, SHORTLIST, combine, rank, shortlist, views
 from .settings import effective, effective_many, validate
-from .store import Conflict, canonical, connect, digest, encode, excerpts, revision, writing
+from .store import Conflict, canonical, connect, digest, encode, revision, writing
 
 _PLAN_STEPS = 12
 
@@ -98,7 +98,7 @@ def recall(
         before = revision(db)
         items = router._items(db, config, manual=bool(explicit))
         eligible = [i for i in items if not i["unavailable"]]
-        documents = views(eligible, config["examples"], excerpts(db, router.project))
+        documents = views(eligible, config["examples"])
         cache = router.database.with_suffix(".vectors.sqlite")
         # Vector search runs beside the lexical query and the settings reads.
         with ThreadPoolExecutor(1) as pool:

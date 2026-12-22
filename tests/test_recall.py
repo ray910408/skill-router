@@ -70,24 +70,17 @@ def test_fit_separates_relevant_examples():
         fit([({"semantic": 0.1, "lexical": 0.0}, 0)])
 
 
-def test_views_embed_examples_aliases_and_at_most_two_body_chunks():
+def test_views_embed_examples_and_aliases_up_to_the_limit():
     alpha = {**item("a", "alpha"), "aliases": ["壓測"]}
     beta = {**item("b", "beta"), "aliases": []}
-    docs = views(
-        [alpha, beta],
-        {"alpha": ["load test the API", "壓測"]},
-        {"a": "x" * 1200, "b": "short body"},
-    )
-    many = views([{**beta, "aliases": [f"phrase {n}" for n in range(30)]}], {}, {})
+    docs = views([alpha, beta], {"alpha": ["load test the API", "壓測"]})
+    many = views([{**beta, "aliases": [f"phrase {n}" for n in range(30)]}], {})
     assert len(many) == 11 and many["b:e9"] == "phrase 9"
     assert docs == {
         "a": "alpha alpha description",
         "a:e0": "load test the API",
         "a:e1": "壓測",
-        "a:b0": "x" * 500,
-        "a:b1": "x" * 500,
         "b": "beta beta description",
-        "b:b0": "short body",
     }
 
 
@@ -97,13 +90,12 @@ def test_combine_averages_extra_views_so_one_close_example_cannot_dominate():
         ("b", 0.8),
         ("c", 0.6),
         ("a:e1", 0.5),
-        ("a:b0", 0.5),
         ("a", 0.4),
-        ("b:b0", 0.2),
     ]
-    result = combine(ranking, body_weight=0.1, example_weight=0.5)
+    # The best example alone would give "a" 0.65 and put it above "c".
+    result = combine(ranking, example_weight=0.5)
     assert [key for key, _ in result] == ["b", "c", "a"]
-    assert [score for _, score in result] == pytest.approx([0.74, 0.6, 0.545])
+    assert [score for _, score in result] == pytest.approx([0.8, 0.6, 0.55])
     assert combine([]) == []
 
 
@@ -198,13 +190,13 @@ def test_vector_search_runs_beside_lexical_query(r, monkeypatch):
     assert names(result, "shortlist") == ["letter"]
 
 
-def test_example_requests_and_body_reach_recall_as_vectors(r, monkeypatch):
+def test_example_requests_reach_recall_as_vectors(r, monkeypatch):
     seen = {}
 
     def search(query, docs, config, cache):
         seen.update(docs)
         target = next(k for k, d in docs.items() if d == "壓力測試一下這個服務").partition(":")[0]
-        score = {target: 0.5, target + ":e0": 0.95, target + ":b0": 0.4}
+        score = {target: 0.5, target + ":e0": 0.95}
         status = {"model": "minilm", "space": "x", "fallback": None, "cache_hits": 0}
         return sorted(((k, score.get(k, 0.1)) for k in docs), key=lambda x: -x[1]), status
 
@@ -213,7 +205,8 @@ def test_example_requests_and_body_reach_recall_as_vectors(r, monkeypatch):
     result = r.recall("幫我做一次壓測", model="minilm")
     assert names(result)[0] == "benchmark" and names(result, "shortlist") == ["benchmark"]
     benchmark, pdf = (r.search(n)["items"][0]["id"] for n in ("benchmark", "pdf"))
-    assert seen[benchmark + ":b0"] == "Test content." and seen[pdf + ":e0"] == "報表檔"
+    assert seen[pdf + ":e0"] == "報表檔" and benchmark + ":e0" in seen
+    assert "Test content." not in seen.values()
     assert not any(key.startswith(r.search("special")["items"][0]["id"]) for key in seen)
 
 

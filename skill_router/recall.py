@@ -24,14 +24,9 @@ LEXICAL_CAP = 0.5
 SHORTLIST = {"assist": (0.7, 3), "replace": (0.3, 8)}
 ROLES = tuple(SHORTLIST)
 FEATURES = ("semantic", "lexical")
-# Shares of the semantic score taken by the mean example request and the mean body chunk.
-# The example weight scored best on the synthetic training requests. Body weights from 0 to
-# 0.1 tied there (short fixture bodies), so 0.05 follows published skill-retrieval results.
-# Compare candidates with scripts/fit_confidence.py --weights.
+# Share of the semantic score taken by the mean example request. It scored best on the
+# synthetic training requests; compare candidates with scripts/fit_confidence.py --weights.
 EXAMPLE_WEIGHT = 0.75
-BODY_WEIGHT = 0.05
-_CHUNK = 500
-_CHUNKS = 2
 
 # Logistic confidence fitted on 200 synthetic requests (scripts/fit_confidence.py), written
 # the way `calibrate --prompt` asks a host model to write them. A per-catalog calibration
@@ -41,8 +36,8 @@ DEFAULT_CALIBRATION = json.loads(
 )
 
 
-def views(items, examples: dict, excerpts: dict) -> dict[str, str]:
-    """Texts to embed per Version: metadata, example requests and the start of the body."""
+def views(items, examples: dict) -> dict[str, str]:
+    """Texts to embed per Version: metadata and example requests."""
     documents = {}
     for item in items:
         key = item["id"]
@@ -51,31 +46,25 @@ def views(items, examples: dict, excerpts: dict) -> dict[str, str]:
         phrases = list(dict.fromkeys([*examples.get(item["name"], []), *item["aliases"]]))
         for n, text in enumerate(phrases[:EXAMPLE_LIMIT]):
             documents[f"{key}:e{n}"] = text
-        body = excerpts.get(key, "")
-        for n in range(min(_CHUNKS, math.ceil(len(body) / _CHUNK))):
-            documents[f"{key}:b{n}"] = body[n * _CHUNK : (n + 1) * _CHUNK]
     return documents
 
 
-def combine(ranking, body_weight=None, example_weight=None) -> list[tuple[str, float]]:
-    """One cosine per Version. Averages keep extra views from inflating the best match."""
-    weights = {
-        "e": EXAMPLE_WEIGHT if example_weight is None else example_weight,
-        "b": BODY_WEIGHT if body_weight is None else body_weight,
-    }
-    meta, views = {}, defaultdict(lambda: defaultdict(list))
+def combine(ranking, example_weight=None) -> list[tuple[str, float]]:
+    """One cosine per Version. The mean keeps one close example from inflating the match."""
+    weight = EXAMPLE_WEIGHT if example_weight is None else example_weight
+    meta, found = {}, defaultdict(list)
     for key, score in ranking:
         version, _, view = key.partition(":")
         if view:
-            views[version][view[0]].append(score)
+            found[version].append(score)
         else:
             meta[version] = score
-    scores = {}
-    for key, score in meta.items():
-        for kind, weight in weights.items():
-            if found := views[key][kind]:
-                score = (1 - weight) * score + weight * sum(found) / len(found)
-        scores[key] = score
+    scores = {
+        key: (1 - weight) * score + weight * sum(found[key]) / len(found[key])
+        if found[key]
+        else score
+        for key, score in meta.items()
+    }
     return sorted(scores.items(), key=lambda x: (-x[1], x[0]))
 
 
