@@ -88,6 +88,9 @@ def _tools(admin):
         (
             "recall_skills",
             "Rank skills that may help with a task, with each Effect and a confidence. "
+            "The router sees only this query, not the conversation. Name the work in one short "
+            "phrase, with the context it needs from earlier turns, in the language most skill "
+            "descriptions use, usually English. Call once per kind of work. "
             "You decide which to use and in what order.",
             _object(
                 {

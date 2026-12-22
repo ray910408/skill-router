@@ -53,35 +53,23 @@ The fit command prints the bundled JSON values. To evaluate the baseline, use th
 same measurement script and fixture against that checkout. Use `skill-router benchmark`
 with each original dataset for the remaining counts.
 
-## Example requests and body excerpts
+## Example requests
 
-Vector search can embed two more views per skill: example requests (the `examples` setting and aliases) and a body excerpt. See [Search and ranking](catalog.md#search-and-ranking). The baseline is the PR 7 branch (`9409788`). The counts cover the same five sets as above (372 requests, 426 required steps). The transfer set alone has 68 steps and 12 `none` requests. Overall there are 41 `none` requests. Each cell reads "transfer | all five". Runs used Windows x64, warm local models and zero fallbacks.
+Vector search can embed a second view per skill: example requests (the `examples` setting and aliases). See [Search and ranking](catalog.md#search-and-ranking). The baseline is the PR 7 branch (`9409788`). The counts cover the same five sets as above (372 requests, 426 required steps). The transfer set alone has 68 steps and 12 `none` requests. Overall there are 41 `none` requests. Each cell reads "transfer | all five". Runs used Windows x64, warm local models and zero fallbacks.
 
 The example fixtures [builtin.json](../tests/fixtures/examples/builtin.json) and [transfer.json](../tests/fixtures/examples/transfer.json) have 5 requests per skill (2 Traditional Chinese, 2 English, 1 mixed). A separate model wrote them from skill names and descriptions only and never saw a benchmark request.
 
-MiniLM, baseline → branch without examples → branch with examples:
+Without examples, every count below equals the baseline, and `scripts/measure_recall.py --baseline` found identical Recall outputs at 20, 256 and 1,024 skills.
 
-| Assist unless noted | Baseline | No examples | With examples |
-| --- | ---: | ---: | ---: |
-| Top three | 68 \| 374 | 68 \| 375 | 66 \| 387 |
-| Top five | 68 \| 406 | 68 \| 405 | 67 \| 413 |
-| Required steps shown | 31 \| 196 | 32 \| 198 | 41 \| 219 |
-| Replace, required steps shown | 55 \| 288 | 55 \| 289 | 58 \| 315 |
-| Requests with a forbidden skill | 0 \| 25 | 0 \| 24 | 1 \| 21 |
-| Silent on `none` | 12 \| 41 | 12 \| 41 | 12 \| 41 |
-| Replace, silent on `none` | 11 \| 40 | 10 \| 39 | 10 \| 38 |
-
-E5:
-
-| Assist unless noted | Baseline | No examples | With examples |
-| --- | ---: | ---: | ---: |
-| Top three | 66 \| 365 | 66 \| 365 | 65 \| 382 |
-| Top five | 68 \| 390 | 68 \| 390 | 68 \| 412 |
-| Required steps shown | 18 \| 144 | 18 \| 143 | 13 \| 139 |
-| Replace, required steps shown | 28 \| 220 | 28 \| 220 | 22 \| 209 |
-| Requests with a forbidden skill | 1 \| 20 | 1 \| 20 | 1 \| 19 |
-| Silent on `none` | 12 \| 41 | 12 \| 41 | 12 \| 41 |
-| Replace, silent on `none` | 11 \| 39 | 11 \| 39 | 11 \| 38 |
+| Assist unless noted | MiniLM baseline | MiniLM with examples | E5 baseline | E5 with examples |
+| --- | ---: | ---: | ---: | ---: |
+| Top three | 68 \| 374 | 66 \| 388 | 66 \| 365 | 65 \| 381 |
+| Top five | 68 \| 406 | 67 \| 413 | 68 \| 390 | 68 \| 411 |
+| Required steps shown | 31 \| 196 | 41 \| 223 | 18 \| 144 | 12 \| 138 |
+| Replace, required steps shown | 55 \| 288 | 57 \| 314 | 28 \| 220 | 22 \| 209 |
+| Requests with a forbidden skill | 0 \| 25 | 1 \| 21 | 1 \| 20 | 1 \| 19 |
+| Silent on `none` | 12 \| 41 | 12 \| 41 | 12 \| 41 | 12 \| 41 |
+| Replace, silent on `none` | 11 \| 40 | 10 \| 38 | 11 \| 39 | 12 \| 39 |
 
 Top-three hits per set, baseline → with examples:
 
@@ -89,39 +77,84 @@ Top-three hits per set, baseline → with examples:
 | --- | ---: | ---: |
 | Transfer | 68 → 66 | 66 → 65 |
 | Blind | 68 → 75 | 70 → 74 |
-| Workflows | 88 → 90 | 83 → 89 |
-| Holdout | 58 → 58 | 60 → 60 |
-| Evaluation | 92 → 98 | 86 → 94 |
+| Workflows | 88 → 91 | 83 → 89 |
+| Holdout | 58 → 59 | 60 → 60 |
+| Evaluation | 92 → 97 | 86 → 93 |
 
-Without examples, the ranking and the Shortlists stay within one or two hits of the baseline. With examples, ranking improves on the four built-in sets (top three +13 with MiniLM, +17 with E5). The unseen transfer catalog lost two top-three hits with MiniLM and one with E5. With MiniLM, the Shortlists show more required skills and fewer forbidden ones. With E5, the Shortlists become slightly smaller. The example requests and the benchmark requests were both written by language models, so these synthetic results can overstate the gain. They do not measure task completion.
+With examples, ranking improves on the four built-in sets (top three +16 with MiniLM, +17 with E5). The unseen transfer catalog lost two top-three hits with MiniLM and one with E5. With MiniLM, the Shortlists show more required skills and fewer forbidden ones. With E5, the Shortlists become slightly smaller. These results do not measure task completion.
 
-The weights were compared on the 200 synthetic training requests only. The table shows top-three hits out of 217 required steps (MiniLM / E5). In the first group, the body weight is 0.1.
+The example requests and the benchmark requests were both written by language models, so two checks look for shared phrasing. First, the requests share little text with the examples: the character-trigram Jaccard similarity between a request and the closest example of its own required skill has a median of 0.089, against 0.090 for the closest example of any other skill, and no pair reaches 0.5. Second, another model rewrote all 372 requests as terse chat messages (fragments, abbreviations, colloquial Chinese, different verbs) while keeping every task, negation and file name. The gain held:
+
+| Rewritten requests, all five sets | MiniLM baseline | MiniLM with examples | E5 baseline | E5 with examples |
+| --- | ---: | ---: | ---: | ---: |
+| Top three | 371 | 382 | 366 | 386 |
+| Required steps shown | 171 | 207 | 117 | 141 |
+| Requests with a forbidden skill | 24 | 27 | 17 | 14 |
+
+The rewrite came from a language model too, so it reduces but does not remove the shared-author bias. On the rewritten requests, MiniLM with examples showed a forbidden skill on three more requests.
+
+The example weight was compared on the 200 synthetic training requests only. The table shows top-three hits out of 217 required steps (MiniLM / E5):
 
 | Example weight | 0.25 | 0.5 | 0.75 | 1.0 |
 | --- | ---: | ---: | ---: | ---: |
-| With examples | 197 / 192 | 200 / 193 | 202 / 196 | 200 / 196 |
+| With examples | 200 / 194 | 201 / 196 | 204 / 196 | 200 / 197 |
 
-| Body weight, example weight 0.75 | 0 | 0.05 | 0.1 |
+Taking the maximum over views was considered and rejected. In an earlier version that also embedded body chunks, MiniLM showed a forbidden skill on 53 requests instead of 25 with the parameters fitted without examples, and the unseen transfer catalog lost top-three hits. A separate fit made the no-example case nearly silent. The router averages the example scores instead.
+
+Body excerpts were tried and removed. Each skill embedded up to two 500-character chunks from the first 1,000 characters of its SKILL.md body, mixed in at weight 0.05. On a catalog of 262 real installed skills (median body 16.8 KB), with 42 requests written from descriptions, 42 requests that need knowledge found only in the body and 21 real user prompts paired with the Skill the host invoked, body weights 0, 0.05 and 0.2 gave these top-three hits (MiniLM / E5):
+
+| Requests | Body 0 | 0.05 | 0.2 |
 | --- | ---: | ---: | ---: |
-| With examples | 203 / 195 | 202 / 196 | 202 / 196 |
+| From descriptions (42) | 37 / 33 | 37 / 34 | 36 / 34 |
+| Need the body (42) | 20 / 16 | 21 / 16 | 22 / 17 |
+| Real prompts (21) | 3 / 1 | 3 / 1 | 5 / 2 |
 
-Without examples, body weights 0, 0.05, 0.1 and 0.2 gave 197, 196, 196 and 195 with MiniLM and 192 for all four with E5. The fixture bodies are short (at most 597 characters), so the body weight of 0.05 comes from published skill-retrieval results, not from this data. Real SKILL.md bodies are longer.
+The excerpt barely helped and doubled the embedded texts, which raised the 1,024-skill p95 by about a quarter without examples.
 
-Taking the maximum over views was considered and rejected. With the parameters fitted without examples, MiniLM showed a forbidden skill on 53 requests instead of 25, and the unseen transfer catalog lost top-three hits. A separate fit made the no-example case nearly silent. The router averages the views instead.
+### What the example writer reads
+
+`skill-router examples --prompt` used to send each skill's name and the first 300 characters of its description, or `[withheld]` when the description held a slash that looked like a path, such as `SAML / OAuth` or `/hunt` (69 of these 262 skills). It now sends the full description. Sending the whole SKILL.md was also tried. One model wrote five examples per skill from each input, for the same 262 skills and requests as above. It declined one skill in the whole-file set. Each cell reads "no examples / cut description / full description / whole file".
+
+| Top three | MiniLM | E5 |
+| --- | ---: | ---: |
+| Requests from descriptions (42) | 37 / 39 / 40 / 37 | 34 / 38 / 40 / 38 |
+| Requests that need the body (42) | 20 / 20 / 20 / 21 | 16 / 18 / 19 / 16 |
+| Real prompts (21) | 3 / 5 / 5 / 5 | 1 / 4 / 4 / 3 |
+| Assist, wanted skill shown (105) | 36 / 39 / 34 / 34 | 34 / 29 / 29 / 26 |
+| Assist, other skills shown | 34 / 19 / 15 / 12 | 16 / 14 / 14 / 14 |
+
+Examples helped the ranking a little on this larger catalog and mostly reduced wrong suggestions with MiniLM. The full description put one (MiniLM) and three (E5) more wanted skills in the top three than the cut one, but with MiniLM Assist showed five fewer wanted skills. Each set was written once, so differences this small can be chance. Whole files did not beat descriptions and cost about 15 times as many model tokens (2.9 million against 0.2 million, including agent overhead). Taking the best one, two or three examples instead of the mean gave no consistent gain either.
+
+### Queries written by the Host model
+
+The hook can only match the user's latest message. Through `recall_skills`, the Host model writes the query and knows the conversation. A model (Claude Sonnet) received up to six earlier messages and the tool description, and wrote its calls for the 21 real prompts and for 40 multi-step benchmark requests (100 required skills). It ran three times per wording. The real prompts use the 262-skill catalog, the multi-step requests the built-in one. No examples were set for either.
+
+| Average of three runs | MiniLM | E5 |
+| --- | ---: | ---: |
+| Real prompts, top three: latest message only | 3 | 1 |
+| Real prompts, top three: earlier wording | 8.0 | 6.3 |
+| Real prompts, top three: current wording | 8.3 | 9.0 |
+| Multi-step, first result: whole request in one call | 36 | 38 |
+| Multi-step, first result: earlier wording | 87.0 | 86.7 |
+| Multi-step, first result: current wording | 92.0 | 94.0 |
+
+Most of the gain comes from the Host model writing the query at all. The current wording mainly makes it write in English, like most of the skill descriptions. With the earlier wording two of three runs wrote mostly Chinese queries. The number of calls stayed about the same. This is a simulation: the model was told to make at least one call, so it does not show how often a host calls the tool. The language hint was added after looking at a first run on the same requests, so its small gain can be optimistic.
+
+### Example latency
 
 Latency for MiniLM, p95 in ms over 80 warm blind requests:
 
 | Skills | PR 7 | No examples | 5 examples per skill |
 | --- | ---: | ---: | ---: |
-| 20 | 27.20 | 28.66 | 29.21 |
-| 256 | 38.23 | 42.33 | 50.63 |
-| 1,024 | 70.81 | 87.79 | about 113 |
+| 20 | 13.33 | 13.55 | 13.44 |
+| 256 | 19.94 | 19.51 | 25.03 |
+| 1,024 | 38.83 | 41.20 | 64.64 |
 
-Body chunks double the documents, which explains the rise without examples. The 1,024-skill value with examples is for a warm request after the cache filled. The first Recall on that catalog timed out after 60 s; see [Search and ranking](catalog.md#search-and-ranking). These are single runs on one machine, and small differences can reflect load.
+PR 7 and no examples ran as pairs in one process each, with identical outputs. With examples, the first Recall embeds every example once: it took 2.0 s, 10.8 s and 39.2 s at the three sizes. See [Search and ranking](catalog.md#search-and-ranking). These are single runs on one machine, and small differences can reflect load.
 
 ```console
 python scripts/fit_confidence.py --examples tests/fixtures/examples/builtin.json
-python scripts/fit_confidence.py --examples tests/fixtures/examples/builtin.json --weights 0.25,0.1 0.5,0.1 0.75,0.1 1,0.1 0.75,0 0.75,0.05
+python scripts/fit_confidence.py --examples tests/fixtures/examples/builtin.json --weights 0.25 0.5 0.75 1
 python scripts/measure_transfer.py --examples tests/fixtures/examples/transfer.json
 skill-router benchmark --dataset blind --examples tests/fixtures/examples/builtin.json
 ```

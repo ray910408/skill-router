@@ -138,6 +138,9 @@ def arguments(argv):
     examples.add_argument("requests", nargs="?", type=Path, help="JSON object of skill requests")
     examples.add_argument("--prompt", action="store_true", help="print the request-writing prompt")
     examples.add_argument("--count", type=int, default=5)
+    examples.add_argument(
+        "--skill", action="append", default=[], help="with --prompt, rewrite this skill's examples"
+    )
     read = commands.add_parser("read", help="read one approved skill at the given fingerprint")
     options(read)
     read.add_argument("id")
@@ -279,10 +282,10 @@ def command(args):
     if args.command == "examples":
         from .calibrate import examples, examples_prompt
 
-        if args.prompt == bool(args.requests):
-            raise ValueError("use --prompt or a requests file")
+        if args.prompt == bool(args.requests) or args.skill and not args.prompt:
+            raise ValueError("use --prompt, with optional --skill, or a requests file")
         if args.prompt:
-            return examples_prompt(router, args.count)
+            return examples_prompt(router, args.count, args.skill)
         return examples(router, json.loads(args.requests.read_text(encoding="utf-8")))
     if args.command == "model-check":
         return router.model_check()

@@ -46,9 +46,11 @@ Every tool returns one text block containing compact JSON. Check `isError` befor
 
 `recall_skills` asks the [shared daemon](daemon.md), so the server does not load its own model. If no daemon is running, the server starts one and answers that call with a lexical-only Recall. Each connection counts as one Session, and every tool call counts as activity for the daemon's Idle window.
 
+The router sees only `query`, never the conversation. The tool description asks the Host model to name the work in one short phrase with the context it needs from earlier turns, usually in English because most skill descriptions are, and to call once per kind of work. A follow-up such as "continue" has nothing to match on its own. See [the measurement](benchmark.md#queries-written-by-the-host-model).
+
 The Host model does the choosing. A worked flow:
 
-1. The user asks, "Run website QA, report only, then run a benchmark and export a PDF." The model calls `recall_skills({"query":"Run website QA, report only, then run a benchmark and export a PDF"})`.
+1. The user asks, "Run website QA, report only, then run a benchmark and export a PDF." The model calls `recall_skills` three times, with queries such as `Test the website and report problems without changing anything`, `Benchmark the website's performance` and `Export the QA and benchmark report as a PDF`.
 2. It reads the entries, including their Effects. Because the user said "report only", it picks a Read-only QA Version, then the benchmark Version, then the PDF Version. It calls `register_plan({"steps":[{"id":"ID1","fingerprint":"FP1"},{"id":"ID2","fingerprint":"FP2"},{"id":"ID3","fingerprint":"FP3"}]})` with IDs and fingerprints from the Recall.
 3. When it starts each Step, it calls `read_skill({"id":"ID1","fingerprint":"FP1","plan_id":"PLAN"})`. If the response contains `next_offset`, reuse the same arguments and pass that value as `offset`. Finish reading before using the skill. Each read revalidates the file. If the host already loaded the right Version, avoid reading it twice.
 4. The user says "Skip the PDF." The model calls `register_plan({"previous":"PLAN","remove":["ID3"]})`. Continue with the new `plan_id`. The previous Plan expires, though text already read may remain in the conversation. To add work, use `add`. To drop everything, use `cancel`.

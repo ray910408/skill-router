@@ -82,3 +82,22 @@ def test_example_prompt_and_preview_keep_other_skills(catalog):
         examples(catalog, {"pdf": ["one"] * 11})
     with pytest.raises(ValueError):
         examples_prompt(catalog, 11)
+
+
+def test_example_prompt_batches_whole_descriptions(catalog, tmp_path, monkeypatch):
+    monkeypatch.setattr("skill_router.calibrate._PROMPT_SKILLS", 1)
+    # Neither a slash nor the length may hide part of a description.
+    whole = "Measure latency / throughput with /benchmark. " + "Measure latency. " * 30 + "End."
+    skill(tmp_path / "skills", "benchmark", whole)
+    catalog.scan(only_custom=True)
+    first = examples_prompt(catalog)
+    assert first["skills"] == [("benchmark", whole)] and first["remaining"] == 1
+    catalog.apply(examples(catalog, {"benchmark": ["time it"]})["preview"]["operation"])
+    second = examples_prompt(catalog)
+    assert [name for name, _ in second["skills"]] == ["pdf"] and second["remaining"] == 0
+    catalog.apply(examples(catalog, {"pdf": ["export it"]})["preview"]["operation"])
+    assert examples_prompt(catalog)["skills"] == []
+    # A named skill is written again, for example after its description changed.
+    assert [name for name, _ in examples_prompt(catalog, 5, ["pdf"])["skills"]] == ["pdf"]
+    with pytest.raises(ValueError):
+        examples_prompt(catalog, 5, ["letter"])
