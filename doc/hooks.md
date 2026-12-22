@@ -50,6 +50,8 @@ Use `--agent claude` for Claude Code. Give `--native-hook` an executable path on
 
 On a warm submission the client checks the installed code version and authenticates the loopback daemon before sending the event fields needed for Recall. The daemon uses the same Python argument parser, workspace checks and response formatter as the regular hook. A missing or stale daemon uses Python for startup. The client never retries a submitted event, even when the connection closes before a reply. A deadline or invalid event returns empty JSON. Like the daemon, the client expands a leading `~` in `SKILL_ROUTER_STATE`. Other forms, such as `~user`, reach the daemon through Python, which is slower but returns the same Shortlist.
 
+The daemon checks the event's working directory against the configured project. For relative paths, it uses the submitting client's working directory. Rebuild the native client if your host sends relative paths. Older clients omit this information, so the daemon ignores their relative events.
+
 The benchmark compares every warm response with direct Recall and counts the events the native client delivered. Its hook result reports `mismatches`, `mismatched_cases` and `native_fallbacks` instead of stopping. Compare timings only when both counts are zero.
 
 ## What the hook returns
