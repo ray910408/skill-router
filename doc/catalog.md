@@ -68,9 +68,8 @@ Check the preview and run `skill-router review apply OP` with the operation ID i
 ## Search and ranking
 
 `search` looks up categories and tags as well as skill names, descriptions and user aliases.
-`recall` uses the author's name and description fields, your aliases, your example requests
-and an excerpt of the skill body. Editing a management label changes catalog search without
-adding evidence for a task.
+`recall` uses the author's name and description fields, your aliases and your example
+requests. Editing a management label changes catalog search without adding evidence for a task.
 
 To make a phrase retrieve a skill, add example requests. The Host model writes them:
 
@@ -80,27 +79,25 @@ skill-router examples requests.json
 skill-router review apply OP
 ```
 
-The first command prints instructions and the eligible skills. The Host model replies with a
-JSON object such as `{"skill-name": ["request", ...]}`, saved as `requests.json`. The second
-command validates it, keeps the examples of other skills and returns a settings preview. Replace
-`OP` with its operation ID. A skill can have at most 10 examples of at most 256 characters.
-Aliases are embedded as example requests too, after the examples and within the same limit of
-10, and still give an exact lexical match.
-
-At scan time the first 1,000 characters of each SKILL.md body (whitespace collapsed) are
-stored in the catalog database as an excerpt. Recall embeds up to two 500-character chunks.
-Search, Recall, MCP and the dashboard never return the excerpt, and it is never sent to
-[Jev](jev.md). Rescan to fill it. The first scan after upgrading rewrites every record once.
+The first command prints instructions and the full descriptions of the next eligible skills
+without examples, up to 50 per prompt. The Host model replies with a JSON object such as
+`{"skill-name": ["request", ...]}`, saved as `requests.json`. The second command validates it,
+keeps the examples of other skills and returns a settings preview. Replace `OP` with its
+operation ID. Repeat the three commands until `remaining` is 0 and every skill has examples.
+After a skill's description changes, rewrite its examples with `--prompt --skill NAME`. A skill
+can have at most 10 examples of at most 256 characters. Aliases are embedded as example requests
+too, after the examples and within the same limit of 10, and still give an exact lexical match.
 
 Adding examples to a large catalog needs one embedding pass. With 1,024 skills and 5 examples
-each (7,168 texts), the first Recall timed out after 60 s and fell back to lexical. The next
-finished in 29 s, and later warm Recalls took about 113 ms. After adding examples to a large
-catalog, run `skill-router recall "warm up" --timeout 60` until it reports no fallback.
+each (6,144 texts), the first Recall took 39 s, so a Recall with the default 5 s timeout falls
+back to lexical until the pass finishes. Later warm Recalls took about 65 ms. After adding
+examples to a large catalog, run `skill-router recall "warm up" --timeout 60` until it reports
+no fallback.
 
 On the first open of an older catalog, schema version 4 rebuilds the two search indexes in
 one transaction. It preserves records, reviews, settings, plans and feedback. Use the updated
 package for all clients that share this database. Older writers expect the previous index
-columns, and older versions would copy the excerpt field into their items.
+columns.
 
 ## Suggest categories for unfamiliar skills
 
