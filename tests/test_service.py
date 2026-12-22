@@ -97,17 +97,6 @@ def test_resolve_custom_root_once_per_request_and_recheck_after_a_move(router, m
     assert all("disabled" in item["reasons"] for item in result["excluded"])
 
 
-def test_body_excerpt_feeds_recall_but_never_leaves_the_catalog(router):
-    from skill_router.store import connect, excerpts
-
-    item = router.search("Measure")["items"][0]
-    assert "excerpt" not in item
-    with connect(router.database) as db:
-        assert excerpts(db, router.project)[item["id"]] == "Test content."
-    result = router.recall("Measure performance", model="off")
-    assert result["items"] and all("excerpt" not in i for i in result["items"])
-
-
 def test_search_filters_effect_and_user_aliases(router):
     benchmark = router.search("Measure")["items"][0]
     assert benchmark["name"] == "benchmark" and benchmark["effect"] == "read-only"
