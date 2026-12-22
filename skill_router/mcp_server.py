@@ -11,7 +11,7 @@ from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
 from . import daemon
-from .hooks import _PATH, display
+from .hooks import display
 from .settings import ENUMS
 from .store import Conflict, encode
 
@@ -25,6 +25,8 @@ def _object(properties, *required):
     }
 
 
+# Stricter than display(): an operation with anything like a path is refused, not masked.
+_PATH = re.compile(r"\\|(?<!\w)/|/(?:home|Users|private|etc|tmp|var|mnt)/", re.I)
 _TEXT = {"type": "string", "maxLength": 256}
 _ID = {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$"}
 _NUMBER = {"type": "integer", "minimum": 0}
